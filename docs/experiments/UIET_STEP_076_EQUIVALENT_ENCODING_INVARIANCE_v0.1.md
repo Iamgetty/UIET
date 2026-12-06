@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-06  
 **Type:** Metamorphic comparison of fragment and GF(2) encodings  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and verified on research branch; full GitHub Actions suite passed.
 
 ## Research question
 
