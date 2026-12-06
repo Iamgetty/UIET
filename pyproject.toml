@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uiet"
+version = "0.1.0"
+description = "Experimental computational model for Unified Information Existence Theory"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Research prototype" }
+authors = [{ name = "UIET Research" }]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
