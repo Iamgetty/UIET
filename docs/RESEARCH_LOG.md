@@ -244,7 +244,7 @@
 
 **Date:** 2026-12-06  
 **Type:** Explicit identity transition statements; authority-root epoch binding; dual-key continuity; authority succession; separate information-lineage evidence  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and full-suite CI-verified on research branch.
 
 **Research question:** What evidence distinguishes an authenticated transition from actual identity continuity and from continuity of the information associated with an identity when keys, authorities, and representations change?
 
@@ -257,4 +257,16 @@
 **Decision and next step:** STEP-053 should test whether identity continuity can be represented without treating a stable identity label as the decisive criterion. Compare explicit authorized transitions, independent relational evidence, and ambiguous/forked histories; require any proposed invariant to make a discriminating prediction beyond this cryptographic transition ledger. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
 
 **Related files:** `src/uiet/identity_continuity.py`; `tests/test_identity_continuity.py`; `docs/foundations/UIET_CONTINUOUS_IDENTITY_CHANGING_AUTHORITIES_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-052 verification addendum
+
+**Final verified result:** GitHub Actions run [47647537643](https://github.com/Iamgetty/UIET/actions/runs/47647537643), job `146075818712`, completed successfully. The job log explicitly reported **513 tests run; OK**, including all 13 STEP-052 tests.
+
+**Regression corrections:** CI caught an invalid source-line escape, use of `__dict__` on a slotted dataclass, and a test that attempted to construct an intentionally incomplete information-transformation statement despite the constructor's required digest invariant. The source now uses dataclass replacement, the source syntax is corrected, and the test asserts that incomplete transformation evidence is rejected at issuance. A dual-authority succession test was added.
+
+**Final implementation commit:** `a12110772077e6c8459ca85d37f6cba1b6617e09`  
+**Final test commit:** `623dce6828b3b52f96a25a605cb159ef0b22bd84`  
+**CI run:** [47647537643](https://github.com/Iamgetty/UIET/actions/runs/47647537643)  
 **Branch:** `research/phase-1-core-model`
