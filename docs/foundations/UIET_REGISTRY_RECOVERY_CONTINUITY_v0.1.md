@@ -1,6 +1,6 @@
 # UIET STEP-040 — Registry recovery and continuity verification v0.1
 
-**Status:** Implemented on the research branch; automated verification pending.
+**Status:** Implemented on the research branch; full GitHub Actions suite passed (319 tests).
 
 ## Research question
 
@@ -36,3 +36,10 @@ A recovery failure is not evidence that information ceased to exist. INDETERMINA
 A production deployment would require a separately administered durable provider, independently controlled signing keys, authenticated transport, append-only or transparency-log semantics, access controls, key rotation and revocation, independent backups, recovery procedures, monitoring, and a retention policy. Provider compromise, key compromise, incomplete history, and coordinated rewriting remain threat cases requiring external governance and audit.
 
 No external service was contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+
+## Automated verification
+
+GitHub Actions run [47640163095](https://github.com/Iamgetty/UIET/actions/runs/47640163095) completed successfully on the research branch. The `unit-tests` job (ID `146052483238`) reported **319 tests run; OK**. The first run exposed a test-fixture error: two independently constructed registries had equal event counts, so the monotonic provider correctly rejected the second checkpoint. The fixture was corrected to make the earlier checkpoint a genuine prefix of the current registry; the rerun passed.
+
+This verifies the implementation and its tests only. The provider remains an in-memory test double, and no independent production custody or storage-independent existence is demonstrated.
