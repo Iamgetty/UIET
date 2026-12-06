@@ -945,3 +945,22 @@ GitHub Actions run [47710882195](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-075 verification addendum
 
 GitHub Actions run [47711654110](https://github.com/Iamgetty/UIET/actions/runs/47711654110), job `146278499926`, completed successfully on the STEP-075 research branch head. The job log explicitly reported **924 tests run; OK**. STEP-075's bounded metamorphic invariance audit and regression tests are verified. This validates only the tested software transformations over supplied fixtures; it does not establish physical persistence, exhaustive channel completeness, storage-independent existence, or UIET's ontological proposition.
+
+## UIET-STEP-076 — Equivalent encoding invariance
+
+**Date:** 2026-12-06  
+**Type:** Metamorphic comparison of fragment and GF(2) encodings  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When distinct binary encodings are asserted to represent the same target information, do the existing recovery evaluators recover the exact same target from each encoding?
+
+**Implementation:** Added `src/uiet/equivalent_encoding_audit.py`. It accepts caller-declared fragment variants and GF(2) constraint variants. Fragment variants are evaluated by STEP-067's shared-representation evaluator; constraint variants are evaluated by independent reconstruction, requiring every observer's system to uniquely determine the same payload. Results include evaluator classifications, recovered bytes, exact-target flags, family-level success/agreement and the target SHA-256 digest.
+
+**Tests:** Added `tests/test_equivalent_encoding_audit.py` with 12 deterministic tests covering different fragment boundaries, fragment ordering, incomplete coverage, conflicting overlaps, distinct full-rank GF(2) bases, equation ordering, duplicate/redundant equations, underdetermined systems, insufficient observer equations, duplicate variant IDs, invalid targets, the 512-byte solver bound and empty variant families.
+
+**Interpretation and limitations:** The audit checks recovery, not equivalence itself. The caller asserts that variants are intended to encode the same target; the evaluators test whether each recovers those exact bytes. Fragment bytes and GF(2) coefficients remain information-bearing state. Results are bounded to supplied variants and declared algorithms. Passing tests do not establish exhaustive channel completeness, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
+
+**Experimental status:** Deterministic software over synthetic fixtures only. No physical erasure, external system experiment, or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/equivalent_encoding_audit.py`; `tests/test_equivalent_encoding_audit.py`; `docs/experiments/UIET_STEP_076_EQUIVALENT_ENCODING_INVARIANCE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
