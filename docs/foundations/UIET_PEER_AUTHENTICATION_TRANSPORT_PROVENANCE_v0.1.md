@@ -17,4 +17,4 @@ No network listener/client, TLS session, certificate validation, asymmetric sign
 This step does not establish scientific truth, complete peer honesty, durable evidence storage, exhaustive information-channel absence, or storage-independent information existence.
 
 ## Tests
-15 tests cover valid challenge-bound attestations, replay, channel binding mismatch/tampering, wrong responder, nonce/requester mismatch, altered history, signature tampering, unknown credentials, envelope identity mismatch, nonce and digest validation, bounded identity claims, and key-ID mismatch.
+16 tests cover valid challenge-bound attestations, replay, channel binding mismatch/tampering, wrong responder, nonce/requester mismatch, altered history, signature tampering, unknown credentials, envelope identity mismatch, nonce and digest validation, bounded identity claims, and key-ID mismatch.
