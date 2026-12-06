@@ -305,3 +305,16 @@ This verifies the implemented protocol and artifact helper behaviours exercised 
 **Hardening commit:** `dffffc390b7860b495f590e2e6784d2574e8873f`  
 **Additional test commit:** `897aaf8586d3f6f2069cba52c2caaaa12bb342cf`  
 **Branch:** `research/phase-1-core-model`
+
+
+### UIET-STEP-011 verification addendum
+
+**Date:** 2026-12-06  
+**Status:** Automated verification passed
+
+The final implementation-and-test revision `897aaf8586d3f6f2069cba52c2caaaa12bb342cf` passed GitHub Actions run [47630382047](https://github.com/Iamgetty/UIET/actions/runs/47630382047). The `unit-tests` job completed successfully. The workflow log reports **49 tests** executed, including all 13 lifecycle tests, with `OK`.
+
+This verifies the declared lifecycle behaviour in the Python reference implementation. It does not establish persistence across process termination, storage-independent identity, independent relationship continuity, or non-conventional correspondence.
+
+**CI run:** [47630382047](https://github.com/Iamgetty/UIET/actions/runs/47630382047)  
+**Verified test revision:** `897aaf8586d3f6f2069cba52c2caaaa12bb342cf`
