@@ -74,8 +74,13 @@ class EvidenceRegistry:
             raise ValueError("Only integrity-verified, non-quarantined artifacts can enter the registry.")
         if not result.integrity_verified:
             raise ValueError("Artifact integrity has not been verified.")
-        if result.computed_sha256 != artifact.claimed_sha256:
-            raise ValueError("Computed digest does not match artifact digest.")
+        actual_digest = hashlib.sha256(artifact.content).hexdigest()
+        if result.computed_sha256 != artifact.claimed_sha256 or actual_digest != artifact.claimed_sha256:
+            raise ValueError("Artifact bytes, ingestion digest, and claimed digest must all match.")
+        if not result.provenance_complete:
+            raise ValueError("Artifact provenance is incomplete.")
+        if not all((artifact.collector_id.strip(), artifact.operator_id.strip(), artifact.evaluator_id.strip(), artifact.custody_ref.strip(), artifact.collected_at_utc.strip(), artifact.media_type.strip())):
+            raise ValueError("Required artifact provenance metadata is incomplete.")
         if any(
             event.event_type is EventType.ARTIFACT_REGISTERED
             and event.payload.get("artifact_id") == artifact.artifact_id
@@ -126,6 +131,8 @@ class EvidenceRegistry:
         }
         if not review.reviewer_id.strip() or review.reviewer_id in roles:
             raise ValueError("Reviewer must be non-empty and distinct from declared artifact roles.")
+        if not isinstance(review.decision, ReviewDecision):
+            raise ValueError("Review decision is not a supported decision value.")
         if not review.rationale.strip() or not review.reviewed_at_utc.strip():
             raise ValueError("Review rationale and timestamp declaration are required.")
 
