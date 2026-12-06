@@ -587,3 +587,23 @@ The STEP-021 document now explicitly states that the HMAC-derived XOR stream is 
 
 **CI run:** [47632795198](https://github.com/Iamgetty/UIET/actions/runs/47632795198)  
 **Verified commit:** `8fd19e3c20ea8c9d3df87a25e3b5a6b2e3152272`
+
+
+## UIET-STEP-022 — Chained binary regeneration
+
+**Date:** 2026-12-06  
+**Type:** Executable comparison model, automated tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Can each new binary manifestation be generated directly from its predecessor, rather than decoding the original information and re-encoding that value at every step?
+
+**Implementation:** Added `src/uiet/chained_binary.py`. Each logical tick transforms the current representation directly using a generation-specific HMAC-derived XOR stream, replaces the active representation, and advances a logical location label. Recovery reverses the transformation sequence from the current representation to generation zero. The model retains one active representation, key, nonce seed, generation count, identity, and transformation code; it does not retain historical representations. Added `tests/test_chained_binary.py` for exact recovery, representation turnover, one-active-representation invariant, identity continuity, logical location rotation, detached snapshots, input validation, and seed-dependent sequences.
+
+**Documentation:** Added `docs/foundations/UIET_CHAINED_BINARY_REGENERATION_v0.1.md`, comparing STEP-021 re-encoding with STEP-022 chained regeneration and identifying retained continuity dependencies.
+
+**Interpretation:** This demonstrates a conventional reversible chain, not storage-independent existence. The current representation remains a carrier. The key, seed, generation count, identity and transformation implementation are also required state. Recovery cost grows with chain length because each generation must be reversed. Logical locations are labels, not physical nodes; ticks are explicit calls, not a real-time scheduler. The XOR construction is a teaching mechanism, not authenticated encryption and not suitable for real data protection.
+
+**Decision and next step:** Build a controlled dependency-ablation harness comparing STEP-021 and STEP-022. Remove one declared dependency at a time in isolated copies, test recovery and identity-specific addressing separately, and inventory hidden channels before interpreting unexpected recovery. No primary blinded experiment is authorized by this step.
+
+**Related files:** `src/uiet/chained_binary.py`; `tests/test_chained_binary.py`; `docs/foundations/UIET_CHAINED_BINARY_REGENERATION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
