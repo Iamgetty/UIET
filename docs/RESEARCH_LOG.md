@@ -984,3 +984,33 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Test commit:** `66de3eeea703b71a22e5c3b9874e92fc823e60c3`  
 **CI run:** [47638388135](https://github.com/Iamgetty/UIET/actions/runs/47638388135)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-037 — Persistent append-only evidence registry
+
+**Date:** 2026-12-06  
+**Type:** Append-only evidence event ledger, canonical hash chain, artifact/review separation, integrity verification, and adversarial tests  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can externally ingested evidence and its review history be recorded as linked state transitions whose integrity can be independently checked, without confusing tamper evidence with immutable storage or trusted time?
+
+**Implementation:** Added `src/uiet/evidence_registry.py`. The immutable `EvidenceRegistry` value object returns a new registry on append. It records two separate event types: ARTIFACT_REGISTERED and REVIEW_RECORDED. Artifact events store the exact SHA-256 digest and declared provenance metadata, but not raw artifact bytes or HMAC secrets. Review events bind the reviewer decision and rationale to the exact registered artifact digest. Duplicate artifact IDs are rejected. Registration independently recomputes the artifact digest from the supplied bytes and checks provenance completeness rather than relying solely on a caller-provided ingestion result.
+
+**Hash-chain construction:** Each event contains a sequence number, deterministic event ID, event type, canonical JSON payload, previous-event SHA-256 digest, and its own SHA-256 digest. Verification checks ordering, sequence identifiers, previous-digest links, event digests, unique artifact identifiers, review references, exact digest binding, and reviewer role separation. Event payload mappings are read-only through the API.
+
+**Truncation safeguard:** A valid chain prefix cannot reveal that later events were removed. The optional `expected_head_sha256` parameter compares the computed head against a separately retained anchor. The module does not create or authenticate such an external anchor.
+
+**Tests:** Added `tests/test_evidence_registry.py` with 18 tests covering genesis, immutable append behavior, read-only payloads, raw-payload minimization, duplicate prevention, quarantine rejection, digest recomputation, incomplete provenance, separate review events, exact digest binding, reviewer separation, tampering, reordering, externally anchored truncation detection, unanchored-prefix limitations, and non-claims.
+
+**Actual result:** GitHub Actions run [47638634730](https://github.com/Iamgetty/UIET/actions/runs/47638634730) completed successfully. The `unit-tests` job (ID `146047635599`) reported **276 tests run; OK**.
+
+**Interpretation and limitations:** This provides application-level append-only semantics and tamper-evident event chaining. It is not write-once storage. An administrator can rewrite the complete registry and recompute its hashes unless independent storage controls and external head anchoring exist. Declared timestamps are not trusted timestamps. The registry does not establish real-world identities, chain of custody, scientific truth, or storage-independent information existence.
+
+**Decision and next step:** STEP-038 should define a canonical export/import format and an external head-anchor interface, including verification against independently retained checkpoints. Persistent deployment must remain a separate design decision requiring transactional storage, access control, independent replication, and a governed anchor service.
+
+**Related files:** `src/uiet/evidence_registry.py`; `tests/test_evidence_registry.py`; `docs/foundations/UIET_PERSISTENT_EVIDENCE_REGISTRY_v0.1.md`  
+**Registry source commit:** `4f85ab216a9c442ceaf6fcefe585abe2f2a1c982`  
+**Registry hardening commit:** `25034b4fee140a24b2c70efb686b3b4f9669b250`  
+**Final test commit:** `f4c2ba01c622a735a8b7734da77d0d209bb2e234`  
+**CI run:** [47638634730](https://github.com/Iamgetty/UIET/actions/runs/47638634730)  
+**Branch:** `research/phase-1-core-model`
