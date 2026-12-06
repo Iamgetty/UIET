@@ -844,3 +844,27 @@ GitHub Actions run [47707502145](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/transform_dependency_ablation.py`; `tests/test_transform_dependency_ablation.py`; `docs/experiments/UIET_STEP_071_TRANSFORM_DEPENDENCY_ABLATION_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-071 verification addendum
+
+GitHub Actions run [47707650123](https://github.com/Iamgetty/UIET/actions/runs/47707650123), job `146265777503`, completed successfully. The job log explicitly reported **871 tests run; OK**. STEP-071 key, transform-stage, and fragment dependency ablation is verified on the research branch.
+
+## UIET-STEP-072 — Distinguishing preservation from reconstruction
+
+**Date:** 2026-12-06  
+**Type:** Controlled comparison of direct representation, undeclared-channel recovery, and constraint reconstruction  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When an exact target is recovered, can the evaluator identify whether the supplied evidence directly contains the target, reconstructs it from constraints, or recovers it from an undeclared channel?
+
+**Implementation:** Added `src/uiet/recovery_route_comparison.py`. It evaluates the same target against direct declared artifacts, direct undeclared artifacts, and independently solvable GF(2) constraint sets using the existing STEP-067 solver. It reports exact recovery routes, inventory audit, constraint classification, recovered bytes, evidence references, and dependencies. A constraint solution counts only when its bytes exactly equal the target; a different unique solution is not target recovery.
+
+**Tests:** Added `tests/test_recovery_route_comparison.py` with 12 deterministic tests for direct declared and undeclared representations, nonmatching and unobservable candidates, exact and wrong constraint reconstructions, multiple observers, underdetermined constraints, simultaneous routes, invalid target, empty candidate universe, and bounded-inventory limitation.
+
+**Interpretation and limitations:** Direct byte availability is preservation in the supplied model. Solving equations is reconstruction, but the equations carry determining information. An undeclared exact artifact reveals an incomplete declared inventory within the supplied candidate universe. These routes can coexist. Candidate universe and equations are caller-supplied; unknown channels and mechanisms are not discovered. No physical erasure or primary blinded trial is performed. No storage-independent or carrier-free existence claim follows.
+
+**Experimental status:** No primary blinded assignments or trials were generated or executed. No external system was contacted. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/recovery_route_comparison.py`; `tests/test_recovery_route_comparison.py`; `docs/experiments/UIET_STEP_072_PRESERVATION_VS_RECONSTRUCTION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
