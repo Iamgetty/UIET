@@ -811,3 +811,8 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** src/uiet/continuity_architecture.py; tests/test_continuity_architecture.py; docs/foundations/UIET_ARCHITECTURE_SPECIFIC_INFORMATION_CONTINUITY_v0.1.md  
 **Branch:** research/phase-1-core-model
+
+
+### STEP-030 CI correction — mixed transition bases
+
+The first CI run (GitHub Actions run 47635620045) executed 177 tests and exposed one incorrect test expectation: the branching fixture combined representational and causal transitions, while the initial classifier reported the first matching basis only. Added HYBRID_DEPENDENT so mixed representational/causal architectures are not flattened into one category, and corrected the branching test to expect the mixed classification. This is a classification refinement, not a change to the research claim. Re-run verification pending.
