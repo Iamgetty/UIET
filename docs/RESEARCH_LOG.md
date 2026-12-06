@@ -375,3 +375,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Protocol document commit:** `12f71bd5b32b81bb14929aac042be3d3b841087d`  
 **CI run:** [47630761485](https://github.com/Iamgetty/UIET/actions/runs/47630761485)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-014 — Ontological models of identity, information, and relationship
+
+**Date:** 2026-12-06  
+**Type:** Foundational ontology comparison and formal research design  
+**Status:** Documented; no ontology empirically established
+
+**Research question:** Are identity and information independently existing entities connected by a relationship, can the relationship itself have distinct persistence conditions, or are identity and information distinguishable aspects/roles within a more fundamental relational structure?
+
+**Objective:** Examine three ontological directions without conflating conceptual independence with causal independence, operational independence, or storage independence.
+
+**Method:** Defined three models: A (entity-first), B (independently existing entities and relationship), and C (relation-first/unified structure). Split C into C1 (relation-first) and C2 (unified-structure) because these make different ontological commitments. Defined predicates for existence, binding, addressability, manifestation, and permission. Compared the models and specified six conceptual separation tests: identity without associated information; information without associated identity; relationship without observation; changing one aspect while preserving others; exchanging information associations; and removing identified assignment-bearing channels.
+
+**Actual result:** Added `docs/foundations/UIET_ONTOLOGICAL_MODELS_IDENTITY_INFORMATION_RELATIONSHIP_v0.1.md`. The document distinguishes B1 (independently persistent relation) from B2 (relation asserted to exist without its relata), explains the circularity risk in relation-first models, and defines criteria for theoretical progress and the next counterexample review.
+
+**Interpretation:** Model C is a potentially useful research direction, not a demonstrated substrate. It must specify identity/content individuation, binding, persistence, evolution, multiplicity, revocation, and a non-circular account of its primitives. If C cannot produce a prediction that differs from a sufficiently general entity-first model, it may remain philosophically distinct but empirically underdetermined.
+
+**Limitations:** This step is theoretical documentation only. No software was changed, no empirical experiment was run, and no claim is made that identity, information, or relationship exists independently of physical or informational carriers. The six separation tests are conceptual prompts and require operational definitions before empirical execution. UIET-EXP-001 primary trials remain blocked.
+
+**Decision and next step:** Proceed to UIET-STEP-015, a formal consistency and counterexample review of C1 and C2. Test whether either model can represent unbound identity, unbound information, relation persistence, value change, and revocation without circularity or hidden assumptions. Do not implement code until a distinctive computational or empirical prediction is identified.
+
+**Related file:** `docs/foundations/UIET_ONTOLOGICAL_MODELS_IDENTITY_INFORMATION_RELATIONSHIP_v0.1.md`  
+**Document commit:** `228a1e7cb597d68e211fe230155572f8772260e3`  
+**Branch:** `research/phase-1-core-model`
