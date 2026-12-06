@@ -1014,3 +1014,28 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Final test commit:** `f4c2ba01c622a735a8b7734da77d0d209bb2e234`  
 **CI run:** [47638634730](https://github.com/Iamgetty/UIET/actions/runs/47638634730)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-038 — Portable registry transfer and external continuity anchoring
+
+**Date:** 2026-12-06  
+**Type:** Canonical export/import, registry reconstruction, independently retained head checkpoint, transfer-integrity verification, and adversarial tests  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can a registry be exported, transferred, reconstructed, and checked against a separately retained checkpoint so that alteration or truncation of transferred history is detectable?
+
+**Implementation:** Added `src/uiet/evidence_transfer.py`. `export_registry` emits deterministic UTF-8 JSON with schema version, event count, chain head, and ordered events. `import_registry` validates structure and schema, reconstructs read-only event payloads, checks count/head consistency, and invokes the STEP-037 hash-chain verifier. `create_head_checkpoint` prepares a checkpoint containing an anchor identifier, event count, chain head digest, declared creation time, and digest of the exact exported bytes. `verify_transferred_registry` compares a received export against both checkpoint export digest and reconstructed event count/head.
+
+**Tests:** Added `tests/test_evidence_transfer.py` with 16 tests covering deterministic export, round-trip reconstruction, invalid JSON/schema, tampering, reordering, count/head mismatch, valid checkpoint verification, tail truncation, byte changes, altered checkpoint, empty registry, required checkpoint metadata, and explicit non-claims.
+
+**Actual result:** GitHub Actions run [47638779498](https://github.com/Iamgetty/UIET/actions/runs/47638779498) completed successfully. The `unit-tests` job (ID `146048101967`) reported **291 tests run; OK**.
+
+**Interpretation and limitations:** Transfer verification establishes consistency with the supplied checkpoint under the implemented digest rules. The checkpoint has value only if retained independently from the export. This module creates and checks checkpoint records but does not publish, sign, authenticate, or timestamp them through an external service. It explicitly reports `external_anchor_authenticated=False` and `trusted_timestamp_established=False`. No scientific truth, physical immutability, external custodian identity, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-039 should specify a pluggable anchor-provider interface and a test-only provider, then define production requirements for independently operated checkpoint publication, authentication, retention, key management, timestamping if needed, and recovery. No external anchoring provider is configured by this step.
+
+**Related files:** `src/uiet/evidence_transfer.py`; `tests/test_evidence_transfer.py`; `docs/foundations/UIET_EXTERNAL_CONTINUITY_ANCHORING_v0.1.md`  
+**Source commit:** `9a42003a15c0dad6518af7b8db7cb7edad0e943c`  
+**Test commit:** `564251d040aaa8c537c5ee9971e9b855dc2bd08d`  
+**CI run:** [47638779498](https://github.com/Iamgetty/UIET/actions/runs/47638779498)  
+**Branch:** `research/phase-1-core-model`
