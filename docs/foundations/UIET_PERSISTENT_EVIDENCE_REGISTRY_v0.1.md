@@ -1,7 +1,7 @@
 # UIET STEP-037 — Persistent Append-Only Evidence Registry v0.1
 
 **Date:** 2026-12-06  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented on research branch; full CI verification passed (276 tests).
 
 ## Research question
 
@@ -34,7 +34,7 @@ Declared timestamps are not trusted timestamps. Hashes do not prove authorship, 
 
 ## Tests
 
-Fifteen tests cover genesis, immutable append behavior, payload minimization, duplicate prevention, quarantine rejection, digest mismatch, separate review events, review binding, reviewer separation, event alteration, reordering, anchored truncation detection, unanchored-prefix limitation, and explicit non-claims.
+Eighteen tests cover genesis, immutable append behavior, payload minimization, duplicate prevention, quarantine rejection, digest mismatch, separate review events, review binding, reviewer separation, event alteration, reordering, anchored truncation detection, unanchored-prefix limitation, and explicit non-claims.
 
 ## Next step
 
