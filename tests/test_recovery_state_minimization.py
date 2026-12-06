@@ -143,6 +143,23 @@ class RecoveryStateMinimizationTests(unittest.TestCase):
                 ),
             )
 
+
+    def test_invalid_constraint_record_is_rejected(self):
+        malformed = RecoveryStateComponent(
+            component_id="bad", kind=StateKind.CONSTRAINTS, observer_id="one",
+            equations=(object(),),
+        )
+        with self.assertRaises(ValueError):
+            find_minimum_recovery_state(target_payload=b"A", components=(malformed,))
+
+    def test_direct_component_rejects_unmodeled_metadata(self):
+        malformed = RecoveryStateComponent(
+            component_id="bad", kind=StateKind.DIRECT, data=b"A",
+            observer_id="hidden-side-state",
+        )
+        with self.assertRaises(ValueError):
+            find_minimum_recovery_state(target_payload=b"A", components=(malformed,))
+
     def test_subset_count_is_exhaustive(self):
         result = find_minimum_recovery_state(
             target_payload=b"A",
