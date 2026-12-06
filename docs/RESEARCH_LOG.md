@@ -332,3 +332,27 @@
 **Documentation commit:** `6016eaefc438fa149baecacfbc650b2a8085cb13`  
 **CI run:** [47648961778](https://github.com/Iamgetty/UIET/actions/runs/47648961778)  
 **Branch:** `research/phase-1-core-model`
+
+
+
+## UIET-STEP-055 — Relational persistence without conventional records
+
+**Date:** 2026-12-06  
+**Type:** Relationship/payload separation; addressability versus exact recovery; dependency audit  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a relationship preserve distinguishability and continuity without itself becoming another information-bearing representation, database record, key, resolver, or equivalent dependency?
+
+**Implementation:** Added `src/uiet/relational_persistence.py`. The model separates relationship existence, target addressability, exact payload recovery, and whether the relation itself carries payload. A link-only relation may address an already identified target but cannot reconstruct its contents. A relation carrying payload bytes is explicitly classified as information-bearing. Recovery claims must name a mechanism, declare a complete dependency inventory, mark exact recovery verified, and provide every declared dependency as available. Resolver, key, other dependency, missing-dependency, ambiguous-target, unverified-claim, indeterminate, and contradiction outcomes are distinguished. The evaluator does not independently execute or authenticate the claimed recovery mechanism.
+
+**Tests:** Added `tests/test_relational_persistence.py` with 17 tests covering link-only addressability, unresolved targets, relation-carried payload, resolver/key/other dependencies, dependency removal, incomplete or unverified claims, multiple-target ambiguity, contradiction precedence, exact relation binding, duplicate endpoints, empty payload rejection, and non-upgrade of an unverified claim into recovery.
+
+**Interpretation and limitations:** The implementation demonstrates a classification boundary, not a new ontological primitive. A relation that points to an existing payload provides addressability, not recovery. A relation containing payload or decoder state is itself information-bearing. Recovery through a key, resolver, index, or other declared dependency remains dependent on those states. Dependency inventories are caller declarations and may be incomplete; the evaluator trusts the supplied verification flag and does not independently execute recovery. If competing payload assignments are indistinguishable under the audited boundary, the correct outcome remains unresolved rather than an arbitrary selection. This is a constraint on exact retrieval, not proof that conventional physical storage is the only possible substrate. No total-erasure recovery, hidden-channel exclusion, independent substrate, or storage-independent information existence is demonstrated.
+
+**Decision and next step:** STEP-056 should formulate an adversarial distinguishability challenge using independently randomized identity-to-payload assignments and a separately blinded evaluator. The challenge must test whether any proposed surviving relation makes a prediction beyond ordinary records, indexes, resolvers, keys, causal traces, or reconstruction processes. Leakage controls, dependency ablation, preregistration, and independent review are required before any primary trial. No primary assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/relational_persistence.py`; `tests/test_relational_persistence.py`; `docs/foundations/UIET_RELATIONAL_PERSISTENCE_WITHOUT_CONVENTIONAL_RECORDS_v0.1.md`  
+**Implementation commit:** `04613f08647aac269caf4226af2ee5167ef4a653`  
+**Test commit:** `e82201a7127447d4d1d184780ab20a3d6b34423b`  
+**Documentation commit:** `9a5853e0a84680d44a598638d8cb5543c1ef8e5a`  
+**Branch:** `research/phase-1-core-model`
