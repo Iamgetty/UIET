@@ -81,6 +81,20 @@ class EvidenceRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.append_artifact(artifact, ingest_evidence(artifact))
 
+
+    def test_registry_recomputes_digest_from_artifact_bytes(self):
+        artifact = make_artifact()
+        result = ingest_evidence(artifact)
+        forged_artifact = replace(artifact, content=b"different bytes")
+        with self.assertRaises(ValueError):
+            EvidenceRegistry().append_artifact(forged_artifact, result)
+
+    def test_registry_rejects_incomplete_provenance_even_if_result_is_forged(self):
+        artifact = make_artifact()
+        result = replace(ingest_evidence(artifact), provenance_complete=False)
+        with self.assertRaises(ValueError):
+            EvidenceRegistry().append_artifact(artifact, result)
+
     def test_quarantined_artifact_cannot_be_registered(self):
         artifact = make_artifact()
         bad = replace(ingest_evidence(artifact), status=IngestionStatus.QUARANTINED)
