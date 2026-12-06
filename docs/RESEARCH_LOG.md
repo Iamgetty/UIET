@@ -673,3 +673,27 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/model_comparison.py`; `tests/test_model_comparison.py`; `docs/foundations/UIET_UNIFIED_CONTINUITY_MODEL_COMPARISON_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-025 — Identity-associated correspondence
+
+**Date:** 2026-12-06  
+**Type:** Executable correspondence control, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Can two identities associated with equal information values retain distinct correspondence, and how does that correspondence behave under evolution, unbinding, explicit reassignment, and branching?
+
+**Implementation:** Added `src/uiet/correspondence.py`. The in-memory ledger separates identity-to-correspondence indexing from correspondence records. It supports association, resolution, independent evolution, unbinding while retaining a record, explicit rebinding by correspondence ID, and branching into a distinct child correspondence with a parent link. The model exposes its conventional dependencies: identity index, correspondence records, process memory, and program implementation.
+
+**Tests:** Added `tests/test_correspondence.py` with twelve tests covering equal-valued distinct identities, independent evolution, duplicate identity rejection, unbinding, explicit rebinding, unknown references, branching, branch independence, revision increments, detached snapshots, declared dependencies, and input validation.
+
+**Documentation:** Added `docs/foundations/UIET_IDENTITY_ASSOCIATED_CORRESPONDENCE_v0.1.md`, defining identity, information value, correspondence, addressability, lineage, expected adversarial outcomes, and the remaining mechanism gap.
+
+**Interpretation:** Equal information values need not collapse distinct associations when a system explicitly represents separate correspondence records. This is a narrow software result achieved through ordinary IDs and in-memory mappings. Unbinding an identity removes addressability while leaving its record in memory; explicit rebinding requires the retained correspondence ID. Branching creates a distinct child record and does not imply numerical identity with the parent. None of these results demonstrates correspondence without a carrier.
+
+**Limitations:** Single-process in-memory model only. No physical erasure, secure zeroization, independent host, hidden-channel audit, storage-independent mechanism, or primary blinded trial was performed. UIET-EXP-001 remains blocked under its preregistered readiness gates.
+
+**Decision and next step:** Define an adversarial correspondence challenge that removes or mutates identity labels, indices, and correspondence records independently, and distinguishes recovery, addressability, lineage, and authorization. Require candidate mechanisms to predict outcomes before testing. No merge to main or deployment is authorized.
+
+**Related files:** `src/uiet/correspondence.py`; `tests/test_correspondence.py`; `docs/foundations/UIET_IDENTITY_ASSOCIATED_CORRESPONDENCE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
