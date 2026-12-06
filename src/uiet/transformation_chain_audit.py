@@ -77,13 +77,13 @@ def audit_transformation_chain(
     """Verify forward continuity and invert the terminal representation."""
     _validate_payload(initial_payload, "initial_payload")
     _validate_payload(terminal_payload, "terminal_payload")
+    if any(not isinstance(item, TransformationStage) for item in stages):
+        raise ValueError("Stages must be TransformationStage instances.")
     ids = [item.stage_id for item in stages]
     if any(not isinstance(value, str) or not value.strip() for value in ids):
         raise ValueError("Stage identifiers must be non-empty strings.")
     if len(ids) != len(set(ids)):
         raise ValueError("Stage identifiers must be unique.")
-    if any(not isinstance(item, TransformationStage) for item in stages):
-        raise ValueError("Stages must be TransformationStage instances.")
 
     dependencies = ["initial payload bytes", "terminal payload bytes"]
     current = initial_payload
@@ -176,13 +176,13 @@ def _validate_payload(payload: bytes, name: str) -> None:
 
 
 def _validate_instruction_ids(instructions: Sequence[TransformationInstruction]) -> None:
+    if any(not isinstance(item, TransformationInstruction) for item in instructions):
+        raise ValueError("Instructions must be TransformationInstruction instances.")
     ids = [item.stage_id for item in instructions]
     if any(not isinstance(value, str) or not value.strip() for value in ids):
         raise ValueError("Stage identifiers must be non-empty strings.")
     if len(ids) != len(set(ids)):
         raise ValueError("Stage identifiers must be unique.")
-    if any(not isinstance(item, TransformationInstruction) for item in instructions):
-        raise ValueError("Instructions must be TransformationInstruction instances.")
 
 
 def _valid_digest(value: str) -> bool:
