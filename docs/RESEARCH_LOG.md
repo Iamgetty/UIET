@@ -868,3 +868,8 @@ GitHub Actions run [47707650123](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/recovery_route_comparison.py`; `tests/test_recovery_route_comparison.py`; `docs/experiments/UIET_STEP_072_PRESERVATION_VS_RECONSTRUCTION_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-072 verification addendum
+
+GitHub Actions run [47707959100](https://github.com/Iamgetty/UIET/actions/runs/47707959100), job `146266733841`, completed successfully on commit `e30ef29ab364c781527a3de9ac225f86ed3e3f74`. The job log explicitly reported **883 tests run; OK**. STEP-072's preservation-versus-reconstruction route comparison is verified on the research branch. This verifies the supplied-model evaluator and its regression tests; it does not establish storage-independent existence or validate UIET's ontological proposition.
