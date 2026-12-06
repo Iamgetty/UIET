@@ -10,7 +10,7 @@ from enum import Enum
 from typing import Mapping
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from .asymmetric_identity import TrustStore, CredentialStatus, verify_peer_signature
+from .asymmetric_identity import TrustStore, CredentialStatus, RotationStatement, verify_peer_signature, verify_rotation
 from .multi_peer_evidence import PeerObservation, _history_evidence_digest
 from .witness_lifecycle import RevocationView
 
@@ -90,7 +90,7 @@ def _event_hash(sequence:int,signed:SignedPeerObservation,status:AuthenticatedEv
 
 def append_authenticated_observation(registry:AuthenticatedEvidenceRegistry,
     signed:SignedPeerObservation, *, trust_store:TrustStore,
-    known_transitions:Mapping[tuple[str,str],str]|None=None)->AuthenticatedEvidenceResult:
+    rotation_statements:Mapping[tuple[str,str],RotationStatement]|None=None)->AuthenticatedEvidenceResult:
     observation=signed.observation
     if not observation.peer_id.strip() or observation.envelope.peer_id!=observation.peer_id:
         return AuthenticatedEvidenceResult(registry,AuthenticatedEvidenceStatus.PEER_MISMATCH,None,False,False)
@@ -123,8 +123,18 @@ def append_authenticated_observation(registry:AuthenticatedEvidenceRegistry,
                 predecessor=current.predecessor_key_id
                 transition_digest=current.transition_digest
             elif signed.epoch==current.epoch+1:
-                transition_digest=(known_transitions or {}).get((current.key_id,signed.key_id))
-                if transition_digest:
+                transition=(rotation_statements or {}).get((current.key_id,signed.key_id))
+                old_credential=next((x for x in trust_store.credentials if x.peer_id==observation.peer_id and x.key_id==current.key_id),None)
+                if (transition is not None and old_credential is not None
+                    and verify_rotation(transition,old_credential=old_credential,trust_store=trust_store)
+                    and transition.new_key_id==signed.key_id and transition.new_epoch==signed.epoch):
+                    transition_digest=hashlib.sha256(_canonical({"peer_id":transition.peer_id,
+                        "old_key_id":transition.old_key_id,"new_key_id":transition.new_key_id,
+                        "old_epoch":transition.old_epoch,"new_epoch":transition.new_epoch,
+                        "new_public_key_hex":transition.new_public_key_hex,
+                        "old_signature_hex":transition.old_signature_hex,
+                        "new_confirmation_hex":transition.new_confirmation_hex,
+                        "issuer_signature_hex":transition.issuer_signature_hex})).hexdigest()
                     continuity=True; predecessor=current.key_id
             else:
                 status=AuthenticatedEvidenceStatus.IDENTITY_CONFLICT
