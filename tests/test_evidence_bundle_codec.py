@@ -34,10 +34,12 @@ class EvidenceBundleCodecTests(unittest.TestCase):
         self.assertFalse(result.primary_trial_authorized)
         self.assertFalse(result.scientific_truth_established)
 
-    def test_tampered_payload_fails_canonical_or_json_validation(self):
-        altered = self.payload.replace(b"BLUE", b"RED ", 1)
+    def test_tampered_payload_digest_is_recomputed_and_audit_flags_bad_response(self):
+        altered = self.payload.replace(b"BLUE", b"BLUX", 1)
         result = verify_evidence_bundle(altered)
-        self.assertFalse(result.valid)
+        self.assertTrue(result.valid)  # Canonical/schema-valid, but not evidence-valid.
+        self.assertNotEqual(result.payload_sha256, sha256(self.payload).hexdigest())
+        self.assertTrue(any("Response must be BLUE, RED, or ABSTAIN" in item for item in result.blockers))
 
     def test_noncanonical_whitespace_is_rejected(self):
         spaced = json.dumps(json.loads(self.payload), indent=2).encode()
@@ -45,7 +47,11 @@ class EvidenceBundleCodecTests(unittest.TestCase):
 
     def test_noncanonical_key_order_is_rejected(self):
         envelope = json.loads(self.payload)
-        noncanonical = json.dumps(envelope, ensure_ascii=False, separators=(",", ":")).encode()
+        noncanonical = (
+            b'{"schema":' + json.dumps(envelope["schema"]).encode()
+            + b',"bundle":' + json.dumps(envelope["bundle"], ensure_ascii=False, separators=(",", ":")).encode()
+            + b'}'
+        )
         self.assertFalse(verify_evidence_bundle(noncanonical).valid)
 
     def test_duplicate_json_keys_are_rejected(self):
