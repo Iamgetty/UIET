@@ -113,6 +113,36 @@ Each entry must record a step ID and date; research question or hypothesis; obje
 **CI commit:** `cdd8f07eada96e55c1d23f8d862cbccc380f5413`  
 **Branch:** `research/phase-1-core-model`
 
+
+## UIET-STEP-006 — Conventional continuity control backends
+
+**Date:** 2026-12-06  
+**Type:** Experimental harness implementation and software verification  
+**Status:** Implemented; automated tests passed
+
+**Question:** Can the experiment harness distinguish process-local memory from conventional file-backed and database-backed persistence, and correctly observe loss after removal of the tested representation?
+
+**Objective:** Implement calibration controls for the continuity protocol before attempting blinded representation-removal trials.
+
+**Implementation:** Added `InMemoryControl`, `JsonFileControl`, `SQLiteControl`, and `NoStateControl` in `src/uiet/continuity_controls.py`. Added seven tests in `tests/test_continuity_controls.py`.
+
+**Method and system boundary:** GitHub Actions on `ubuntu-latest`, Python 3.11, with the existing unittest discovery command. Temporary directories isolate the JSON and SQLite test artifacts. The control implementations use only standard-library Python components.
+
+**Expected observation:** In-memory state is absent in a new instance; JSON and SQLite mappings survive a new instance while their backing files remain; deleting those files removes the tested recovery path; the no-state control cannot recover the mapping.
+
+**Actual result:** Workflow run [47628591539](https://github.com/Iamgetty/UIET/actions/runs/47628591539) completed successfully. The full test suite, comprising eight Phase 1 tests and seven continuity-control tests (15 total), passed.
+
+**Interpretation:** The controls exhibit the expected behaviour for the specific conventional state channels implemented. The negative control cannot recover an arbitrary mapping when it receives no mapping or reconstruction input. This is a calibration result, not evidence that every possible representation has been removed or that UIET exists independently of storage.
+
+**Limitations:** No blinded randomized assignment, full environment inventory, external-channel audit, or independent review has been performed. The control tests use fixed synthetic assignments and are not the actual continuity experiment.
+
+**Decision and next step:** Add a blinded trial controller with opaque random identity tokens, randomized assignments, a separately held answer key, and explicit leakage checks. Predefine trial count and chance-level analysis before any representation-removal claim.
+
+**Related files:** `src/uiet/continuity_controls.py`, `tests/test_continuity_controls.py`, `docs/experiments/UIET-EXP-001_CONTROL_IMPLEMENTATION_v0.1.md`, `docs/experiments/UIET-EXP-001_CONTINUITY_PROTOCOL_v0.1.md`  
+**CI run:** [47628591539](https://github.com/Iamgetty/UIET/actions/runs/47628591539)  
+**Branch:** `research/phase-1-core-model`
+
+
 ---
 
 ## Append-only rule
