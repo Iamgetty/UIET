@@ -182,3 +182,31 @@
 **Final implementation commit:** `0187cd34bcbedd624f602c9b533f6aa0d6d744ac`  
 **Final test commit:** `63df63f55b86ec7d37ee85dfc77e9849cacfbcf0`  
 **Final CI run:** [47645340280](https://github.com/Iamgetty/UIET/actions/runs/47645340280)
+
+
+## UIET-STEP-050 — Trust-root continuity, rotation, and recovery
+
+**Date:** 2026-12-06  
+**Type:** Threshold-authorized Ed25519 trust-root rotation, emergency recovery authorization, epoch/predecessor enforcement, full-history validation, and fork-preserving reconciliation  
+**Status:** Implemented and CI-verified on research branch.
+
+**Research question:** When the authority that provisions peer identities changes its cryptographic roots, how can clients preserve authority continuity, recover from active-root compromise, and identify conflicting authority histories without silently selecting a replacement?
+
+**Implementation:** Added `src/uiet/trust_root_lifecycle.py`. An out-of-band genesis policy provisions an authority namespace, an active root-key set and threshold, and a distinct recovery-key set and threshold. Normal rotation requires the configured threshold of current root signatures. Emergency recovery requires the configured recovery threshold and does not require signatures from the old active roots. Both paths bind the authority ID, sequence, predecessor digest, old/new epochs, successor root set and threshold, and successor recovery set and threshold. Every accepted transition advances exactly one epoch and is appended to the same history. The module replays complete histories from genesis and reconciles identical, prefix, forked, invalid, different-authority, and different-genesis histories. It never selects a fork winner based on arrival order or the larger epoch.
+
+**Tests:** Added `tests/test_trust_root_lifecycle.py` with 19 tests covering normal root quorum, emergency recovery quorum, wrong signer sets, insufficient quorum, transition tampering, epoch and predecessor binding, duplicate signer handling, root/recovery key separation, history validation, and preservation of valid divergent histories.
+
+**Regression findings:** Initial CI identified that Ed25519 signature hex was incorrectly checked against the 32-byte public-key length rather than the 64-byte signature length. After correcting that check, the fork test showed that its two candidate branches had identical signed transition payloads and therefore represented the same semantic transition. The fixture was corrected to produce genuinely different successor policies. Final CI passed.
+
+**Actual result:** GitHub Actions run [47645727185](https://github.com/Iamgetty/UIET/actions/runs/47645727185), job `146070092846`, completed successfully. The job log explicitly reported **478 tests run; OK**.
+
+**Interpretation and limitations:** Threshold signatures establish authorization under the configured key policy, not signer independence, authority legitimacy, legal identity, or honest behavior. Recovery security depends on the original out-of-band recovery-key provisioning and custody; compromise of both active and recovery thresholds is not solved. The genesis policy remains out-of-band. The history is in-memory and not rollback-resistant; there is no external transparency anchor, trusted timestamp, network propagation, automatic fork resolution, or hardware-backed key custody. STEP-050 does not automatically mutate STEP-048's TrustStore; credential revalidation and propagation integration remain future work. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-051 should integrate verified trust-root histories with STEP-048 credential issuance and STEP-049 authenticated peer evidence, define credential invalidation/revalidation across root changes, and model how clients exchange and retain competing trust histories. No external peers or recovery guardians were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/trust_root_lifecycle.py`; `tests/test_trust_root_lifecycle.py`; `docs/foundations/UIET_TRUST_ROOT_CONTINUITY_RECOVERY_v0.1.md`  
+**Implementation commit:** `5d71e58aa5a19fb6c3f009c941aafc031ff2d7b5`  
+**Final signature-validation fix:** `47dc2ed9364a1bdd4f85d0139f49e2db63581bc8`  
+**Final fork-test correction:** `360c7ee98a9878b051d5d513fab0e967ca040902`  
+**CI run:** [47645727185](https://github.com/Iamgetty/UIET/actions/runs/47645727185)  
+**Branch:** `research/phase-1-core-model`
