@@ -73,6 +73,10 @@ def audit_transformed_channels(
             raise ValueError("Channel and representation IDs must be non-empty.")
         groups.setdefault((item.channel_id, item.representation_id), []).append(item)
 
+    channel_ids = [channel_id for channel_id, _ in groups]
+    if len(channel_ids) != len(set(channel_ids)):
+        raise ValueError("Each channel ID must identify exactly one encoded representation.")
+
     decoded_artifacts = []
     findings = []
     invalid = 0
@@ -136,6 +140,8 @@ def _decode(fragment: EncodedChannelFragment, limit: int) -> bytes:
             value += decoder.flush()
             if len(value) > limit:
                 raise ValueError("Decoded payload exceeds size limit.")
+            if not decoder.eof:
+                raise ValueError("Compressed payload is incomplete.")
         elif transform is Transform.XOR:
             if not isinstance(fragment.xor_key, bytes) or not fragment.xor_key:
                 raise ValueError("XOR transform requires a non-empty key.")
