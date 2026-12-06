@@ -922,3 +922,22 @@ GitHub Actions run [47710522789](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-074 verification addendum
 
 GitHub Actions run [47710882195](https://github.com/Iamgetty/UIET/actions/runs/47710882195), job `146276014145`, completed successfully on commit `0e48ba3079f2c23d233692daf3d73bb9b41ee552`. The job log explicitly reported **914 tests run; OK**. STEP-074's adversarial encoding-cost sensitivity implementation and regression tests are verified on the research branch. The result demonstrates sensitivity to the three declared accounting conventions only; it does not establish a universal information measure, physical storage cost, storage-independent existence, or UIET's ontological proposition.
+
+## UIET-STEP-075 — Recovery invariance under representation changes
+
+**Date:** 2026-12-06  
+**Type:** Metamorphic tests of recovery-evaluator invariance  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Which changes to a finite recovery fixture should leave exact-recovery conclusions unchanged, and which apparent invariances are properties of the evaluator rather than evidence for an independent informational substrate?
+
+**Implementation:** Added `src/uiet/recovery_invariance.py` with `audit_recovery_invariance`. It compares baseline recovery routes against component permutations, component-ID-only renaming, injection of an unrelated direct byte candidate, and duplication of the first component under a fresh ID. All permutations are evaluated for fixtures of at most seven components. Larger fixtures receive four deterministic orderings (original, reverse, identifier-sorted, and one-position rotation), explicitly marked as sampled rather than exhaustive. The result reports baseline and variant routes, invariance booleans, permutation count/mode, and limitations.
+
+**Tests:** Added `tests/test_recovery_invariance.py` with 10 deterministic tests covering direct recovery, fragment reconstruction and overlap, GF(2) reconstruction, conflicting fragments, no-recovery fixtures, empty candidate universes, sampled-order bounds, invalid targets, and the inherited 16-component limit.
+
+**Interpretation and limitations:** These are metamorphic software tests over a finite caller-supplied fixture, not physical experiments. The transformations preserve observer IDs, representation IDs, offsets, lengths, payloads and equations. Removing those fields is not superficial and may legitimately destroy recovery; metadata ablation must be treated as a dependency intervention rather than an invariance requirement. Exhaustive order coverage is limited to seven components; larger fixtures receive only four deterministic orderings. The duplicate check tests one specific duplication transformation, not all possible redundancy. Passing results do not establish channel completeness, absence of hidden state, physical persistence, storage-independent existence, or UIET's ontological proposition.
+
+**Experimental status:** Deterministic software over synthetic fixtures only. No physical erasure, external system test or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/recovery_invariance.py`; `tests/test_recovery_invariance.py`; `docs/experiments/UIET_STEP_075_RECOVERY_INVARIANCE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
