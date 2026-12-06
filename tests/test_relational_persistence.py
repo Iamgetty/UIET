@@ -141,7 +141,7 @@ class RelationalPersistenceTests(unittest.TestCase):
     def test_link_with_unverified_claim_stays_addressable_not_recoverable(self):
         ev = self.evidence(exact_recovery_claimed=False)
         result = assess_relational_persistence(self.relation, self.candidates, ev)
-        self.assertEqual(result.classification, RelationalClass.LINK_ONLY)
+        self.assertEqual(result.classification, RelationalClass.EXTERNAL_RESOLVER_DEPENDENT)
         self.assertTrue(result.addressable)
         self.assertFalse(result.exact_payload_recoverable)
 
