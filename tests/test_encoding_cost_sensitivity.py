@@ -91,7 +91,8 @@ class EncodingCostSensitivityTests(unittest.TestCase):
             components=(RecoveryStateComponent("wrong", StateKind.DIRECT, data=b"B"),),
         )
         self.assertTrue(all(x.minimum_bits is None for x in result.model_results))
-        self.assertFalse(result.minimum_sets_identical_across_models)
+        self.assertTrue(result.minimum_sets_identical_across_models)
+        self.assertTrue(all(item.minimum_component_sets == () for item in result.model_results))
 
     def test_equal_cost_ties_are_preserved(self):
         result = compare_encoding_cost_sensitivity(
