@@ -475,3 +475,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related file:** `docs/foundations/UIET_NON_REDUCIBILITY_CHALLENGE_v0.1.md`  
 **Document commit:** `09d79da9a1cada5ce2ab2bc55190f7a005c14ef2`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-018 — Identity continuity without identity labels
+
+**Date:** 2026-12-06  
+**Type:** Conceptual and formal analysis; continuity-criterion design  
+**Status:** Documented; no continuity ontology or storage-independent identity mechanism established
+
+**Research question:** Can an identity remain numerically the same when its conventional labels, identifiers, names, and observable characteristics change, and what criterion would distinguish continuity from replacement?
+
+**Objective:** Separate the referent, its labels, recognition evidence, continuity criterion, addressability, and authorization. Compare causal-chain, primitive-continuity, and structural-invariant accounts without treating label removal as total information removal.
+
+**Method:** Defined a minimal vocabulary for subject, label, observation, continuity judgment, and available evidence. Compared three candidate accounts and challenged them with label mutation, duplication, reassignment, descriptor replacement, indistinguishable subjects, branching, interruption, and reappearance. Examined the conditional information boundary for independently randomized identity-specific assignments.
+
+**Actual result:** Added `docs/foundations/UIET_IDENTITY_CONTINUITY_WITHOUT_LABELS_v0.1.md`. The analysis establishes that label stability is neither necessary nor sufficient for identity continuity. It identifies duplication and branching as decisive stress tests: any theory must explain whether continuity is one-to-one, one-to-many, many-to-one, context-dependent, or governed by another rule. Causal-chain and structural-invariant accounts require explicit criteria; primitive continuity remains a possible postulate but currently lacks a discriminating operational criterion.
+
+**Interpretation:** Identity, label, recognition, addressability, and continuity must remain separate. Removing a label does not establish removal of every identity-bearing distinction. A later correct resolution of an independently randomized assignment requires careful examination of the independence premise and all possible channels. No account in this step establishes storage-independent identity.
+
+**Limitations:** Conceptual and formal analysis only. No code, formal proof assistant, or empirical test was run. The continuity relation is not yet operationally defined. No claim is made that identity persists without any carrier, representation, or continuity-bearing relation. UIET-EXP-001 primary trials remain blocked.
+
+**Decision and next step:** UIET-STEP-019 should formalize identity continuity as a relation, test candidate axioms (including reflexivity, symmetry, transitivity, and one-to-one constraints), and compare causal, structural, and primitive accounts under duplication and branching. Implement an executable model only after the criteria and distinguishing predictions are clear.
+
+**Related file:** `docs/foundations/UIET_IDENTITY_CONTINUITY_WITHOUT_LABELS_v0.1.md`  
+**Document commit:** cc9145de5b60f4d522b79bef3d76db2b14937e37  
+**Branch:** `research/phase-1-core-model`
