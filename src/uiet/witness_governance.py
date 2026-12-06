@@ -65,7 +65,7 @@ def assess_witness_quorum(
     compromised_key_custody_domains: frozenset[str] = frozenset(),
     compromised_infrastructure_domains: frozenset[str] = frozenset(),
 ) -> WitnessQuorumAssessment:
-    """Assess a signature quorum after applying declared diversity and compromise rules."""
+    """Assess signatures after declared diversity and compromise rules."""
     thresholds = (
         policy.signature_quorum,
         policy.minimum_administrator_domains,
@@ -79,18 +79,13 @@ def assess_witness_quorum(
         )
 
     records: dict[str, WitnessTrustRecord] = {}
-    issues: list[str] = []
     for record in trust_records:
         fields = (
             record.witness_id, record.administrator_domain,
             record.key_custody_domain, record.infrastructure_domain,
             record.key_fingerprint,
         )
-        if any(not value.strip() for value in fields):
-            issues.append("Trust records require non-empty IDs, domains, and key fingerprints.")
-            continue
-        if record.witness_id in records:
-            issues.append(f"Duplicate trust record for witness {record.witness_id!r}.")
+        if any(not value.strip() for value in fields) or record.witness_id in records:
             continue
         records[record.witness_id] = record
 
@@ -108,12 +103,6 @@ def assess_witness_quorum(
         if authenticator.verify(witnessed.head, signature):
             valid.append(witness_id)
 
-    # A repeated key fingerprint is treated as one key-custody domain even if
-    # administrators declared different custody labels.
-    fingerprint_to_witnesses: dict[str, list[str]] = {}
-    for witness_id in valid:
-        fingerprint_to_witnesses.setdefault(records[witness_id].key_fingerprint, []).append(witness_id)
-
     compromised: set[str] = set()
     for witness_id in valid:
         record = records[witness_id]
@@ -126,36 +115,34 @@ def assess_witness_quorum(
 
     eligible = [witness_id for witness_id in valid if witness_id not in compromised]
     admin_domains = {records[item].administrator_domain for item in eligible}
-    key_domains = {
-        records[item].key_custody_domain for item in eligible
-    }
+    custody_domains = {records[item].key_custody_domain for item in eligible}
     infra_domains = {records[item].infrastructure_domain for item in eligible}
-    unique_fingerprints = {records[item].key_fingerprint for item in eligible}
+    fingerprints = {records[item].key_fingerprint for item in eligible}
+    # Both the declared custody domain and distinct key material are required.
+    key_diversity = min(len(custody_domains), len(fingerprints))
+    counts = (len(admin_domains), key_diversity, len(infra_domains))
 
-    counts = (len(admin_domains), len(unique_fingerprints), len(infra_domains))
     if len(eligible) < policy.signature_quorum:
         status = (
             WitnessQuorumStatus.COMPROMISED_QUORUM
             if compromised and len(valid) >= policy.signature_quorum
             else WitnessQuorumStatus.INSUFFICIENT_SIGNATURE_QUORUM
         )
-        issues.append("Eligible signatures do not meet the configured signature quorum.")
+        issues = ("Eligible signatures do not meet the configured signature quorum.",)
     elif counts[0] < policy.minimum_administrator_domains:
         status = WitnessQuorumStatus.INSUFFICIENT_ADMINISTRATIVE_DIVERSITY
-        issues.append("Eligible witnesses do not span enough declared administrative domains.")
+        issues = ("Eligible witnesses do not span enough declared administrative domains.",)
     elif counts[1] < policy.minimum_key_custody_domains:
         status = WitnessQuorumStatus.INSUFFICIENT_KEY_CUSTODY_DIVERSITY
-        issues.append("Eligible witnesses do not use enough distinct key fingerprints.")
+        issues = ("Eligible witnesses do not use enough distinct custody domains and key fingerprints.",)
     elif counts[2] < policy.minimum_infrastructure_domains:
         status = WitnessQuorumStatus.INSUFFICIENT_INFRASTRUCTURE_DIVERSITY
-        issues.append("Eligible witnesses do not span enough declared infrastructure domains.")
+        issues = ("Eligible witnesses do not span enough declared infrastructure domains.",)
     else:
         status = WitnessQuorumStatus.ACCEPTED_INDEPENDENT_QUORUM
-        issues.append(
-            "Quorum satisfies declared diversity metadata; actual independence is not authenticated."
-        )
+        issues = ("Declared diversity thresholds pass; actual independence is not authenticated.",)
 
     return WitnessQuorumAssessment(
-        status, tuple(valid), tuple(eligible), counts[0], counts[1], counts[2],
-        tuple(issues),
+        status, tuple(valid), tuple(eligible), counts[0], key_diversity,
+        counts[2], issues,
     )
