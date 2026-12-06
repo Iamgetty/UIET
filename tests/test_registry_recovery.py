@@ -56,8 +56,29 @@ class RegistryRecoveryTests(unittest.TestCase):
     def setUp(self):
         self.auth = HMACCheckpointAuthenticator(key_id="recovery-key", secret=SECRET)
         self.provider = InMemoryAnchorProvider(self.auth)
-        self.old = make_registry(b"old evidence")
-        self.current = make_registry(b"current evidence")
+        payload = b"current evidence"
+        artifact = EvidenceArtifact(
+            artifact_id="recovery-artifact",
+            content=payload,
+            claimed_sha256=hashlib.sha256(payload).hexdigest(),
+            collector_id="collector",
+            operator_id="operator",
+            evaluator_id="evaluator",
+            custody_ref="custody-recovery",
+            collected_at_utc="2026-12-06T12:00:00Z",
+            media_type="application/octet-stream",
+        )
+        ingestion = ingest_evidence(artifact)
+        self.old = EvidenceRegistry().append_artifact(artifact, ingestion)
+        review = ReviewRecord(
+            reviewer_id="reviewer",
+            decision=ReviewDecision.ACCEPT_FOR_RESEARCH,
+            rationale="Recovery test review.",
+            reviewed_at_utc="2026-12-06T12:01:00Z",
+        )
+        self.current = self.old.append_review(
+            "recovery-artifact", ingestion.computed_sha256, review
+        )
         self.old_cp = checkpoint(self.old)
         self.current_cp = checkpoint(self.current)
         self.provider.publish(self.auth.sign(self.old_cp))
@@ -105,10 +126,7 @@ class RegistryRecoveryTests(unittest.TestCase):
         self.assertEqual(result.status, RecoveryStatus.CONFLICTING_HISTORY)
 
     def test_snapshot_ahead_of_anchor_is_conflicting_not_current(self):
-        ahead = make_registry(b"unanchored later evidence")
-        extra = make_registry(b"different count")
-        # Use a structurally valid registry with more events by extending a registry.
-        from uiet.evidence_ingestion import EvidenceArtifact
+        # Extend the current registry with a valid second artifact event.
         payload = b"second artifact"
         artifact = EvidenceArtifact(
             artifact_id="second-artifact", content=payload,
