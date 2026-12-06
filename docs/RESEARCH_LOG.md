@@ -638,3 +638,12 @@ GitHub Actions run [47633062149](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/dependency_ablation.py`; `tests/test_dependency_ablation.py`; `docs/foundations/UIET_CONTINUITY_DEPENDENCY_REMOVAL_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### UIET-STEP-023 verification addendum
+
+**Date:** 2026-12-06  
+**Status:** Automated unit tests passed
+
+GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/47633244834) completed successfully on commit `975888eb301566e2229ec688f290439001f23d08`. The unit-test job reports **86 tests** and `OK`, including the ten new dependency-ablation tests. The run verifies the implementation and tests at that commit; the STEP-023 research specification and research-log additions were committed afterward and do not change executable code.
+
+**Interpretation:** The test results validate the expected behaviour of this declared conventional dependency model only. They do not establish physical erasure, carrier-free persistence, or storage-independent identity correspondence.
