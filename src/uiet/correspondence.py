@@ -55,7 +55,14 @@ class CorrespondenceLedger:
         correspondence_id = self._by_identity.get(identity)
         if correspondence_id is None:
             return None
-        return self._correspondences[correspondence_id]
+        item = self._correspondences[correspondence_id]
+        return Correspondence(
+            correspondence_id=item.correspondence_id,
+            identity=identity,
+            information=item.information,
+            revision=item.revision,
+            parent_correspondence_id=item.parent_correspondence_id,
+        )
 
     def evolve(self, identity: str, information: bytes) -> Correspondence:
         if not isinstance(information, bytes) or not information:
