@@ -104,8 +104,18 @@ class AnchorProviderTests(unittest.TestCase):
     def test_history_verification_checks_latest_consistency(self):
         signed = self.auth.sign(make_checkpoint(1, "a", "b"))
         self.provider.publish(signed)
-        self.provider._records["anchor-A"].append(self.auth.sign(make_checkpoint(2, "c", "d")))
-        result = verify_anchor_history(self.provider, anchor_id="anchor-A", authenticator=self.auth)
+
+        class InconsistentLatestProvider:
+            def publish(self, item):
+                self.provider.publish(item)
+            def latest(self, anchor_id):
+                return None
+            def history(self, anchor_id):
+                return self.provider.history(anchor_id)
+
+        broken = InconsistentLatestProvider()
+        broken.provider = self.provider
+        result = verify_anchor_history(broken, anchor_id="anchor-A", authenticator=self.auth)
         self.assertFalse(result.valid)
 
     def test_empty_provider_is_valid_but_proves_no_independence(self):
