@@ -1065,3 +1065,32 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Test correction commit:** `1c66e6b0781e69a04d6e14c5a3d6eb96b9ca066f`  
 **CI run:** [47639003535](https://github.com/Iamgetty/UIET/actions/runs/47639003535)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-040 — Registry recovery and continuity verification
+
+**Date:** 2026-12-06  
+**Type:** Recovery from transferred registry export, anchored history comparison, stale/fork/corruption classification, and indeterminate failure handling  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can a transferred registry copy be recovered after the original local registry is unavailable, while distinguishing a current snapshot from a valid stale snapshot, a fork, corruption, or an unverifiable state?
+
+**Implementation:** Added `src/uiet/registry_recovery.py`. Recovery first validates the export structure and event hash chain, then retrieves the complete signed checkpoint history and latest checkpoint from the provider. It validates the history through STEP-039 and matches the snapshot against exact checkpoint export digest, event count, and head digest. Results are classified as RECOVERED_CURRENT, STALE_SNAPSHOT, CONFLICTING_HISTORY, CORRUPT_SNAPSHOT, or INDETERMINATE. A valid snapshot matching an earlier retained checkpoint is not accepted as current. A snapshot ahead of the latest checkpoint or with a forked same-count history is rejected as conflicting.
+
+**Failure semantics:** Missing checkpoint history, invalid signatures, latest/history disagreement, and provider exceptions yield INDETERMINATE. Provider unavailability is not interpreted as evidence that the registry or information ceased to exist. Every result explicitly leaves provider independence, trusted timestamp, and storage-independent existence unestablished.
+
+**Tests:** Added `tests/test_registry_recovery.py` with 12 tests covering current recovery after loss of the original local copy, stale snapshot detection, byte corruption, malformed exports, same-count fork detection, snapshots ahead of the anchor, invalid signatures, latest/history disagreement, missing history, provider unavailability, missing anchor ID, and non-claims. The first CI attempt exposed a fixture error: two independent snapshots had equal event counts, correctly triggering the provider's same-count conflict rule. The fixture was corrected to use an earlier registry state as a genuine prefix of the current registry.
+
+**Actual result:** GitHub Actions run [47640163095](https://github.com/Iamgetty/UIET/actions/runs/47640163095) completed successfully. The `unit-tests` job (job ID `146052483238`) reported **319 tests run; OK**.
+
+**Interpretation and limitations:** The tests show that the implemented recovery logic distinguishes the supplied snapshot against the supplied checkpoint history. They do not establish that a real production provider is independent, durable, complete, or resistant to coordinated compromise. HMAC is shared-secret authentication, not unique real-world identity proof. Declared times are not trusted timestamps. A recovery outcome does not establish scientific truth, physical immutability, exhaustive channel absence, or storage-independent information existence.
+
+**Decision and next step:** STEP-041 should examine checkpoint-history equivocation and provider compromise more deeply, including cross-provider comparison and key-rotation/revocation semantics. Production-provider integration remains a separate decision; no external provider was selected or contacted. The primary UIET-EXP-001 trial remains unauthorized.
+
+**Related files:** `src/uiet/registry_recovery.py`; `tests/test_registry_recovery.py`; `docs/foundations/UIET_REGISTRY_RECOVERY_CONTINUITY_v0.1.md`  
+**Implementation commit:** `a0618b9e547cbecbccebb36dceb3fc9c0b85a3b9`  
+**Test commit:** `cee1419d2cf9e0bd7eb9f55b3ee6807fb9ff557a`  
+**Test-fixture correction commit:** `0cdc75022a2e342cb6cb6502cd9c0e102e4ecb33`  
+**Documentation commit:** `0646ee14322155fcb5e688f964472045ec2d6ac7`  
+**CI run:** [47640163095](https://github.com/Iamgetty/UIET/actions/runs/47640163095)  
+**Branch:** `research/phase-1-core-model`
