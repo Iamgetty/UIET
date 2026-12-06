@@ -838,3 +838,26 @@ The first CI run (GitHub Actions run 47635620045) executed 177 tests and exposed
 
 **Related files:** src/uiet/dependency_intervention.py; tests/test_dependency_intervention.py; docs/foundations/UIET_DEPENDENCY_INTERVENTION_CONTINUITY_SURVIVAL_v0.1.md  
 **Branch:** research/phase-1-core-model
+
+## UIET-STEP-032 — Independent evidence and control framework
+
+**Date:** 2026-12-06  
+**Type:** Executable control-plan auditor, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** How can independent evidence distinguish genuine survival from resolver assertions, hidden-channel leakage, or evaluator contamination?
+
+**Implementation:** Added src/uiet/evidence_controls.py. It defines positive, negative, and leakage controls; separate observations for recoverability, addressability, and lineage; evidence-register references; declared reviewer/operator/evaluator separation; preregistered expectations; custody references; and canary coverage against the declared channel inventory. Gate states are BLOCKED, INCOMPLETE, CONTROL_FAILURE, and ELIGIBLE_FOR_INDEPENDENT_REVIEW.
+
+**Tests:** Added tests/test_evidence_controls.py with 17 adversarial tests for required controls, expected outcomes, leakage canary coverage/detection, reviewer separation, evidence registration and verification, duplicate records, and non-authorization safeguards.
+
+**Documentation:** Added docs/foundations/UIET_INDEPENDENT_EVIDENCE_CONTROL_FRAMEWORK_v0.1.md.
+
+**Interpretation:** Passing means only that a submitted control plan is internally complete and eligible for independent review. Positive controls test sensitivity to a known conventional path; negative controls test abstention when assignment-bearing state is withheld; leakage canaries test only declared, injected channels.
+
+**Limitations:** The auditor does not run experiments, authenticate evidence or custody, verify physical removal, prove channel inventory completeness, authorize primary assignments, or establish storage-independent existence/H3. No primary assignments or UIET-EXP-001 trial occurred; no merge to main or deployment occurred.
+
+**Next step:** STEP-033 should implement a reproducible synthetic control runner with separated evaluator/resolver processes, canary injection, blinded fixtures, and machine-readable audit outputs, without treating it as the primary experiment.
+
+**Related files:** src/uiet/evidence_controls.py; tests/test_evidence_controls.py; docs/foundations/UIET_INDEPENDENT_EVIDENCE_CONTROL_FRAMEWORK_v0.1.md  
+**Branch:** research/phase-1-core-model
