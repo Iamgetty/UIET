@@ -69,6 +69,12 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertNotIn(CONTENT.decode(), payload_text)
         self.assertEqual(registry.events[0].event_type, EventType.ARTIFACT_REGISTERED)
 
+
+    def test_event_payload_cannot_be_mutated_in_place(self):
+        registry = registered()
+        with self.assertRaises(TypeError):
+            registry.events[0].payload["collector_id"] = "tampered"
+
     def test_duplicate_artifact_id_is_rejected(self):
         registry = registered()
         artifact = make_artifact()
