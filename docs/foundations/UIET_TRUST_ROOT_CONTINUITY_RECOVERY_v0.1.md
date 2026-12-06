@@ -18,3 +18,8 @@ The model is in-memory; it does not provide durable rollback-resistant storage, 
 
 ## Tests
 19 tests cover threshold authorization, wrong signer set, emergency recovery, tampering, epoch and predecessor enforcement, duplicate signer handling, distinct root/recovery keysets, history validation, prefix/fork reconciliation, and genesis conflicts.
+
+
+## Verification addendum
+
+GitHub Actions run [47645727185](https://github.com/Iamgetty/UIET/actions/runs/47645727185), job `146070092846`, completed successfully. The job log explicitly reported **478 tests run; OK**. This includes 19 STEP-050 tests. The first CI pass exposed two defects in the implementation/test fixture: Ed25519 signatures were checked using the 32-byte public-key hex length rather than the 64-byte signature length, and the fork fixture generated two signatures over identical transition content. Both were corrected; the final fork test now creates two different, independently threshold-authorized policy transitions.
