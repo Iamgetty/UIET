@@ -204,6 +204,17 @@ class ExperimentEvidenceTests(unittest.TestCase):
         self.assertTrue(result.externally_anchored_claim_supported)
         self.assertTrue(any("authenticity and independent custody are not verified" in x for x in result.warnings))
 
+    def test_seal_status_is_measured_before_key_reveal(self):
+        b = valid_bundle(key_reveal_at_utc="2026-12-06T10:01:30Z")
+        result = self.assess(b)
+        self.assertFalse(result.sealed_before_key_reveal)
+
+    def test_external_provenance_and_anchor_references_are_separate(self):
+        b = valid_bundle(external_evidence_refs=("external-provenance-1",))
+        result = self.assess(b)
+        self.assertTrue(result.externally_anchored_claim_supported)
+        self.assertFalse(result.blockers)
+
     def test_digest_does_not_establish_truth_or_authorship(self):
         result = self.assess()
         self.assertFalse(result.scientific_truth_established)
