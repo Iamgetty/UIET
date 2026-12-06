@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use or discuss this research framework, cite the UIET research repository and the specific paper version."
+title: "Unified Information Existence Theory (UIET)"
+type: software
+authors:
+  - name: "UIET Research Project"
+repository-code: "https://github.com/Iamgetty/UIET"
+license: "CC-BY-4.0"
+version: "1.0"
+date-released: "2026-12-06"

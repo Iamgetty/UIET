@@ -1,0 +1,582 @@
+
+
+## UIET-STEP-042 — Witnessed transparency and client gossip
+
+**Date:** 2026-12-06  
+**Type:** Merkle transparency log, inclusion proofs, append-only consistency proofs, witness quorum, client-retained checkpoints, rollback and split-view detection  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can multiple observers help clients detect a log operator presenting inconsistent histories, without requiring one observer to be the sole authority?
+
+**Implementation:** Added `src/uiet/transparency_gossip.py`. Event digests are committed as domain-separated Merkle leaves. Tree heads bind a log ID, tree size, and Merkle root. Inclusion proofs let a verifier check a leaf against a tree head. Witness authenticators sign tree heads, and the client requires a configurable quorum of trusted witness signatures. A client retains its last accepted tree head and will not advance without a valid consistency proof. It detects a smaller tree as rollback and a different root at the same tree size as a fork. Invalid witness quorum or invalid consistency proof leaves the prior client view unchanged.
+
+**Proof-format limitation:** The v0.1 consistency proof contains the full prior leaf-hash prefix and appended suffix, making it O(n) in tree size. It is intentionally simple and auditable, not a compact RFC 6962 consistency proof. Inclusion proofs are logarithmic for the implemented Merkle tree. A compact standard proof is required before production use.
+
+**Tests:** Added `tests/test_transparency_gossip.py` with 19 tests covering inclusion proofs across non-power-of-two tree sizes, altered leaves and paths, consistency across every prefix size, tampered proofs, log separation, witness quorum, duplicate-signature handling, invalid signatures, client initialization, consistent growth, repeated heads, rollback, same-size fork detection, missing/invalid consistency proofs, and bounded claims.
+
+**Actual result:** GitHub Actions run [47640920366](https://github.com/Iamgetty/UIET/actions/runs/47640920366) completed successfully. The `unit-tests` job (ID `146054878145`) explicitly reported **351 tests run; OK**.
+
+**Interpretation and limitations:** This is a concrete engineering model for detecting certain log rewrites and split-view presentations under assumptions about witness trust, key custody, proof correctness, client-state retention, and communication. HMAC witnesses are shared-secret identities, not independently authenticated public identities. Witness IDs do not prove separate organizations or control domains. Isolated clients that never exchange heads cannot detect each other's divergent views. A colluding witness quorum can endorse a malicious view. The client must retain its prior head in state the log operator cannot silently roll back. The log, hashes, signatures, proofs, and retained client heads are conventional information-bearing representations. No trusted timestamp, provider independence, scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-043 should examine witness independence and collusion resistance: model operator/witness control domains explicitly, test quorum failure under shared ownership or compromised keys, and define witness rotation and revocation threats. A later implementation should replace the linear consistency proof with a compact standard proof and use asymmetric signatures with independently governed keys. No external witnesses or providers were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/transparency_gossip.py`; `tests/test_transparency_gossip.py`; `docs/foundations/UIET_WITNESSED_TRANSPARENCY_GOSSIP_v0.1.md`  
+**Implementation commit:** `95ca40e5acd0480da644a6e50f88857621d8b388`  
+**Test commit:** `e74ebe9c986195e3a69deaef894f2c88713736b9`  
+**Documentation commit:** `f100740771b74f24c2eb7b6f37079ff66157b4f7`  
+**CI run:** [47640920366](https://github.com/Iamgetty/UIET/actions/runs/47640920366)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-043 — Witness independence and collusion resistance
+
+**Date:** 2026-12-06  
+**Type:** Multi-dimensional witness governance, administrative/key/infrastructure diversity, compromised-domain exclusion, and collusion-resistance policy tests  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Does a witness signature quorum represent independent observers, or can multiple witness identities be controlled by one administrator, key custodian, or infrastructure operator? How should the quorum react when one of those control domains is compromised?
+
+**Implementation:** Added `src/uiet/witness_governance.py`. `WitnessTrustRecord` captures witness identity, declared administrative domain, key-custody domain, infrastructure domain, key fingerprint, and revocation state. `WitnessDiversityPolicy` defines a signature quorum and minimum distinct domains across the three control dimensions. `assess_witness_quorum` validates signatures, deduplicates witness identities, excludes revoked witnesses, collapses repeated key fingerprints for diversity counting, and excludes witnesses in caller-declared compromised domains before assessing quorum. It distinguishes insufficient signatures, insufficient diversity, compromised quorum, and acceptance under declared diversity metadata.
+
+**Tests:** Added `tests/test_witness_governance.py` with 12 tests for independent declared domains, one-administrator concentration, repeated key fingerprints, shared infrastructure, compromised-domain removal, survival after one-domain compromise, revocation, tampered and duplicate signatures, invalid thresholds, bounded non-claims, and duplicate trust records. The initial CI run revealed an incorrect expected status in the compromised-domain scenario. Because the original valid signatures met quorum before compromised domains were removed, the correct outcome was `COMPROMISED_QUORUM`; the test expectation was corrected.
+
+**Actual result:** GitHub Actions run [47641318104](https://github.com/Iamgetty/UIET/actions/runs/47641318104) completed successfully. The `unit-tests` job (ID `146056150580`) explicitly reported **363 tests run; OK**.
+
+**Interpretation and limitations:** The implementation checks declared governance metadata; it does not authenticate legal ownership, beneficial control, cloud account ownership, network topology, key custody, or key-fingerprint provenance. A dishonest or stale inventory can still claim independence. HMAC remains shared-secret authentication. A compromised-domain list is supplied by the caller, not discovered automatically. Collusion outside declared domains, common supply-chain compromise, and correlated software vulnerabilities remain possible. The accepted status means only that supplied signatures and declared diversity thresholds pass. It does not establish actual cryptographic or organizational independence, scientific truth, trusted time, or storage-independent information existence.
+
+**Decision and next step:** STEP-044 should model witness key rotation, compromise time, revocation propagation, and historical checkpoint validity. It should determine how clients can assess signatures created before a later key compromise and how revocation state can converge without a single central revocation authority. No external witnesses or providers were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/witness_governance.py`; `tests/test_witness_governance.py`; `docs/foundations/UIET_WITNESS_INDEPENDENCE_COLLUSION_v0.1.md`  
+**Implementation commit:** `1f338d4a237a8eac0bcae622a9c75325b884ad15`  
+**Key-diversity refinement commit:** `18f7f945af9bc69cfb9d96dba4818c05a945d39e`  
+**Test commit:** `27052cc28c9f50da2b9ff3475aa2cdf756ceb514`  
+**Test correction commit:** `8f1ebfa835fd522a95f4ad403117a85c188aa8e4`  
+**Documentation commit:** `0384b0aa8e6ef00f999086201dde17540b65b712`  
+**CI run:** [47641318104](https://github.com/Iamgetty/UIET/actions/runs/47641318104)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-044 — Witness key lifecycle, compromise, and decentralized revocation
+
+**Date:** 2026-12-06  
+**Type:** Key epochs and rotation, dual-key transition authentication, revocation quorum, predecessor-linked revocation history, client fork/rollback detection, and bounded historical-signature assessment  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** After a witness key is rotated or later discovered compromised, how can clients evaluate historical signatures and converge on revocation state when peers may provide different histories, without relying on one central revocation server?
+
+**Implementation:** Added `src/uiet/witness_lifecycle.py`. Key records have explicit ACTIVE, RETIRED, REVOKED, and COMPROMISED lifecycle states. Epoch-bound transitions require signatures from the old key and confirmation by the new key, and reject incorrect epochs or non-active old keys. Revocation statements carry a history identifier, sequence, predecessor digest, revoked/compromised key IDs, and declared compromise-time claims. `observe_revocation` validates a configurable unique-signer quorum and enforces contiguous predecessor-linked history. It detects same-sequence forks, rollback, gaps, and bad predecessor links without advancing the client's prior view. `assess_historical_signature` returns an indeterminate result when compromise time is unknown; when declared times can be compared, it labels the result CLAIMED_PRE_COMPROMISE or CLAIMED_POST_COMPROMISE rather than asserting trusted chronology. Retired keys can remain relevant to historical checks, while revoked keys are rejected by the current policy.
+
+**Tests:** Added `tests/test_witness_lifecycle.py` with 16 tests covering dual-authenticated rotation, epoch mismatch, retired-key transition rejection, new-key confirmation, revocation quorum, predecessor-linked advancement, duplicate/tampered signer rejection, fork and rollback detection, missing predecessors, client convergence, unknown compromise time, declared pre/post compromise classifications, revoked-key rejection, retired-key historical verification, and bounded claims.
+
+**Actual result:** GitHub Actions run [47642282257](https://github.com/Iamgetty/UIET/actions/runs/47642282257) completed successfully. The `unit-tests` job (ID `146059157654`) explicitly reported **380 tests run; OK**. The subsequent documentation commit also passed CI in run [47642313727](https://github.com/Iamgetty/UIET/actions/runs/47642313727).
+
+**Interpretation and limitations:** HMAC is a shared-secret test authenticator, not asymmetric public-key identity. The signer trust map and quorum are caller-supplied; actual independence and authority legitimacy are not proven. Declared compromise times are not trusted timestamps. A quorum-signed fork can still arise through collusion, and this step does not provide automatic fork resolution or guarantee updates reach isolated clients. Clients need durable, rollback-resistant retention of accepted revocation state. Network gossip, peer discovery, anti-eclipse protections, asymmetric signatures, operational key custody, and trusted timestamping remain unimplemented. This work does not establish scientific truth or storage-independent information existence.
+
+**Decision and next step:** STEP-045 should investigate peer-to-peer revocation gossip and divergent-history reconciliation: how clients exchange signed fork evidence, identify common predecessors, preserve conflicting branches, and avoid selecting a branch merely because it arrived first or has a larger sequence number. No external witnesses or providers were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/witness_lifecycle.py`; `tests/test_witness_lifecycle.py`; `docs/foundations/UIET_WITNESS_KEY_LIFECYCLE_REVOCATION_v0.1.md`  
+**Implementation commit:** `12a6bb00db8c60f13bf172e84e83fc9b745de15e`  
+**Test commit:** `a8cab6ae38487c4c5f3cdf1235f24356f7e7464d`  
+**Documentation commit:** `b20140488d52ac51578b40998bf77f78c8bf4cd8`  
+**CI run:** [47642282257](https://github.com/Iamgetty/UIET/actions/runs/47642282257)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-045 — Peer revocation gossip and divergent-history reconciliation
+
+**Date:** 2026-12-06  
+**Type:** Complete-history validation, peer history exchange, common-prefix comparison, signed fork evidence preservation, and order-independent conflict classification  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** When clients exchange signed revocation histories and discover different valid branches, how can they identify their common history, preserve fork evidence, and avoid choosing a branch solely because it arrived first or has a larger sequence number?
+
+**Implementation:** Added `src/uiet/revocation_gossip.py`. `validate_history` verifies a supplied history from its initial sequence using STEP-044's signature-quorum and predecessor-chain checks. `reconcile_histories` compares two valid histories by their statement digests and classifies identical histories, either prefix direction, confirmed forks, invalid histories, and different authority namespaces. A fork result includes the common-prefix length, first conflicting sequence, and both branch digests, while retaining both original histories. `exchange_peer_history` models receiving and comparing a peer envelope without mutating local history. It never selects a winner based on arrival order or highest sequence number.
+
+**Tests:** Added `tests/test_revocation_gossip.py` with 16 tests. The first test run exposed a fixture error: histories of different lengths were accidentally generated with different first statements, so they were not true prefix examples. The fixture was corrected to generate a shared deterministic prefix. The corrected full suite passed.
+
+**Actual result:** GitHub Actions run [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481) completed successfully. The `unit-tests` job (ID `146062233703`) explicitly reported **396 tests run; OK**. The documentation commit also passed CI in run [47643274751](https://github.com/Iamgetty/UIET/actions/runs/47643274751).
+
+**Interpretation and limitations:** This is a deterministic history-comparison model, not a live network gossip protocol. Peer discovery, authenticated transport, anti-eclipse controls, durable storage, and selective-disclosure detection are not implemented. Signer trust and quorum remain caller-supplied, and HMAC remains shared-secret test authentication. Two quorum-valid branches can still conflict; the implementation preserves evidence but cannot determine which branch has legitimate authority. A peer can withhold a branch or show only a prefix; clients cannot infer unseen histories. No trusted timestamp, scientific truth, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-046 should examine multi-peer evidence collection and fork visibility: how clients collect independently supplied histories, detect withheld or selectively disclosed branches, and maintain a durable evidence set while explicitly representing unknowns. No external peers or witnesses were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/revocation_gossip.py`; `tests/test_revocation_gossip.py`; `docs/foundations/UIET_PEER_REVOCATION_GOSSIP_RECONCILIATION_v0.1.md`  
+**Implementation commit:** `185f98630a6d68125f13c462eefa3de160768033`  
+**Test commit:** `7a8cb7ff40ea49ca02024210d8ff080450bf9cb7`  
+**Test-fixture correction commit:** `89910c749c4657601276ebc61ee11c2799ab57b2`  
+**Documentation commit:** `0a055e88ffa2fc482ae98291e21155f8a8f0b691`  
+**CI run:** [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-046 — Multi-peer evidence collection and fork visibility
+
+**Date:** 2026-12-06  
+**Type:** Multi-peer history observation, evidence-preserving branch grouping, peer inconsistency visibility, append-only observation chain, and explicit unknown-state reporting  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** How can a client collect histories from multiple peers, group observations, preserve conflicting valid branches, and accurately represent what it has not observed?
+
+**Implementation:** Added src/uiet/multi_peer_evidence.py. Peer observations retain the peer identifier, complete history envelope, peer-declared timestamp, locally declared observation timestamp, and optional declared administrative domain. Both timestamps remain claims, not trusted chronology. The append operation validates complete histories using STEP-045, retains invalid observations with an explicit status, creates a deterministic observation ID, and appends an event to a predecessor-linked evidence chain. Exact duplicate observations are idempotent. The history evidence digest binds statement digests and carried signatures. Assessment groups valid histories by authority and digest, exposes multiple branches without selecting a winner, and marks peers that report multiple valid branches as inconsistent. Expected peers without observations are reported as unknown; non-response is not classified as withholding.
+
+**Tests:** Added tests/test_multi_peer_evidence.py with 15 tests covering shared branch grouping, valid forks, invalid histories, unknown peers, same-peer conflicting reports, duplicate idempotence, tampered events, reordered events, externally anchored truncation detection, declared source diversity, timestamp distinction, observation counts, envelope validation, registry verification, and empty-registry behavior.
+
+**Interpretation and limitations:** This is a deterministic local evidence model, not live peer-to-peer gossip. Peer discovery, authenticated transport, anti-eclipse controls, real peer independence, durable external storage, rollback-resistant client state, trusted timestamps, and cryptographic proof of source identity are not implemented. Declared administrative domains do not prove separate ownership or control. Absence cannot distinguish withholding from offline status, lack of query, or lack of discovery. No majority winner is selected. The evidence log and its hashes, signatures, timestamps, and histories remain conventional information-bearing representations. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-047 should investigate authenticated peer identity and transport-bound observation provenance while preserving the distinction between cryptographic key possession and real-world organizational independence. No external peers or witnesses were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** src/uiet/multi_peer_evidence.py; tests/test_multi_peer_evidence.py; docs/foundations/UIET_MULTI_PEER_EVIDENCE_FORK_VISIBILITY_v0.1.md  
+**Branch:** research/phase-1-core-model
+
+
+## UIET-STEP-047 — Authenticated peer identity and transport-bound provenance
+
+**Date:** 2026-12-06  
+**Type:** Challenge-response peer attestation, history-digest binding, transport-channel context binding, and replay detection  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** How can a client verify that a peer presenting a history can demonstrate possession of the key associated with its configured peer credential, and that the attestation is bound to a fresh challenge, the exact history, and the communication-channel context?
+
+**Implementation:** Added `src/uiet/peer_authentication.py`. A client challenge binds requester ID, responder ID, a caller-supplied nonce of at least 32 bytes, and a channel-binding digest supplied by a transport adapter. A peer attestation binds the challenge, peer ID, key ID, channel-binding digest, and exact history evidence digest. Verification checks credential/key mapping, responder identity, challenge and nonce, channel-binding value, history digest, HMAC signature, and replay state. A successfully verified challenge ID is consumed in an immutable replay guard.
+
+**Tests:** Added `tests/test_peer_authentication.py` with 16 tests covering valid challenge-bound attestation, replay rejection, channel-binding mismatch and tampering, wrong responder, nonce/requester mismatch, altered history, signature tampering, unknown credential, peer/envelope binding, nonce and digest validation, bounded identity claims, and key-ID mismatch.
+
+
+
+**Regression refinement:** Review found that the initial credential-to-key guard used an unnecessarily permissive compound condition. It was tightened to require exact equality between the credential key ID and signing key ID. A regression test confirms that a peer ID equal to a key ID cannot bypass that binding.
+
+**Actual result:** GitHub Actions run [47644396736](https://github.com/Iamgetty/UIET/actions/runs/47644396736), job `146065866755`, explicitly reported **427 tests run; OK**.
+
+**Interpretation and limitations:** HMAC proves possession of a shared secret under the supplied key map; every secret holder can impersonate the same key. It is not asymmetric public-key identity or proof of a unique device, legal person, or organization. The channel-binding digest is caller-supplied; no TLS exporter or authenticated transport adapter is implemented. Replay protection depends on safe retention of the replay guard. No nonce expiry clock, trusted timestamp, key provisioning/revocation integration, Sybil resistance, peer discovery, or anti-eclipse protection is implemented. Declared administrative domains do not prove independence. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-048 should design an asymmetric-signature credential profile and key lifecycle integration, with explicit trust-root provisioning, rotation, revocation, and algorithm agility. Actual network transport should remain a separate adapter and must bind to a verified channel exporter rather than a caller-asserted digest. No external peers were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/peer_authentication.py`; `tests/test_peer_authentication.py`; `docs/foundations/UIET_PEER_AUTHENTICATION_TRANSPORT_PROVENANCE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-048 — Asymmetric peer identity and key lifecycle
+
+**Date:** 2026-12-06  
+**Type:** Ed25519 public-key credentials, trust-root provisioning, peer message signatures, dual-key rotation, epoch enforcement, and key revocation  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can UIET authenticate peer protocol messages using public-key signatures while preserving peer continuity across cryptographic key changes, without allowing verifiers to impersonate signers?
+
+**Implementation:** Added `src/uiet/asymmetric_identity.py` using Ed25519 from the Python cryptography package. An explicitly provisioned issuer trust root verifies issuer-signed peer credentials binding peer ID, key ID, public key, epoch, and issuer ID. Registered public keys verify protocol-message signatures. Rotation advances the peer epoch and requires old-key authorization, new-key possession confirmation, and issuer authorization over one transition payload. Stale epochs and revoked keys are rejected. Rotation additionally checks that the issuer private key matches the provisioned root and that the successor key ID is unused. The project declares `cryptography>=42`, and CI installs the package before running tests.
+
+**Tests:** Added `tests/test_asymmetric_identity.py` with 17 tests for trust-root provisioning, issuer signatures, credential and message tampering, malformed public keys, epoch policy, signature verification, revocation, dual-key rotation, stale credential rejection, root replacement protection, issuer-key mismatch, and duplicate successor key IDs.
+
+**Interpretation and limitations:** Ed25519 signatures establish possession of the private key corresponding to the configured public key for the signed payload; they do not prove legal identity, device uniqueness, organizational independence, or honest behavior. Trust-root provisioning is out-of-band. The trust store is in-memory and not rollback-resistant. Root rotation/recovery, secure enrollment, hardware-backed keys, TLS transport binding, revocation gossip integration, and algorithm negotiation are not implemented. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-049 should integrate asymmetric credentials with multi-peer observation evidence and revocation history, and model trust-root rotation/recovery plus revocation convergence. No external peers or witnesses were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/asymmetric_identity.py`; `tests/test_asymmetric_identity.py`; `docs/foundations/UIET_ASYMMETRIC_PEER_IDENTITY_KEY_LIFECYCLE_v0.1.md`; `pyproject.toml`; `.github/workflows/tests.yml`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-049 verification addendum
+
+**Final verified result:** GitHub Actions run [47645340280](https://github.com/Iamgetty/UIET/actions/runs/47645340280), job `146068870188`, completed successfully. The job log explicitly reported **458 tests run; OK**. This includes 14 STEP-049 tests. A failing intermediate run exposed and corrected a continuity flaw: an unobserved epoch-2 key could initially be accepted without predecessor evidence, and an unverified transition absence was not consistently classified as an identity conflict. Final behavior requires epoch 1 for first observation and a cryptographically valid STEP-048 rotation statement to bridge a previously observed key to its successor.
+
+**Final implementation commit:** `0187cd34bcbedd624f602c9b533f6aa0d6d744ac`  
+**Final test commit:** `63df63f55b86ec7d37ee85dfc77e9849cacfbcf0`  
+**Final CI run:** [47645340280](https://github.com/Iamgetty/UIET/actions/runs/47645340280)
+
+
+## UIET-STEP-050 — Trust-root continuity, rotation, and recovery
+
+**Date:** 2026-12-06  
+**Type:** Threshold-authorized Ed25519 trust-root rotation, emergency recovery authorization, epoch/predecessor enforcement, full-history validation, and fork-preserving reconciliation  
+**Status:** Implemented and CI-verified on research branch.
+
+**Research question:** When the authority that provisions peer identities changes its cryptographic roots, how can clients preserve authority continuity, recover from active-root compromise, and identify conflicting authority histories without silently selecting a replacement?
+
+**Implementation:** Added `src/uiet/trust_root_lifecycle.py`. An out-of-band genesis policy provisions an authority namespace, an active root-key set and threshold, and a distinct recovery-key set and threshold. Normal rotation requires the configured threshold of current root signatures. Emergency recovery requires the configured recovery threshold and does not require signatures from the old active roots. Both paths bind the authority ID, sequence, predecessor digest, old/new epochs, successor root set and threshold, and successor recovery set and threshold. Every accepted transition advances exactly one epoch and is appended to the same history. The module replays complete histories from genesis and reconciles identical, prefix, forked, invalid, different-authority, and different-genesis histories. It never selects a fork winner based on arrival order or the larger epoch.
+
+**Tests:** Added `tests/test_trust_root_lifecycle.py` with 19 tests covering normal root quorum, emergency recovery quorum, wrong signer sets, insufficient quorum, transition tampering, epoch and predecessor binding, duplicate signer handling, root/recovery key separation, history validation, and preservation of valid divergent histories.
+
+**Regression findings:** Initial CI identified that Ed25519 signature hex was incorrectly checked against the 32-byte public-key length rather than the 64-byte signature length. After correcting that check, the fork test showed that its two candidate branches had identical signed transition payloads and therefore represented the same semantic transition. The fixture was corrected to produce genuinely different successor policies. Final CI passed.
+
+**Actual result:** GitHub Actions run [47645727185](https://github.com/Iamgetty/UIET/actions/runs/47645727185), job `146070092846`, completed successfully. The job log explicitly reported **478 tests run; OK**.
+
+**Interpretation and limitations:** Threshold signatures establish authorization under the configured key policy, not signer independence, authority legitimacy, legal identity, or honest behavior. Recovery security depends on the original out-of-band recovery-key provisioning and custody; compromise of both active and recovery thresholds is not solved. The genesis policy remains out-of-band. The history is in-memory and not rollback-resistant; there is no external transparency anchor, trusted timestamp, network propagation, automatic fork resolution, or hardware-backed key custody. STEP-050 does not automatically mutate STEP-048's TrustStore; credential revalidation and propagation integration remain future work. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-051 should integrate verified trust-root histories with STEP-048 credential issuance and STEP-049 authenticated peer evidence, define credential invalidation/revalidation across root changes, and model how clients exchange and retain competing trust histories. No external peers or recovery guardians were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/trust_root_lifecycle.py`; `tests/test_trust_root_lifecycle.py`; `docs/foundations/UIET_TRUST_ROOT_CONTINUITY_RECOVERY_v0.1.md`  
+**Implementation commit:** `5d71e58aa5a19fb6c3f009c941aafc031ff2d7b5`  
+**Final signature-validation fix:** `47dc2ed9364a1bdd4f85d0139f49e2db63581bc8`  
+**Final fork-test correction:** `360c7ee98a9878b051d5d513fab0e967ca040902`  
+**CI run:** [47645727185](https://github.com/Iamgetty/UIET/actions/runs/47645727185)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-051 — Governed authority, credential, and peer-evidence integration
+
+**Date:** 2026-12-06  
+**Type:** Trust-root-epoch-bound peer credentials and authenticated peer-evidence gate  
+**Status:** Implemented and CI-verified on research branch.
+
+**Research question:** How can the system verify a peer credential against the exact authority root that issued it, preserve historical validity after root rotation, and require validated authority history before accepting authenticated peer evidence?
+
+**Implementation:** Added `src/uiet/trust_root_integration.py`. `RootBoundCredential` binds a STEP-048 issued peer credential to a trust-root epoch and root-key ID. Issuance requires a valid complete STEP-050 root history and a private key matching an active root member. Verification replays the complete root history and checks the credential signature against the specific root policy active at its recorded epoch. Results distinguish `TRUSTED_CURRENT_ROOT` from `TRUSTED_HISTORICAL_ROOT`; a rotation does not rewrite old credential provenance. `append_root_verified_observation` checks root history, credential signature, peer/key/epoch binding, optional peer-key revocation, and known competing histories before passing the observation to STEP-049's authenticated evidence verifier. Valid forks, invalid histories, different authorities, and different genesis policies block acceptance. Consistent prefix histories do not automatically count as forks.
+
+**Tests:** Added `tests/test_trust_root_integration.py` with 21 tests covering active-root issuance, wrong root signer, credential tampering, unknown root epoch/key, wrong authority, historical verification after rotation, issuance under a new root epoch, invalid histories, peer identity/key binding, revocation, fork blocking, prefix reconciliation, peer signature failure, and bounded identity claims.
+
+**Actual result:** GitHub Actions run [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143), job `146073161659`, completed successfully. The job log explicitly reported **499 tests run; OK**. A final hardening change binds root epoch and root-key ID into the Ed25519 signature over the credential digest. The first CI run after this change exposed a missing canonical-serialization helper; it was added, and the full suite then passed.
+
+**Interpretation and limitations:** A valid historical credential proves its issuer signature against a root key that belonged to the validated policy at the recorded epoch. It does not imply that key is currently active. The supplied root history and out-of-band genesis remain trust inputs. This stage does not automatically revoke/reissue old peer credentials after root rotation. STEP-048 peer-key rotation statements do not bind the exact trust-root epoch/key member that authorized them, so coordinated peer-key rotation across root epochs remains future work. No durable rollback-resistant trust store, external root-history gossip, transparency anchoring, trusted time, hardware key custody, legal identity, organizational independence, scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-052 should integrate peer-key rotation and revocation with root-history epochs, explicitly bind the authorizing root member and epoch into peer-key transition statements, and define how historical credentials are retired or reauthorized without losing provenance. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/trust_root_integration.py`; `tests/test_trust_root_integration.py`; `docs/foundations/UIET_GOVERNED_AUTHORITY_IDENTITY_INTEGRATION_v0.1.md`  
+**Initial implementation:** `5cb0142ff7689dd530e66b06136ecce1ea196f33`  
+**Final provenance-binding implementation:** `7d68a15067123a23645e26e9f9071921f9fd862d`  
+**Tests:** `a8bad7f62e288a6fc7296373ce084edff33163f5`  
+**Documentation:** `2c9baddbde6c270fee5368f1a360a13693de16c1`  
+**Initial CI run:** [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143)  
+**Final CI run:** [47646688447](https://github.com/Iamgetty/UIET/actions/runs/47646688447)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-052 — Continuous identity across changing authorities
+
+**Date:** 2026-12-06  
+**Type:** Explicit identity transition statements; authority-root epoch binding; dual-key continuity; authority succession; separate information-lineage evidence  
+**Status:** Implemented and full-suite CI-verified on research branch.
+
+**Research question:** What evidence distinguishes an authenticated transition from actual identity continuity and from continuity of the information associated with an identity when keys, authorities, and representations change?
+
+**Implementation:** Added `src/uiet/identity_continuity.py`. The model separates three dimensions: cryptographic continuity, identity continuity, and information lineage. Transition kinds cover key rotation, authority succession, identity reaffirmation, and information transformation. Each signed transition binds an identity ID, event sequence and predecessor digest, exact authority ID/root epoch/root key ID, predecessor and successor peer/key/epoch/public-key coordinates, and optional information predecessor/successor digests plus a declared transformation. The predecessor key signs, the successor key confirms possession, and the authority root signs the same canonical payload. Authority succession additionally requires a separate signature from a root member in the successor authority's validated history. The registry independently verifies transitions before append and enforces sequence and predecessor linkage.
+
+**Tests:** Added `tests/test_identity_continuity.py` with 13 tests covering three-signature verification, wrong authority root, predecessor and successor signature tampering, root epoch binding, peer/key-epoch constraints, separate information-lineage reporting, incomplete transformation evidence, sequence/predecessor enforcement, resistance to caller-supplied verification flags, and credential/private-key matching.
+
+**Interpretation and limitations:** Cryptographic continuity authenticates a statement under configured keys; it does not prove metaphysical identity, legal identity, unique devices, organizational independence, or signer honesty. The identity ID remains an explicit protocol assertion, not a discovered invariant. Information digests bind exact byte sequences, not semantic equivalence or truth. A declared transformation is not proof that meaning was preserved. Authority succession requires both old- and successor-authority signatures, but the model does not adjudicate contested authority forks or automatically synchronize STEP-048/STEP-051 credential stores. No durable rollback-resistant registry, external transparency anchoring, trusted time, network gossip, exhaustive channel absence, scientific truth, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-053 should test whether identity continuity can be represented without treating a stable identity label as the decisive criterion. Compare explicit authorized transitions, independent relational evidence, and ambiguous/forked histories; require any proposed invariant to make a discriminating prediction beyond this cryptographic transition ledger. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/identity_continuity.py`; `tests/test_identity_continuity.py`; `docs/foundations/UIET_CONTINUOUS_IDENTITY_CHANGING_AUTHORITIES_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-052 verification addendum
+
+**Final verified result:** GitHub Actions run [47647537643](https://github.com/Iamgetty/UIET/actions/runs/47647537643), job `146075818712`, completed successfully. The job log explicitly reported **513 tests run; OK**, including all 13 STEP-052 tests.
+
+**Regression corrections:** CI caught an invalid source-line escape, use of `__dict__` on a slotted dataclass, and a test that attempted to construct an intentionally incomplete information-transformation statement despite the constructor's required digest invariant. The source now uses dataclass replacement, the source syntax is corrected, and the test asserts that incomplete transformation evidence is rejected at issuance. A dual-authority succession test was added.
+
+**Final implementation commit:** `a12110772077e6c8459ca85d37f6cba1b6617e09`  
+**Final test commit:** `623dce6828b3b52f96a25a605cb159ef0b22bd84`  
+**CI run:** [47647537643](https://github.com/Iamgetty/UIET/actions/runs/47647537643)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-053 — Identity continuity without a stable identity label
+
+**Date:** 2026-12-06  
+**Type:** Label-independent evidence graph; ambiguous successor and merge handling; explicit indeterminacy  
+**Status:** Implemented; CI verification pending.
+
+**Research question:** Can identity continuity be assessed when a label changes, is reused, or disappears, without substituting a hidden permanent identifier for the label?
+
+**Implementation:** Added `src/uiet/identity_graph.py`. The model distinguishes local observation-stage handles from identity labels. Labels are descriptive only and do not contribute positive continuity evidence. Four evidence families can support a candidate link: direct causal connection, mutual recognition, shared relation, and authorized attestation. A supported edge requires at least two distinct positive families across at least two declared independence domains. These domains are assertions, not verified organizational or causal independence. Contradictions mark an edge contested. Multiple supported successors are reported as ambiguous; multiple supported predecessors converging on one successor are reported as merge ambiguity. No winner is selected by label, score, or arrival order. Missing evidence remains indeterminate.
+
+**Tests:** Added `tests/test_identity_graph.py` with 13 tests covering label change/loss, label reuse, evidence-family and domain thresholds, contradiction, multiple successors, merge ambiguity, no candidate, duplicate evidence IDs, unknown stage references, and threshold validation.
+
+**Interpretation and limitations:** This is an evidence-accounting model, not a discovered invariant of identity. Local stage handles remain necessary to address observations within the bounded graph. The model cannot verify that declared evidence domains are independent, that witnesses are honest, or that causal/relational evidence does not itself carry the identity information. It does not establish metaphysical or real-world referent continuity, total-erasure recovery, scientific truth, exhaustive channel absence, or storage-independent information existence.
+
+**Decision and next step:** STEP-054 should examine information continuity when the representation itself changes or disappears, separating semantic preservation from byte-level lineage and from a decoder or relational key that may retain the information. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/identity_graph.py`; `tests/test_identity_graph.py`; `docs/foundations/UIET_IDENTITY_CONTINUITY_WITHOUT_STABLE_LABEL_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-053 verification addendum
+
+**Final verified result:** GitHub Actions run [47648686669](https://github.com/Iamgetty/UIET/actions/runs/47648686669), job `146079500074`, completed successfully. The job log explicitly reported **526 tests run; OK**, including the 13 STEP-053 tests.
+
+**Implementation commit:** `189de09cf33dba3ab0ab4b7ae9e077e4f7dc96f7`  
+**Test commit:** `2e9e9abba903740fbddbe621b36d8b9c3b0e6367`  
+**Documentation commit:** `22f1f9379014338cb89f5216401cacaff1b1ab8b`  
+**CI run:** [47648686669](https://github.com/Iamgetty/UIET/actions/runs/47648686669)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-054 — Information continuity without stable representation
+
+**Date:** 2026-12-06  
+**Type:** Representation-continuity classification; explicit dependency accounting  
+**Status:** Implemented; CI verification pending.
+
+**Research question:** Can information remain continuous when its binary representation changes or disappears, and how can this be distinguished from byte preservation, reversible encoding, semantic agreement, or unsupported assertion?
+
+**Implementation:** Added `src/uiet/representation_continuity.py`. The evaluator separates byte identity, reversible representational lineage, semantic correspondence, unsupported assertion, indeterminacy, and contradiction. Reversible lineage requires changed representation digests, a named mechanism, a claimed verified inverse, and a non-empty dependency inventory. Dependencies are surfaced explicitly. Semantic correspondence requires a named criterion and a passing validation, but does not establish exact byte recovery. Contradiction overrides positive claims.
+
+**Tests:** Added `tests/test_representation_continuity.py` with 15 tests covering digest identity, reversible lineage, semantic-only evidence, unsupported assertion, indeterminacy, missing mechanisms/dependencies, failed validation, contradiction, endpoint binding, digest validation, and dependency normalization.
+
+**Interpretation and limitations:** The evaluator classifies supplied evidence; it does not execute or independently verify an inverse. Dependency and evidence-domain declarations are not externally authenticated or proven exhaustive. Semantic continuity remains conditional on the selected criterion. Successful decoding or semantic agreement does not establish existence without representation, and total-erasure recovery remains unproven. No primary blinded trial was run.
+
+**Decision and next step:** STEP-055 should examine whether relational persistence can preserve distinguishability without being an equivalent information-bearing representation. The relation itself must be audited for encoded information, hidden records, keys, causal traces, and decoder state.
+
+**Related files:** `src/uiet/representation_continuity.py`; `tests/test_representation_continuity.py`; `docs/foundations/UIET_INFORMATION_CONTINUITY_WITHOUT_STABLE_REPRESENTATION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-054 verification addendum
+
+**Final verified result:** GitHub Actions run [47648961778](https://github.com/Iamgetty/UIET/actions/runs/47648961778), job `146080354461`, completed successfully. The job log explicitly reported **541 tests run; OK**, including the 15 STEP-054 tests.
+
+**Implementation commit:** `a8c782de42552876b2bf25e4adeba94b79e9a488`  
+**Test commit:** `577c2212e1ac19c7da2b213fe732a4f094e9439f`  
+**Documentation commit:** `6016eaefc438fa149baecacfbc650b2a8085cb13`  
+**CI run:** [47648961778](https://github.com/Iamgetty/UIET/actions/runs/47648961778)  
+**Branch:** `research/phase-1-core-model`
+
+
+
+## UIET-STEP-055 — Relational persistence without conventional records
+
+**Date:** 2026-12-06  
+**Type:** Relationship/payload separation; addressability versus exact recovery; dependency audit  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a relationship preserve distinguishability and continuity without itself becoming another information-bearing representation, database record, key, resolver, or equivalent dependency?
+
+**Implementation:** Added `src/uiet/relational_persistence.py`. The model separates relationship existence, target addressability, exact payload recovery, and whether the relation itself carries payload. A link-only relation may address an already identified target but cannot reconstruct its contents. A relation carrying payload bytes is explicitly classified as information-bearing. Recovery claims must name a mechanism, declare a complete dependency inventory, mark exact recovery verified, and provide every declared dependency as available. Resolver, key, other dependency, missing-dependency, ambiguous-target, unverified-claim, indeterminate, and contradiction outcomes are distinguished. The evaluator does not independently execute or authenticate the claimed recovery mechanism.
+
+**Tests:** Added `tests/test_relational_persistence.py` with 17 tests covering link-only addressability, unresolved targets, relation-carried payload, resolver/key/other dependencies, dependency removal, incomplete or unverified claims, multiple-target ambiguity, contradiction precedence, exact relation binding, duplicate endpoints, empty payload rejection, and non-upgrade of an unverified claim into recovery.
+
+**Interpretation and limitations:** The implementation demonstrates a classification boundary, not a new ontological primitive. A relation that points to an existing payload provides addressability, not recovery. A relation containing payload or decoder state is itself information-bearing. Recovery through a key, resolver, index, or other declared dependency remains dependent on those states. Dependency inventories are caller declarations and may be incomplete; the evaluator trusts the supplied verification flag and does not independently execute recovery. If competing payload assignments are indistinguishable under the audited boundary, the correct outcome remains unresolved rather than an arbitrary selection. This is a constraint on exact retrieval, not proof that conventional physical storage is the only possible substrate. No total-erasure recovery, hidden-channel exclusion, independent substrate, or storage-independent information existence is demonstrated.
+
+**Decision and next step:** STEP-056 should formulate an adversarial distinguishability challenge using independently randomized identity-to-payload assignments and a separately blinded evaluator. The challenge must test whether any proposed surviving relation makes a prediction beyond ordinary records, indexes, resolvers, keys, causal traces, or reconstruction processes. Leakage controls, dependency ablation, preregistration, and independent review are required before any primary trial. No primary assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/relational_persistence.py`; `tests/test_relational_persistence.py`; `docs/foundations/UIET_RELATIONAL_PERSISTENCE_WITHOUT_CONVENTIONAL_RECORDS_v0.1.md`  
+**Implementation commit:** `04613f08647aac269caf4226af2ee5167ef4a653`  
+**Test commit:** `e82201a7127447d4d1d184780ab20a3d6b34423b`  
+**Documentation commit:** `9a5853e0a84680d44a598638d8cb5543c1ef8e5a`  
+**Branch:** `research/phase-1-core-model`
+
+
+
+### STEP-055 verification correction note
+
+The first full-suite CI run exposed one test expectation mismatch: the test expected a relation with an explicitly declared external resolver to classify as link-only, while the implementation correctly retained the resolver dependency classification even when exact recovery was not claimed. The test was corrected to expect `EXTERNAL_RESOLVER_DEPENDENT` and separately assert that exact payload recovery remains false. This is a test correction; no production evaluator behavior was changed. Final CI verification remains pending.
+
+
+
+### STEP-055 final verification addendum
+
+**Final verified result:** GitHub Actions run [47649300942](https://github.com/Iamgetty/UIET/actions/runs/47649300942), job `146081425433`, completed successfully. The job log explicitly reported **558 tests run; OK**, including all 17 STEP-055 tests.
+
+**Correction:** The test now expects a declared external resolver to remain classified as an external dependency even when exact recovery is not claimed; it separately verifies that exact payload recovery remains false.
+
+**Final test correction commit:** `695d2593b1454a70dcf6d195b5c2729b0b8befdb`  
+**CI run:** [47649300942](https://github.com/Iamgetty/UIET/actions/runs/47649300942)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-056 — Adversarial distinguishability challenge
+
+**Date:** 2026-12-06  
+**Type:** Paired-world distinguishability; assignment/readout comparison; synthetic audit gating  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a proposed identity-associated relationship distinguish independently assigned information across competing worlds when the declared surviving state is held constant and ordinary recovery channels are audited?
+
+**Implementation:** Added `src/uiet/adversarial_distinguishability.py`. The evaluator compares two synthetic worlds that use the same opaque token set but differ in at least one evaluator-side assignment. It validates one readout per token, distinct assignment-controller/system-operator/independent-reviewer roles, declared dependency inventories, and leakage-audit status. It compares observable-state bytes and readout vectors, scores each world with abstentions incorrect, and reports the union of declared dependencies. Outcomes distinguish incomplete audit, differing declared state, same state/same readout, and same state/different readout. No outcome claims independent correspondence.
+
+**Tests:** Added `tests/test_adversarial_distinguishability.py` with 18 tests covering paired assignments, readout behavior, state differences, hidden/unaccounted variation, audit gating, abstention scoring, dependency union, order independence, invalid token/readout sets, role separation, and validation boundaries.
+
+**Interpretation and limitations:** If observable state differs, the worlds are distinguishable through the declared surviving state; this is not evidence of storage independence. If state and readout are identical despite changed assignments, the readout cannot distinguish both worlds. If state is byte-identical but readouts differ, this indicates unaccounted state, an unenumerated channel, or stochastic variation; it is not promoted to independent correspondence. The evaluator trusts caller-supplied audit flags and inventories, compares only the supplied observable-state bytes, and does not inspect hardware, execute a blinded trial, or verify actual channel isolation. The module uses synthetic fixtures only. No primary assignments or trials were generated or executed.
+
+**Decision and next step:** STEP-057 should develop an explicit adversarial channel inventory and intervention matrix covering process memory, filesystem, swap, environment, logs, caches, network, credentials, operator context, timing, and nondeterminism. UIET-EXP-001 remains gated on isolation validation and independent review. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/adversarial_distinguishability.py`; `tests/test_adversarial_distinguishability.py`; `docs/foundations/UIET_ADVERSARIAL_DISTINGUISHABILITY_v0.1.md`  
+**Implementation commit:** `c86ab81475c41cfd409e2f0993eed48c6a773410`  
+**Test commit:** `e1c7c17fd1cddc1910ebddbdcaf4d0268c49a9d5`  
+**Documentation commit:** `0bdfdfecda3d4f0106f0e267f3162f0a5387fec4`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-056 CI fixture correction note
+
+The first full-suite run reported 576 tests with one failure in the assignment-order test. Inspection showed that the second world's readout fixture had values attached to reversed token keys, so it represented different readouts rather than the same token-aligned readout vector. The fixture was corrected to preserve the same token-to-readout mapping across worlds. The assessor's token-keyed comparison was not changed. Final verification pending.
+
+
+### STEP-056 final verification addendum
+
+**Final verified result:** GitHub Actions run [47650802075](https://github.com/Iamgetty/UIET/actions/runs/47650802075), job `146086156924`, completed successfully. The job log explicitly reported **576 tests run; OK**, including all 18 STEP-056 tests.
+
+**Correction:** The assignment-order test fixture now preserves the same token-to-readout mapping across the paired worlds. The evaluator logic was not weakened or changed.
+
+**Test fixture correction commit:** `c362e7cb7740e9a46f460a8e87e2128fbabd938f`  
+**CI run:** [47650802075](https://github.com/Iamgetty/UIET/actions/runs/47650802075)  
+**Branch:** `research/phase-1-core-model`
+
+
+
+## UIET-STEP-057 — Adversarial channel inventory and intervention matrix
+
+**Date:** 2026-12-06  
+**Type:** Channel-family inventory, scoped removal/isolation semantics, dependency closure, intervention-history consistency, and unknown-channel handling  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** What declared or overlooked channels could still carry assignment information, identity correspondence, decoder state, or causal influence after a system appears to have been cleared? How can removal, isolation, reset, reintroduction, and absence verification be represented without conflating them?
+
+**Implementation:** Added `src/uiet/channel_intervention_matrix.py`. The model defines twelve channel families: process memory, filesystem, swap/hibernation, OS/runtime, application state, network, credentials/cryptography, external services, human/operator context, timing/nondeterminism, physical/virtual infrastructure, and dynamic/unclassified channels. It distinguishes PRESENT, REMOVED, ISOLATED, NOT_TESTED, UNKNOWN, NOT_APPLICABLE, and REINTRODUCED. Intervention kinds include OBSERVE, REMOVE, ISOLATE, RESET, REINTRODUCE, and VERIFY_ABSENCE. The evaluator validates unique channel/intervention references, evidence references, dependency closure, intervention transitions, final-state/history agreement, family coverage, unknown and untested channels, and dependency cycles. Removal requires a verification-of-absence event; isolation requires an isolation event; reintroduction is explicit. Reports keep removed, isolated, reintroduced, unknown, and untested channels separate.
+
+**Tests:** Added `tests/test_channel_intervention_matrix.py` with 25 tests covering status semantics, evidence requirements, invalid transitions, reintroduction, dependency resolution and cycles, duplicate references, missing family coverage, incomplete inventories, and the non-exhaustiveness invariant.
+
+**Interpretation and limitations:** A removal claim is scoped to a named channel, declared environment, time, and supplied evidence. Isolation is not destruction. Untested and unknown channels cannot be counted as absent. Dependencies must be declared; cycles require review. Even an inventory covering all twelve declared families is finite and cannot prove that every possible information-bearing channel has been discovered. `ELIGIBLE_WITHIN_DECLARED_BOUNDARY` means only that supplied records pass this model's checklist. The evaluator does not inspect machines, erase resources, block networks, authenticate evidence, or independently verify the truth of inventory claims. This step does not demonstrate storage-independent information existence or a non-conventional substrate; neither does it prove that conventional storage is the only possible substrate.
+
+**Decision and next step:** STEP-058 should model intervention sequences over time, including reset order, observation windows, delayed replication, cache refill, asynchronous recovery, retries, and channel reintroduction. Apparent disappearance/reappearance must be tested against these known mechanisms before being interpreted as a novel continuity phenomenon. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/channel_intervention_matrix.py`; `tests/test_channel_intervention_matrix.py`; `docs/foundations/UIET_ADVERSARIAL_CHANNEL_INTERVENTION_MATRIX_v0.1.md`  
+**Implementation commit:** `8db5fa599fee2560c91861a71a8b63fe92031086`  
+**Test commit:** `a62807e05624fcb74659a00436564efbc6bb9be0`  
+**Documentation commit:** `e609fa79e28072111a62c18b715a43e559161cb8`  
+**Branch:** `research/phase-1-core-model`
+
+
+
+### STEP-057 test correction note
+
+The initial full-suite run reported 602 tests with one failure in the test that covered all twelve channel families. The test expected the inventory to be eligible even though one family was explicitly DYNAMIC_UNCLASSIFIED. The evaluator correctly treats that family as unresolved regardless of the record's PRESENT status. The fixture expectation was corrected to require DECLARED_INVENTORY_INCOMPLETE and to assert that the unclassified channel is surfaced. Evaluator behavior was not weakened.
+
+### STEP-057 final verification addendum
+
+**Final verified result:** GitHub Actions run [47651615567](https://github.com/Iamgetty/UIET/actions/runs/47651615567), job `146088725532`, completed successfully. The job log explicitly reported **602 tests run; OK**, including all 25 STEP-057 tests.
+
+**Correction:** The all-family-coverage test now correctly expects an unresolved inventory while the DYNAMIC_UNCLASSIFIED family remains present. The evaluator logic was not changed.
+
+**Test correction commit:** `67c84ebc8fafb675e8e22b752577dd30d84ee7c6`  
+**CI run:** [47651615567](https://github.com/Iamgetty/UIET/actions/runs/47651615567)  
+**Branch:** `research/phase-1-core-model`
+
+
+
+## UIET-STEP-058 — Temporal intervention and reappearance
+
+**Date:** 2026-12-06  
+**Type:** Temporal sequence model, intervention ordering, observation windows, reappearance classification, and known-mechanism controls  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When a readout becomes unavailable after an intervention and later becomes available, what occurred during the interval? Can the sequence be explained by delayed replication, cache refill, asynchronous recovery, retries, channel reintroduction, or other declared events?
+
+**Implementation:** Added `src/uiet/temporal_intervention.py`. It defines typed timeline events for channel interventions, observations, and known-mechanism activity; intervention kinds for remove, verify absence, isolate, reset, and reintroduce; outcomes AVAILABLE, UNAVAILABLE, and ABSTAIN; and known mechanisms DELAYED_REPLICATION, CACHE_REFILL, ASYNCHRONOUS_RECOVERY, and RETRY. The evaluator checks monotonic event ordering, unique event references, event-window bounds, required fields, declared channel references, and evidence references. A known mechanism only counts as a candidate explanation when its activity occurs after an unavailable observation and no later than the subsequent available observation. It separates no reappearance, channel-path reappearance, known-mechanism reappearance, and reappearance unexplained within the declared model.
+
+**Tests:** Added `tests/test_temporal_intervention.py` with 25 tests covering event ordering, time bounds, channel reintroduction/isolation, known mechanism timing, abstention, missing evidence, malformed events, repeated reappearances, and the non-independence invariant.
+
+**Interpretation and limitations:** An unexplained reappearance means only that the supplied timeline contains no declared explanation in the evaluated interval. It is not evidence of storage-independent existence or a novel substrate. Omitted channels, omitted mechanisms, clock errors, provenance problems, measurement error, and stochastic effects remain alternatives. The evaluator trusts supplied timestamps and evidence; it does not authenticate clocks, observe real systems, enforce interventions, or verify channel absence. Temporal ordering and correlation do not establish causation.
+
+**Decision and next step:** STEP-059 should compare repeated temporal signatures under matched counterfactual controls: known replication/cache/retry mechanisms enabled, disabled, delayed, and deliberately reintroduced. Time windows and outcome rules should be predefined. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/temporal_intervention.py`; `tests/test_temporal_intervention.py`; `docs/foundations/UIET_TEMPORAL_INTERVENTION_REAPPEARANCE_v0.1.md`  
+**Implementation commit:** `ec74e626b819e1fcfbf0f8fb3eb374a70d653287`  
+**Test commit:** `e2917e702641079bb00a219a5430c34b50497cae`  
+**Documentation commit:** `cd18fd0e0cdfaaf73907ed30cc11b143c1236fc8`  
+**Branch:** `research/phase-1-core-model`
+
+
+
+### STEP-058 final verification addendum
+
+**Final verified result:** GitHub Actions run [47692774065](https://github.com/Iamgetty/UIET/actions/runs/47692774065), job `146218820035`, completed the unit-test step successfully. The job log explicitly reported **627 tests run; OK**, including all 25 STEP-058 tests.
+
+**Implementation commit:** `ec74e626b819e1fcfbf0f8fb3eb374a70d653287`  
+**Test commit:** `e2917e702641079bb00a219a5430c34b50497cae`  
+**Documentation commit:** `cd18fd0e0cdfaaf73907ed30cc11b143c1236fc8`  
+**Research log milestone commit:** `dd2dccbdbf9dc3f65b212bebfe5ceed09327e653`  
+**CI run:** [47692774065](https://github.com/Iamgetty/UIET/actions/runs/47692774065)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-059 — Repeated temporal signatures and counterfactual experiments
+
+**Date:** 2026-12-06  
+**Type:** Matched repeated trials, counterfactual condition coverage, raw outcome signatures, within-condition variability, and causal-gate safeguards  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Under repeated matched observations, do availability signatures remain consistent, vary within the same condition, or change across declared counterfactual conditions? Can known mechanisms and channel reintroduction be challenged without confusing association with causation?
+
+**Implementation:** Added `src/uiet/temporal_counterfactuals.py`. It defines five conditions: BASELINE, MECHANISMS_ENABLED, MECHANISMS_DISABLED, RECOVERY_DELAYED, and CHANNEL_REINTRODUCED. Trial records include matched-set and trial references, condition, replicate index, outcome (AVAILABLE, UNAVAILABLE, ABSTAIN), declared environment, matching signature, evidence references, mechanism declarations, channel-state reference, optional elapsed time, and explicit randomization/intervention-fidelity verification flags. The evaluator checks unique trial references and replicate indices, condition membership and coverage, minimum replicates, shared declared environment and matching signature, evidence references, condition-specific declarations, and nonnegative timing. It reports raw counts, sorted outcome signatures, elapsed-time ranges, baseline contrasts, and within-condition variability. It does not calculate p-values or statistical significance.
+
+**Tests:** Added `tests/test_temporal_counterfactuals.py` with 26 tests covering repeated consistency, condition-associated differences, within-condition variability, missing conditions, under-replication, duplicate identifiers, mismatched environment/protocol, evidence omissions, mechanism and channel declaration errors, negative indices/timing, separate abstention accounting, timing ranges, and causal-gate restrictions.
+
+**Interpretation and limitations:** Identical repeated signatures are descriptive consistency, not proof of a unique mechanism. Differences between conditions are condition-associated observations, not causal proof. Within-condition differences are surfaced rather than averaged away. ABSTAIN remains distinct. The causal interpretation gate requires supplied verification flags for every trial's random assignment and intervention fidelity; those flags are caller-provided and not authenticated. Even a passed gate would not replace independent measurement, protocol review, and a sound statistical design. Two replicates are only a structural minimum, not a sample-size justification. The evaluator trusts supplied records and does not execute interventions, verify mechanism states, authenticate evidence, inspect hidden channels, or establish independent continuity. No p-values, confidence intervals, or ontological conclusions are produced.
+
+**Decision and next step:** STEP-060 should specify a preregistered experimental design and analysis plan for separating true condition effects from shared environment, measurement drift, clock/provenance errors, and common-mode leakage. Sample-size rationale, randomization, blinding, independent measurement, and intervention fidelity require independent review before any real or primary blinded trial. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/temporal_counterfactuals.py`; `tests/test_temporal_counterfactuals.py`; `docs/foundations/UIET_REPEATED_TEMPORAL_SIGNATURES_COUNTERFACTUALS_v0.1.md`  
+**Implementation commit:** `ebad56d35898c30d294ebdf7c58d880105fb4d2e`  
+**Test commit:** `75ef244ccfc1d9fe8afa1784f243e6f703176afd`  
+**Documentation commit:** `ea7ee0edb17d567a9cd5b2c4ebddb2b1c0227844`  
+**Branch:** `research/phase-1-core-model`
+
+
+### STEP-059 CI correction note
+
+The initial full-suite run reported 653 tests with 26 errors caused by the new test helper passing `matched_set_ref` twice. After correcting that fixture, the next run exposed three stale assertions using the earlier name of the design-verification gate and one test that changed only one replicate, correctly triggering within-condition variability rather than a stable between-condition contrast. The assertions were updated to the final field name, and both replicates in the mechanism-enabled condition were changed for the condition-level contrast test. The evaluator's classification rules were not weakened.
+
+### STEP-059 final verification addendum
+
+**Final verified result:** GitHub Actions run [47693545565](https://github.com/Iamgetty/UIET/actions/runs/47693545565), job `146221250822`, completed successfully. The job log explicitly reported **653 tests run; OK**, including all 26 STEP-059 tests.
+
+**Test fixture correction commit:** `d79e3145bcfb33742d6adf3a8c54e74fedbfdae6`  
+**Evaluator terminology commit:** `3d72aee4ba3003a9a3b89ef9d95b6fd20cfe54e4`  
+**Test contrast correction commit:** `c8332557ccd804e201a7540505c1399cc61324bb`  
+**CI run:** [47693545565](https://github.com/Iamgetty/UIET/actions/runs/47693545565)  
+**Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-060 — Preregistered experimental design and exact statistical analysis
+
+**Date:** 2026-12-06  
+**Type:** Exact binomial power analysis, sample-size planning, exact confidence intervals, design-readiness gate  
+**Status:** Implemented on research branch; full-suite CI verified.
+
+**Research question:** What design safeguards and sample-size rationale are required before UIET-EXP-001 can distinguish an above-chance discrimination result from chance under explicit statistical assumptions?
+
+**Implementation:** Added `src/uiet/experimental_design.py` and 24 tests in `tests/test_experimental_design.py`. The module calculates exact binomial upper/lower tails, one-sided critical success counts, power for a specified alternative, minimum sample size for a target power, two-sided Clopper-Pearson intervals, and a result summary. Its design gate checks declared independent assignments, one query per identity, blinding, independent evaluator, fixed stopping/exclusion rules, and references to the frozen analysis, randomization protocol, leakage audit, and independent reviewer. The strongest gate outcome is READY_FOR_INDEPENDENT_REVIEW; it does not authorize an experiment.
+
+**Important design finding:** Under the illustrative assumptions `p0=0.50`, `p1=0.60`, one-sided `alpha=0.001`, and target power `0.90`, the existing 400-trial proposal has exact power approximately **0.8073947364 (80.74%)**, with critical success count 232. The smallest sample size reaching 90% power under those same assumptions is **479**. The 60% alternative is an explicit design assumption, not an empirically established effect size or a recommendation to change the preregistration automatically. It requires independent scientific justification before sample size is frozen.
+
+**Interpretation and limitations:** All calculations assume independent Bernoulli observations, fixed hypotheses, a valid one-sided exact binomial model, and no leakage or adaptive querying. The code cannot authenticate randomization, independence, blinding, leakage audits, or reviewer approval. A statistically significant result rejects only the specified statistical null under the model assumptions; it does not prove that every information-bearing channel was removed or establish storage-independent existence. The design gate indicates readiness for independent review only. No assignments, primary trials, or real interventions were generated or executed.
+
+**Related files:** `src/uiet/experimental_design.py`; `tests/test_experimental_design.py`; `docs/experiments/UIET_STEP_060_PREREGISTERED_DESIGN_ANALYSIS_v0.1.md`  
+**Implementation commit:** `19f860c117ccd0583e0edf31d4809d93135dad53`  
+**Test commit:** `ce72e56f6b4db2f38735ad1a7e105e34c1f00ccd`  
+**Documentation commit:** `06ae7ca82b9848fbdf37046c4e2cdb1b76a9550b`  
+**CI run:** [47693947178](https://github.com/Iamgetty/UIET/actions/runs/47693947178), job `146222526629`; log verified **677 tests run; OK**.  
+**Branch:** `research/phase-1-core-model`
+
+**Decision and next step:** STEP-061 should develop a dependency-aware and leakage-resistant trial-record protocol, including assignment custody, per-identity query uniqueness, immutable pre-key-reveal outputs, timing/provenance checks, and explicit handling of protocol deviations. Independent review remains mandatory before any real trial. No merge to main or deployment occurred.
+
+
+## UIET-STEP-061 — Dependency-aware experimental evidence and leakage-resistant trial records
+
+**Date:** 2026-12-06  
+**Type:** Trial evidence schema, custody-event validation, pre-key-reveal sealing, dependency closure, role separation, provenance and timing audit  
+**Status:** Implemented on research branch; automated verification pending.
+
+**Research question:** Can we structure and audit trial evidence so the system under test receives only opaque identity tokens, evaluator assignments remain outside it, outputs are sealed before key reveal, and declared dependencies and custody events are reviewable?
+
+**Implementation:** Added `src/uiet/experiment_evidence.py`. The model defines evidence artifacts, trial records, custody events, dependency records, experiment bundles, per-trial audits, and an overall evidence assessment. It checks unique trial/artifact/event/dependency references; one query per opaque identity token; one use per query; opaque assignment-commitment references without plaintext assignment fields; raw-output artifact association and digest consistency; SHA-256 syntax; creation sequence; custody predecessor and sequence integrity; CREATE/HASH/SEAL events; digest agreement; pre-key-reveal chronology; timezone-aware timestamps; declared clock sources; role separation; assignment-key custodian separation; evidence-reference resolution; dependency closure/cycles; protocol, analysis, randomization, reviewer, leakage-audit and channel-inventory declarations. Deviations are surfaced, not silently excluded. ABSTAIN remains a distinct response and is flagged as incorrect under the preregistered primary scoring rule.
+
+**Tests:** Added `tests/test_experiment_evidence.py` with 31 tests covering valid bounded assessments, duplicate trial/token/query identifiers, missing and mismatched artifacts, digest format and mismatch, missing seals, broken custody chains, sequence errors, pre-reveal violations, explicit reveal events, role conflicts, custodian overlap, clock/timestamp validation, unresolved/cyclic dependencies, incomplete channel inventory, deviations, ABSTAIN, external-anchor limitations, and empty bundles.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_061_EVIDENCE_CUSTODY_PROTOCOL_v0.1.md`.
+
+**Interpretation and limitations:** `ELIGIBLE_WITHIN_DECLARED_BOUNDARY` means only that no modeled blocker was found in the supplied records. It is not independent review, authorization, proof of isolation, or proof of exhaustive channel removal. The module receives metadata, not payload bytes; it does not recompute payload digests or authenticate actors, clocks, external anchors, authorship, secrecy, or truth. A local hash chain can be rewritten or truncated without independently retained anchoring. The dependency inventory remains finite and caller-declared. The assessment always sets `scientific_truth_established=False` and `primary_trial_authorized=False`.
+
+**Experimental status:** No primary assignments, trials, real interventions, or key reveals were generated or executed. No merge to main or deployment occurred.
+
+**Next step:** STEP-062 should define canonical, versioned evidence-bundle serialization and an independent verifier, including unambiguous encoding, payload-byte digest verification, and a signed/anchored manifest with separately managed trust roots. The assignment key must remain outside the system under test.
+
+
+### STEP-061 implementation addendum — fixture correction and verification status
+
+The initial STEP-061 test count of 31 was superseded by two additional tests covering pre-key-reveal sealing status and the separation of external provenance references from external-anchor references. The current test file contains **33 test methods**. External provenance references and external-anchor references are now distinct fields; provenance references are not treated as external anchors.
+
+**Verification status:** No GitHub Actions workflow run or commit status was returned for the current branch head during this session, and the execution environment could not reach GitHub to clone the repository for a local run. Therefore the 33 tests and full repository suite are **not yet verified as executed**. No passing test count is claimed for STEP-061. The draft review PR is [#1](https://github.com/Iamgetty/UIET/pull/1); it remains unmerged and no deployment or primary experiment occurred.
