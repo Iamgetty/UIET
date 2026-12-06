@@ -765,3 +765,25 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/readout_audit.py`; `tests/test_readout_audit.py`; `docs/foundations/UIET_NON_CIRCULAR_READOUT_FRAMEWORK_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-029 — Independent information channel threat model
+
+**Date:** 2026-12-06  
+**Type:** Executable declaration-level threat model, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Could assignment-correlated information remain available through transformed binary representations, execution state, timing, environmental interaction, causal processes, distributed fragments, or identity-associated correspondence?
+
+**Implementation:** Added src/uiet/channel_threat_model.py. It defines eight channel families, trust boundaries, dependency declarations, evidence references, assignment-carrying capability, independence tests, and three distinct removal claims: PRESENT, CLAIMED_REMOVED, and VERIFIED_REMOVED. The validator blocks undeclared dependencies, missing inventory evidence, untested assignment-capable channels, and removal claims without independent evidence. UNKNOWN and OTHER categories remain incomplete. The report always preserves unknown-channel residual risk and never certifies independence. Added adversarial tests in tests/test_channel_threat_model.py.
+
+**Documentation:** Added docs/foundations/UIET_INDEPENDENT_INFORMATION_CHANNEL_THREAT_MODEL_v0.1.md, with a channel taxonomy, threat surface, removal semantics, three explanatory classes, review methodology, falsification rules, and limitations.
+
+**Interpretation:** The model distinguishes representation-based persistence, causal/process continuity, and the H3 fundamental-correspondence hypothesis. It can challenge declared channels but cannot inspect a live host, prove that a finite inventory is exhaustive, or instantiate H3. Even VERIFIED_REMOVED is an evidence-backed declaration that requires human review; the validator itself does not verify physical removal.
+
+**Limitations:** No architecture-specific deployment inventory, physical side-channel measurement, independent trust-domain review, secure erasure, primary assignments, or blinded UIET-EXP-001 trial was performed. The independent-review and unknown-risk acknowledgement fields are declarations, not external attestations.
+
+**Decision and next step:** UIET-EXP-001 remains blocked. Build an architecture-specific inventory and evidence plan, obtain independent review, and revise the threat model when new channels are discovered. No primary assignments, merge to main, or deployment are authorized.
+
+**Related files:** src/uiet/channel_threat_model.py; tests/test_channel_threat_model.py; docs/foundations/UIET_INDEPENDENT_INFORMATION_CHANNEL_THREAT_MODEL_v0.1.md  
+**Branch:** research/phase-1-core-model
