@@ -94,7 +94,7 @@
 
 **Tests:** Added `tests/test_revocation_gossip.py` with 16 tests. The first test run exposed a fixture error: histories of different lengths were accidentally generated with different first statements, so they were not true prefix examples. The fixture was corrected to generate a shared deterministic prefix. The corrected full suite passed.
 
-**Actual result:** GitHub Actions run [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481) completed successfully. The `unit-tests` job (ID `146062233703`) explicitly reported **396 tests run; OK**. The documentation commit also passed CI in run [RUN_DOCS_PENDING](https://github.com/Iamgetty/UIET/actions/runs/RUN_DOCS_PENDING).
+**Actual result:** GitHub Actions run [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481) completed successfully. The `unit-tests` job (ID `146062233703`) explicitly reported **396 tests run; OK**. The documentation commit also passed CI in run [47643274751](https://github.com/Iamgetty/UIET/actions/runs/47643274751).
 
 **Interpretation and limitations:** This is a deterministic history-comparison model, not a live network gossip protocol. Peer discovery, authenticated transport, anti-eclipse controls, durable storage, and selective-disclosure detection are not implemented. Signer trust and quorum remain caller-supplied, and HMAC remains shared-secret test authentication. Two quorum-valid branches can still conflict; the implementation preserves evidence but cannot determine which branch has legitimate authority. A peer can withhold a branch or show only a prefix; clients cannot infer unseen histories. No trusted timestamp, scientific truth, or storage-independent information existence is established.
 
