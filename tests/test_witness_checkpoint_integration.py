@@ -35,6 +35,15 @@ class IntegratedCheckpointTests(unittest.TestCase):
         self.assertTrue(result.state_advanced)
         self.assertFalse(result.consistency_verified)
 
+    def test_initial_checkpoint_must_start_at_sequence_one(self):
+        log = TransparencyLog("log-A").append("a" * 64)
+        result = observe_consistent_checkpoint(
+            CheckpointView(), None, self.checkpoint(log.tree_head, 2, None),
+            identities=self.identities, requirements=self.requirements,
+        )
+        self.assertEqual(result.assessment.status, CheckpointStatus.INVALID_CHECKPOINT)
+        self.assertFalse(result.state_advanced)
+
     def test_valid_signed_successor_with_consistency_proof_advances(self):
         first = TransparencyLog("log-A").append("a" * 64)
         second = first.append("b" * 64)
