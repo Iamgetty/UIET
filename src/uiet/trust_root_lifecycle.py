@@ -17,6 +17,9 @@ def _canonical(value: object) -> bytes:
 def _valid_key(value: str) -> bool:
     return isinstance(value,str) and len(value)==64 and all(c in "0123456789abcdef" for c in value)
 
+def _valid_signature(value: str) -> bool:
+    return isinstance(value,str) and len(value)==128 and all(c in "0123456789abcdef" for c in value)
+
 def _validate_keyset(keys: tuple[tuple[str,str],...], threshold: int, label: str) -> None:
     ids=[x[0] for x in keys]; values=[x[1] for x in keys]
     if not keys or len(set(ids))!=len(ids) or len(set(values))!=len(values):
@@ -154,7 +157,7 @@ def _verify_transition(policy:TrustRootPolicy,t:TrustRootTransition,expected_seq
     for sig in t.signatures:
         if sig.signer_id in seen: continue
         seen.add(sig.signer_id); public=allowed.get(sig.signer_id)
-        if public is None or not _valid_key(sig.signature_hex): continue
+        if public is None or not _valid_signature(sig.signature_hex): continue
         try:
             Ed25519PublicKey.from_public_bytes(bytes.fromhex(public)).verify(bytes.fromhex(sig.signature_hex),payload)
             valid.add(sig.signer_id)
