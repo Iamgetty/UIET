@@ -90,6 +90,16 @@ class IdentityRelationshipLifecycleTests(unittest.TestCase):
             ["identity_created", "relationship_created", "information_evolved", "relationship_suspended"],
         )
 
+    def test_manifestation_returns_a_defensive_copy(self):
+        original = {"items": ["BLUE"]}
+        relationship = self.lifecycle.create_relationship(self.identity.identity_id, original)
+        manifested = self.lifecycle.manifest(self.identity.identity_id, relationship.relationship_id)
+        manifested["items"].append("MUTATED")
+        self.assertEqual(
+            self.lifecycle.manifest(self.identity.identity_id, relationship.relationship_id),
+            original,
+        )
+
     def test_unknown_relationship_is_rejected(self):
         with self.assertRaises(UnknownRelationship):
             self.lifecycle.get_relationship("unknown")
