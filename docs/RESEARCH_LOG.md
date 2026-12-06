@@ -941,3 +941,7 @@ GitHub Actions run [47710882195](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/recovery_invariance.py`; `tests/test_recovery_invariance.py`; `docs/experiments/UIET_STEP_075_RECOVERY_INVARIANCE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-075 verification addendum
+
+GitHub Actions run [47711654110](https://github.com/Iamgetty/UIET/actions/runs/47711654110), job `146278499926`, completed successfully on the STEP-075 research branch head. The job log explicitly reported **924 tests run; OK**. STEP-075's bounded metamorphic invariance audit and regression tests are verified. This validates only the tested software transformations over supplied fixtures; it does not establish physical persistence, exhaustive channel completeness, storage-independent existence, or UIET's ontological proposition.
