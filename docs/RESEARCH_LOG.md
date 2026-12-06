@@ -647,3 +647,29 @@ GitHub Actions run [47633062149](https://github.com/Iamgetty/UIET/actions/runs/4
 GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/47633244834) completed successfully on commit `975888eb301566e2229ec688f290439001f23d08`. The unit-test job reports **86 tests** and `OK`, including the ten new dependency-ablation tests. The run verifies the implementation and tests at that commit; the STEP-023 research specification and research-log additions were committed afterward and do not change executable code.
 
 **Interpretation:** The test results validate the expected behaviour of this declared conventional dependency model only. They do not establish physical erasure, carrier-free persistence, or storage-independent identity correspondence.
+
+
+## UIET-STEP-024 — Unified continuity model comparison
+
+**Date:** 2026-12-06  
+**Type:** Executable comparison harness, automated tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Under a shared identity and payload and an equal number of logical generations, how do dynamic re-encoding, chained binary regeneration, and an identity-associated continuity candidate compare in exact recovery, identity addressability, and declared dependencies?
+
+**Implementation:** Added `src/uiet/model_comparison.py`. The harness runs STEP-021 re-encoding and STEP-022 chained regeneration side by side for the same number of explicit logical ticks. It separately reports recovery status, exact byte match, identity addressability, generation, active representation count, and declared dependencies. A third identity-only provider interface receives only the identity. Its default implementation has no hidden state or carrier and abstains. Any future provider that returns a value is flagged as requiring independent mechanism and dependency audit; a returned value is not treated as proof of UIET.
+
+**Tests:** Added `tests/test_model_comparison.py` with nine tests covering both conventional controls, default abstention, identity-only provider input, unverified provider output, zero and negative tick handling, and input validation.
+
+**Documentation:** Added `docs/foundations/UIET_UNIFIED_CONTINUITY_MODEL_COMPARISON_v0.1.md`, including the dependency matrix, outcome semantics, expected observations, limitations, and falsification requirements for a future candidate mechanism.
+
+**Expected baseline result:** M1 and M2 should recover the original bytes and remain addressable through their explicit identity fields. M3's uninstantiated default should abstain. These are implementation-specific expectations, not universal claims about possible information systems.
+
+**Interpretation:** The comparison makes the gap between dynamic representation change and storage-independent continuity explicit. Both executable controls preserve conventional information-bearing dependencies. The identity-only interface is a boundary for future mechanism design, not a working storage-free resolver. If a future provider returns the correct value, its source of information must be audited before the result can count as evidence.
+
+**Limitations:** Logical ticks are explicit software calls, not wall-clock milliseconds. The conventional XOR constructions remain teaching mechanisms, not vetted authenticated encryption. No physical relocation, secure erasure, distributed trust separation, independent mechanism, or primary blinded experiment was performed. UIET-EXP-001 remains blocked under its existing readiness gates.
+
+**Decision and next step:** Specify candidate mechanisms that make distinct predictions, then construct adversarial tests for identity reassignment, duplicate identities, branching, restart, and complete channel inventory. Require independent evaluator assignment and a reviewed isolation boundary before any primary blinded trial. No merge to main or deployment is authorized by this step.
+
+**Related files:** `src/uiet/model_comparison.py`; `tests/test_model_comparison.py`; `docs/foundations/UIET_UNIFIED_CONTINUITY_MODEL_COMPARISON_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
