@@ -173,3 +173,33 @@ Future entries should be appended below. If an earlier entry contains an error, 
 **Record:** `docs/experiments/UIET-EXP-001_PREREGISTRATION_v0.1.md`  
 **Commit:** 4a15b5e030277501e2f0e225b3f5e299fc5fb1df  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-008 — Blinded trial harness primitives
+
+**Date:** 2026-12-06  
+**Type:** Experimental harness implementation and software verification  
+**Status:** Implemented; automated tests passed; security-grade blinding not implemented
+
+**Question:** Can the pre-registered blinded trial data flow and scoring rules be represented in a testable software interface without passing evaluator key material to the query-system interface?
+
+**Objective:** Implement opaque token generation, evaluator-side assignment scoring, a minimal query interface, fail-closed output handling, and the pre-registered binomial decision calculation.
+
+**Implementation:** Added `src/uiet/blinded_trial.py` and `tests/test_blinded_trial.py`. Added implementation note `docs/experiments/UIET-EXP-001_BLINDED_HARNESS_IMPLEMENTATION_v0.1.md`.
+
+**Method and system boundary:** GitHub Actions on `ubuntu-latest`, Python 3.11, standard-library implementation, and the repository unittest discovery command. The code runs in one Python process; evaluator and query-system objects are separate APIs but not isolated security domains.
+
+**Expected observation:** Unique opaque tokens are generated; assignment values are held by the evaluator API; query interface receives only tokens; invalid outputs and exceptions become abstentions; evaluator scoring rejects duplicate and unknown tokens; exact binomial tail calculation matches known small examples.
+
+**Actual result:** GitHub Actions run [47629659632](https://github.com/Iamgetty/UIET/actions/runs/47629659632) completed successfully. The full suite contains 26 tests (8 core engine, 7 conventional continuity-control, 11 blinded-harness tests). All passed.
+
+**Interpretation:** The software data flow and scoring primitives behave as tested. This is a simulation and API-level separation only. Python object privacy does not provide a security boundary; the answer key is still in the same process and could be exposed through runtime introspection, debugging, memory access, or other channels.
+
+**Limitations:** No separate evaluator machine or trust domain, secure key custody, query transport, output lock, artifact digest workflow, boundary inventory, independent leakage audit, confidence interval implementation, or independent review has been completed. No primary assignments were generated and no continuity experiment was run.
+
+**Decision and next step:** Do not run the primary 400-trial experiment using this in-process harness. Implement evaluator/system separation across independently controlled processes or machines, then validate the boundary and leakage challenges before any primary run.
+
+**CI run:** [47629659632](https://github.com/Iamgetty/UIET/actions/runs/47629659632)  
+**Harness commit:** `ba70b0ee50ff88943cbb98ef4944a723e25fe654`  
+**Documentation commit:** `408a52dd1697348a1e55995805eb16ae29ed234b`  
+**Branch:** `research/phase-1-core-model`
