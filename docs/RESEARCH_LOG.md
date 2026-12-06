@@ -893,3 +893,8 @@ GitHub Actions run [47707959100](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/recovery_state_minimization.py`; `tests/test_recovery_state_minimization.py`; `docs/experiments/UIET_STEP_073_MINIMUM_RECOVERY_STATE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-073 verification addendum
+
+GitHub Actions run [47710522789](https://github.com/Iamgetty/UIET/actions/runs/47710522789), job `146274882403`, completed successfully on commit `39b4c0c6480b8bb14fdd9ca50dc9836c8b9b4fec`. The job log explicitly reported **901 tests run; OK**. STEP-073's bounded minimum recovery-state search is verified on the research branch. This verifies the finite-fixture evaluator and its regression tests only; it does not establish a universal minimum information quantity, storage-independent existence, or UIET's ontological proposition.
