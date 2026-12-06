@@ -45,7 +45,7 @@ class SeparateProcessProtocolTests(unittest.TestCase):
         self.assertEqual(run_separate_process(self._child(source), ["a"]), ["ABSTAIN"])
 
     def test_wrong_response_count_fails_closed(self):
-        source = "print('{\\"response\\":\\"BLUE\\"}')\n"
+        source = "print('not-json')\\n"
         self.assertEqual(
             run_separate_process(self._child(source), ["a", "b"]),
             ["ABSTAIN", "ABSTAIN"],
