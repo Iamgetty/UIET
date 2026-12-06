@@ -25,4 +25,4 @@ No durable or rollback-resistant trust store, external root-history gossip, tran
 
 ## Verification addendum
 
-GitHub Actions run [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143), job `146072640480`, completed successfully. The job log explicitly reported **498 tests run; OK**, including 20 STEP-051 tests.
+GitHub Actions run [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143), job `146073161659`, completed successfully. The job log explicitly reported **499 tests run; OK**, including 21 STEP-051 tests. A follow-up hardening change made the Ed25519 credential signature cover the root epoch and root-key ID as well as the credential digest, preventing provenance metadata from being independently rewritten. CI caught a missing canonical-serialization helper during this change; it was added and the full suite passed.
