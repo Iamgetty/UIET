@@ -1094,3 +1094,35 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Documentation commit:** `0646ee14322155fcb5e688f964472045ec2d6ac7`  
 **CI run:** [47640163095](https://github.com/Iamgetty/UIET/actions/runs/47640163095)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-041 — Checkpoint equivocation and multi-provider trust comparison
+
+**Date:** 2026-12-06  
+**Type:** Cross-provider checkpoint comparison, same-height fork/equivocation detection, quorum policy, provider outage classification, and signing-key rotation/revocation policy  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can UIET detect inconsistent authenticated checkpoint histories across multiple providers, while distinguishing a genuine same-height fork from a merely lagging provider and refusing to treat quorum as proof of truth or provider independence?
+
+**Implementation:** Added `src/uiet/provider_consensus.py`. It defines explicit trusted-key policies, provider observations, and consensus outcomes. Each provider history is checked for trusted key IDs, valid HMAC signatures, anchor identity, strictly advancing event counts, and consistency between the provider's latest checkpoint and its retained history. Cross-provider histories are compared at each event count; different authenticated checkpoint identities at the same anchor and event count are classified as EQUIVOCATION. A provider with a lower latest event count is treated as lagging, not automatically as an equivocator. A configured quorum is required for agreement on the highest reported checkpoint.
+
+**Key lifecycle model:** The caller may trust multiple key IDs simultaneously to model rotation. A key marked revoked is rejected. This is an explicit current policy flag only: the implementation does not establish a trusted revocation time, historical validity window, emergency compromise cutoff, or signed key-transition chain. HMAC remains shared-secret authentication; holders of a key can generate valid signatures for its key ID.
+
+**Tests:** Added `tests/test_provider_consensus.py` with 13 tests covering quorum agreement, same-height cross-provider forks, lagging providers, insufficient/invalid quorum, provider unavailability, revoked keys, coexistence of rotated keys, invalid signatures, internal provider equivocation, provider ID validation, quorum bounds, and non-claims. Test development exposed fixture defects: an invalid non-hex digest was initially used for a synthetic fork, causing the provider query to fail before the equivocation could be presented; the fixture was corrected to use valid digest values. An invalid quorum expectation was also corrected to distinguish a quorum larger than the configured provider count (invalid request) from too few valid reports.
+
+**Actual result:** GitHub Actions run [47640586732](https://github.com/Iamgetty/UIET/actions/runs/47640586732) completed successfully. The `unit-tests` job (ID `146053822750`) reported **332 tests run; OK**.
+
+**Interpretation and limitations:** A quorum is agreement among the authenticated reports supplied to one comparison call, under the caller's configured key policy. It does not prove truth, completeness, global consistency, or independent ownership. Provider IDs are caller-supplied labels and do not prove distinct organizations, administrators, networks, cloud accounts, or control planes. The implementation detects conflicting views only among histories supplied in the same comparison call; it is not a global gossip protocol or public transparency log. Declared checkpoint times are not trusted timestamps. Key revocation is not time-qualified, so this step cannot adjudicate whether a checkpoint signed before a real-world key compromise should remain valid.
+
+**Decision and next step:** STEP-042 should design a witnessed append-only transparency protocol with signed tree heads, inclusion and consistency proofs, independent witnesses, and client gossip/fork detection. It must specify how clients retain and compare prior tree heads so a provider cannot silently show different views to disconnected clients. No external provider was contacted. No primary UIET-EXP-001 assignments or trials were generated or executed; no merge to main or deployment occurred.
+
+**Related files:** `src/uiet/provider_consensus.py`; `tests/test_provider_consensus.py`; `docs/foundations/UIET_PROVIDER_CONSENSUS_v0.1.md`  
+**Implementation commit:** `b0a666718ae54bb6288f444214418de40cd5f939`  
+**Test commit:** `857a045ceed0fe2774503911aec39c1d55b428aa`  
+**Equivocation classification commit:** `d44d9e0fae3cba9c4ee8415d32b4b7265977f6b8`  
+**Quorum test correction commit:** `dacccc1410f7d602f0e378abc8ddffe38a4b3cb8`  
+**Observed-history detection commit:** `91a521c7e42db827a0ce6755146c8c8e68ced6d8`  
+**Explicit equivocation status commit:** `4a873318e95e49475db80881f48340b14df6bfa2`  
+**Final test-fixture correction commit:** `30561fbde20e21aa8a2539966b92b5140236d5ef`  
+**CI run:** [47640586732](https://github.com/Iamgetty/UIET/actions/runs/47640586732)  
+**Branch:** `research/phase-1-core-model`
