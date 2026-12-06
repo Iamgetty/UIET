@@ -402,3 +402,14 @@ The first full-suite CI run exposed one test expectation mismatch: the test expe
 ### STEP-056 CI fixture correction note
 
 The first full-suite run reported 576 tests with one failure in the assignment-order test. Inspection showed that the second world's readout fixture had values attached to reversed token keys, so it represented different readouts rather than the same token-aligned readout vector. The fixture was corrected to preserve the same token-to-readout mapping across worlds. The assessor's token-keyed comparison was not changed. Final verification pending.
+
+
+### STEP-056 final verification addendum
+
+**Final verified result:** GitHub Actions run [47650802075](https://github.com/Iamgetty/UIET/actions/runs/47650802075), job `146086156924`, completed successfully. The job log explicitly reported **576 tests run; OK**, including all 18 STEP-056 tests.
+
+**Correction:** The assignment-order test fixture now preserves the same token-to-readout mapping across the paired worlds. The evaluator logic was not weakened or changed.
+
+**Test fixture correction commit:** `c362e7cb7740e9a46f460a8e87e2128fbabd938f`  
+**CI run:** [47650802075](https://github.com/Iamgetty/UIET/actions/runs/47650802075)  
+**Branch:** `research/phase-1-core-model`
