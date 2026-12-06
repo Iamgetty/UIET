@@ -143,6 +143,9 @@ def append_authenticated_observation(registry:AuthenticatedEvidenceRegistry,
             else:
                 status=AuthenticatedEvidenceStatus.IDENTITY_CONFLICT
                 verified=False
+    if verified and not continuity:
+        status=AuthenticatedEvidenceStatus.IDENTITY_CONFLICT
+        verified=False
     sequence=len(registry.events)+1
     previous=registry.head_sha256
     event_hash=_event_hash(sequence,signed,status,payload_hash,previous)
