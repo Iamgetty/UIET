@@ -413,3 +413,27 @@ The first full-suite run reported 576 tests with one failure in the assignment-o
 **Test fixture correction commit:** `c362e7cb7740e9a46f460a8e87e2128fbabd938f`  
 **CI run:** [47650802075](https://github.com/Iamgetty/UIET/actions/runs/47650802075)  
 **Branch:** `research/phase-1-core-model`
+
+
+
+## UIET-STEP-057 — Adversarial channel inventory and intervention matrix
+
+**Date:** 2026-12-06  
+**Type:** Channel-family inventory, scoped removal/isolation semantics, dependency closure, intervention-history consistency, and unknown-channel handling  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** What declared or overlooked channels could still carry assignment information, identity correspondence, decoder state, or causal influence after a system appears to have been cleared? How can removal, isolation, reset, reintroduction, and absence verification be represented without conflating them?
+
+**Implementation:** Added `src/uiet/channel_intervention_matrix.py`. The model defines twelve channel families: process memory, filesystem, swap/hibernation, OS/runtime, application state, network, credentials/cryptography, external services, human/operator context, timing/nondeterminism, physical/virtual infrastructure, and dynamic/unclassified channels. It distinguishes PRESENT, REMOVED, ISOLATED, NOT_TESTED, UNKNOWN, NOT_APPLICABLE, and REINTRODUCED. Intervention kinds include OBSERVE, REMOVE, ISOLATE, RESET, REINTRODUCE, and VERIFY_ABSENCE. The evaluator validates unique channel/intervention references, evidence references, dependency closure, intervention transitions, final-state/history agreement, family coverage, unknown and untested channels, and dependency cycles. Removal requires a verification-of-absence event; isolation requires an isolation event; reintroduction is explicit. Reports keep removed, isolated, reintroduced, unknown, and untested channels separate.
+
+**Tests:** Added `tests/test_channel_intervention_matrix.py` with 25 tests covering status semantics, evidence requirements, invalid transitions, reintroduction, dependency resolution and cycles, duplicate references, missing family coverage, incomplete inventories, and the non-exhaustiveness invariant.
+
+**Interpretation and limitations:** A removal claim is scoped to a named channel, declared environment, time, and supplied evidence. Isolation is not destruction. Untested and unknown channels cannot be counted as absent. Dependencies must be declared; cycles require review. Even an inventory covering all twelve declared families is finite and cannot prove that every possible information-bearing channel has been discovered. `ELIGIBLE_WITHIN_DECLARED_BOUNDARY` means only that supplied records pass this model's checklist. The evaluator does not inspect machines, erase resources, block networks, authenticate evidence, or independently verify the truth of inventory claims. This step does not demonstrate storage-independent information existence or a non-conventional substrate; neither does it prove that conventional storage is the only possible substrate.
+
+**Decision and next step:** STEP-058 should model intervention sequences over time, including reset order, observation windows, delayed replication, cache refill, asynchronous recovery, retries, and channel reintroduction. Apparent disappearance/reappearance must be tested against these known mechanisms before being interpreted as a novel continuity phenomenon. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/channel_intervention_matrix.py`; `tests/test_channel_intervention_matrix.py`; `docs/foundations/UIET_ADVERSARIAL_CHANNEL_INTERVENTION_MATRIX_v0.1.md`  
+**Implementation commit:** `8db5fa599fee2560c91861a71a8b63fe92031086`  
+**Test commit:** `a62807e05624fcb74659a00436564efbc6bb9be0`  
+**Documentation commit:** `e609fa79e28072111a62c18b715a43e559161cb8`  
+**Branch:** `research/phase-1-core-model`
