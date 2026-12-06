@@ -19,7 +19,8 @@ def make_trial(ref, condition, index, outcome=TrialOutcome.AVAILABLE, **kwargs):
         intervention_fidelity_verified=False,
     )
     defaults.update(kwargs)
-    return TrialRecord(ref, "set-1", condition, index, outcome, **defaults)
+    matched_set_ref = defaults.pop("matched_set_ref")
+    return TrialRecord(ref, matched_set_ref, condition, index, outcome, **defaults)
 
 
 def full_trials(outcome=TrialOutcome.AVAILABLE):
