@@ -890,3 +890,26 @@ The first GitHub Actions run (47637183408) failed in the new synthetic-runner te
 The 13 STEP-033 test assertions were then executed locally against the corrected runner implementation: 13 passed, 0 failed. The GitHub Actions workflow was not observed to trigger for the correction commits, so a fresh full-repository CI pass is **not claimed**. The earlier failed CI run executed 224 tests and must not be represented as a successful run.
 
 The runner remains a same-host synthetic demonstration. No primary assignments, blinded primary trial, physical removal, merge to main, or deployment occurred.
+
+## UIET-STEP-034 — Synthetic dependency intervention matrix
+
+**Date:** 2026-12-06  
+**Type:** Executable synthetic intervention model, adversarial tests, and research specification  
+**Status:** Implemented on research branch; 11 new tests passed locally; full GitHub CI verification pending.
+
+**Research question:** Do recoverability, identity-specific addressability, and lineage depend on the same declared state, or can they respond independently when selected dependencies are removed?
+
+**Implementation:** Added `src/uiet/intervention_runner.py`. The fixture separates evaluator-held reference bytes, current binary representation, decoder key, identity label/index, process-state availability, record identity, current state, and history. Seven scenarios are evaluated: intact; representation removed; decoder removed; identity index removed; process state removed; history removed; and representation plus decoder removed. Each scenario reports recoverability, addressability, and lineage independently as ESTABLISHED_WITHIN_MODEL, NOT_ESTABLISHED, or ABSTAIN.
+
+**Tests:** Added `tests/test_intervention_runner.py` with 11 tests covering the intact baseline, each dimension-specific intervention, process-state abstention, combined removal, immutable fixture behavior, reference mismatch, scenario inventory, and non-authorization safeguards. Local command: `PYTHONPATH=src python -m unittest discover -s tests -v`; result: 11 passed, 0 failed in the isolated STEP-034 test directory.
+
+**Expected/observed model result:** Removing representation or decoder prevents recovery while addressability and lineage remain established within the model. Removing the identity index prevents addressability while the value remains decodable and lineage remains. Removing history prevents lineage while the other dimensions remain. Removing process state causes all dimensions to abstain. These outcomes follow from the explicit dependency design and are not empirical discoveries outside the model.
+
+**Interpretation:** The implementation demonstrates that the three dimensions can be modelled and tested independently. It also makes conventional dependencies explicit: the recovery path requires both the current representation and decoder key. Successful recovery in the intact case is ordinary representation-dependent decoding.
+
+**Limitations:** Interventions are immutable in-memory fixture changes, not physical or secure erasure. The evaluator reference remains available to the test harness. The XOR transform is pedagogical, not cryptographic. A finite dependency inventory cannot prove absence of unknown channels. No primary assignments, blinded UIET-EXP-001 trial, independent review, merge to main, or deployment occurred.
+
+**Decision and next step:** STEP-035 should align the intervention matrix with the STEP-032 evidence/control gate and produce a unified machine-readable report. Review eligibility must remain separate from experimental authorization and from any claim of storage-independent existence.
+
+**Related files:** `src/uiet/intervention_runner.py`; `tests/test_intervention_runner.py`; `docs/foundations/UIET_SYNTHETIC_DEPENDENCY_INTERVENTION_MATRIX_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
