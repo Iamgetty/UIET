@@ -490,3 +490,26 @@ The initial full-suite run reported 602 tests with one failure in the test that 
 **Research log milestone commit:** `dd2dccbdbf9dc3f65b212bebfe5ceed09327e653`  
 **CI run:** [47692774065](https://github.com/Iamgetty/UIET/actions/runs/47692774065)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-059 — Repeated temporal signatures and counterfactual experiments
+
+**Date:** 2026-12-06  
+**Type:** Matched repeated trials, counterfactual condition coverage, raw outcome signatures, within-condition variability, and causal-gate safeguards  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Under repeated matched observations, do availability signatures remain consistent, vary within the same condition, or change across declared counterfactual conditions? Can known mechanisms and channel reintroduction be challenged without confusing association with causation?
+
+**Implementation:** Added `src/uiet/temporal_counterfactuals.py`. It defines five conditions: BASELINE, MECHANISMS_ENABLED, MECHANISMS_DISABLED, RECOVERY_DELAYED, and CHANNEL_REINTRODUCED. Trial records include matched-set and trial references, condition, replicate index, outcome (AVAILABLE, UNAVAILABLE, ABSTAIN), declared environment, matching signature, evidence references, mechanism declarations, channel-state reference, optional elapsed time, and explicit randomization/intervention-fidelity verification flags. The evaluator checks unique trial references and replicate indices, condition membership and coverage, minimum replicates, shared declared environment and matching signature, evidence references, condition-specific declarations, and nonnegative timing. It reports raw counts, sorted outcome signatures, elapsed-time ranges, baseline contrasts, and within-condition variability. It does not calculate p-values or statistical significance.
+
+**Tests:** Added `tests/test_temporal_counterfactuals.py` with 26 tests covering repeated consistency, condition-associated differences, within-condition variability, missing conditions, under-replication, duplicate identifiers, mismatched environment/protocol, evidence omissions, mechanism and channel declaration errors, negative indices/timing, separate abstention accounting, timing ranges, and causal-gate restrictions.
+
+**Interpretation and limitations:** Identical repeated signatures are descriptive consistency, not proof of a unique mechanism. Differences between conditions are condition-associated observations, not causal proof. Within-condition differences are surfaced rather than averaged away. ABSTAIN remains distinct. The causal interpretation gate requires supplied verification flags for every trial's random assignment and intervention fidelity; those flags are caller-provided and not authenticated. Even a passed gate would not replace independent measurement, protocol review, and a sound statistical design. Two replicates are only a structural minimum, not a sample-size justification. The evaluator trusts supplied records and does not execute interventions, verify mechanism states, authenticate evidence, inspect hidden channels, or establish independent continuity. No p-values, confidence intervals, or ontological conclusions are produced.
+
+**Decision and next step:** STEP-060 should specify a preregistered experimental design and analysis plan for separating true condition effects from shared environment, measurement drift, clock/provenance errors, and common-mode leakage. Sample-size rationale, randomization, blinding, independent measurement, and intervention fidelity require independent review before any real or primary blinded trial. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/temporal_counterfactuals.py`; `tests/test_temporal_counterfactuals.py`; `docs/foundations/UIET_REPEATED_TEMPORAL_SIGNATURES_COUNTERFACTUALS_v0.1.md`  
+**Implementation commit:** `ebad56d35898c30d294ebdf7c58d880105fb4d2e`  
+**Test commit:** `75ef244ccfc1d9fe8afa1784f243e6f703176afd`  
+**Documentation commit:** `ea7ee0edb17d567a9cd5b2c4ebddb2b1c0227844`  
+**Branch:** `research/phase-1-core-model`
