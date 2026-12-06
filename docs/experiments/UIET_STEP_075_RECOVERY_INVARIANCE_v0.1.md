@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-06  
 **Type:** Metamorphic tests of recovery-evaluator invariance  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and CI-verified on research branch (924 tests passed; run 47711654110).
 
 ## Research question
 
