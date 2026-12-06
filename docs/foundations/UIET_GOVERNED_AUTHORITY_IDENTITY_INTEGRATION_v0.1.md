@@ -20,7 +20,7 @@ A `RootBoundCredential` binds an existing issued peer credential to the trust-ro
 No durable or rollback-resistant trust store, external root-history gossip, transparency anchor, trusted time, network protocol, automatic fork resolution, hardware key custody, or root-key independence proof is implemented. The bridge handles peer observations signed by the bound peer key; coordinated peer-key rotation across root epochs remains a follow-up integration problem because STEP-048 rotation statements do not identify the exact root-history epoch/key member that authorized the rotation. No real-world identity, organizational independence, scientific truth, exhaustive channel absence, or storage-independent information existence is established.
 
 ## Tests
-20 tests cover active-root issuance, wrong root signer, tampered credentials, unknown epoch/key, wrong authority, historical verification after rotation, current-root issuance, invalid histories, peer identity/key/epoch binding, revocation, valid and forked history reconciliation, peer signature failure, and bounded identity claims.
+21 tests cover active-root issuance, wrong root signer, tampered credentials, unknown epoch/key, tampered root-provenance metadata, wrong authority, historical verification after rotation, current-root issuance, invalid histories, peer identity/key/epoch binding, revocation, valid and forked history reconciliation, peer signature failure, and bounded identity claims.
 
 
 ## Verification addendum
