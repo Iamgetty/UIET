@@ -693,3 +693,26 @@ Corrected implementation commit `fa5a55c01d050f1752be6fe28563b8a5a0f7f111` passe
 **Experimental status:** No primary assignments, blinded trials, real interventions or key reveals were generated or executed. No merge to main or deployment occurred.
 
 **Next step:** Bind the checkpoint client state machine to independently verified STEP-042 Merkle consistency proofs and STEP-064 provisioned witness identities, then test cross-client fork exchange without allowing an untrusted peer to advance another client's retained state.
+
+
+### STEP-065 verification and correction addendum
+
+The corrected STEP-065 test expectation passed in GitHub Actions run [47701799111](https://github.com/Iamgetty/UIET/actions/runs/47701799111), job `146247289317`: **790 tests run; OK**. The initial failing test had incorrectly expected a 3-of-3 quorum to remain accepted after one of three signatures was tampered with. The correct result is `INVALID_QUORUM`, and the invalid witness is excluded. A further security review identified that checkpoint advancement also needed to compare the signed predecessor digest against the client's retained checkpoint digest. That check and a regression test were added after this 790-test run; they require the subsequent CI result.
+
+## UIET-STEP-066 — Integrated witness and Merkle continuity gate
+
+**Date:** 2026-12-06  
+**Type:** Integrated Ed25519 witness verification, declared-diversity assessment, predecessor linkage and STEP-042 Merkle consistency  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Objective:** Advance a client checkpoint only when its witness quorum, declared diversity, signed predecessor digest and Merkle append-only proof all validate.
+
+**Implementation:** Added `src/uiet/witness_checkpoint_integration.py`. It composes STEP-065 Ed25519 checkpoint verification with STEP-042 `verify_consistency`. Initial checkpoints require a valid witness quorum. Successors require the retained checkpoint view to match the retained tree head, a valid consistency proof, and STEP-065's immediate-successor predecessor-digest check. Failure does not advance retained state. Added an explicit `INVALID_CONSISTENCY_PROOF` status to STEP-065.
+
+**Tests:** Added `tests/test_witness_checkpoint_integration.py` with six tests for initial acceptance, valid append-only advancement, missing proof, tampered proof, wrong predecessor and mismatched retained view. STEP-065 also gained a regression test ensuring a signed but incorrect predecessor digest cannot advance the checkpoint.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_066_INTEGRATED_CHECKPOINT_CONTINUITY_v0.1.md`.
+
+**Limitations:** STEP-042's v0.1 proof transmits the complete old leaf-hash prefix and appended hashes; it is auditable but inefficient and is not a compact RFC 6962 proof. The integration does not supply durable client storage; callers must persist the checkpoint view and tree head together without rollback. Declared witness diversity does not prove actual independent control. Withheld forks cannot be detected unless another view is obtained. No trusted time is provided. These checks do not prove evidence truth or UIET's proposition.
+
+**Experimental status:** No primary blinded assignments or trials were generated or executed. No merge to main or deployment occurred.
