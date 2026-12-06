@@ -1,6 +1,6 @@
 # UIET STEP-043 — Witness independence and collusion resistance v0.1
 
-**Status:** Implemented on `research/phase-1-core-model`; CI verification pending at the time this document was authored.
+**Status:** Implemented on `research/phase-1-core-model`; full GitHub Actions suite passed (363 tests).
 
 ## Research question
 
@@ -21,16 +21,18 @@ These dimensions are not interchangeable. Different witness IDs may be operated 
 
 Added `src/uiet/witness_governance.py`.
 
-- `WitnessTrustRecord` records the four witness/control identifiers and a key fingerprint.
+- `WitnessTrustRecord` records the witness identity, three control-domain identifiers, a key fingerprint, and revocation state.
 - `WitnessDiversityPolicy` sets a signature quorum and minimum distinct administrative, key-custody, and infrastructure domains.
-- `assess_witness_quorum` verifies supplied witness signatures against the configured authenticators, deduplicates witness IDs, excludes revoked witnesses, and evaluates the declared diversity requirements.
-- Repeated key fingerprints collapse key diversity even when the supplied custody-domain labels differ.
+- `assess_witness_quorum` verifies supplied witness signatures against configured authenticators, deduplicates witness IDs, excludes revoked witnesses, and evaluates declared diversity requirements.
+- Repeated key fingerprints collapse key diversity even when supplied custody-domain labels differ.
 - Callers can mark administrator, key-custody, or infrastructure domains compromised. Witnesses within those domains are excluded before quorum and diversity are assessed.
-- Results explicitly distinguish an accepted quorum under declared metadata from authenticated independence. All actual independence and storage-independent existence flags remain false.
+- Results distinguish an accepted quorum under declared metadata from authenticated independence. All actual independence and storage-independent existence flags remain false.
 
-## Tests
+## Tests and CI
 
 Added `tests/test_witness_governance.py` with 12 tests covering independent declared domains, one-administrator control, repeated key fingerprints, shared infrastructure, compromised-domain removal, resilience after a single-domain compromise, witness revocation, tampered signatures, duplicate signatures, invalid thresholds, bounded non-claims, and duplicate trust-record handling.
+
+GitHub Actions run [47641318104](https://github.com/Iamgetty/UIET/actions/runs/47641318104), job [146056150580](https://github.com/Iamgetty/UIET/actions/runs/47641318104), completed successfully. The job log explicitly reports **363 tests run; OK**. The first test run exposed an incorrect expected status in the compromised-domain scenario: because enough valid signatures existed before the declared compromised domains were excluded, the correct classification is `COMPROMISED_QUORUM`, not generic insufficient quorum. The test was corrected and the complete suite passed.
 
 ## Important limitations
 
@@ -39,7 +41,7 @@ Added `tests/test_witness_governance.py` with 12 tests covering independent decl
 - HMAC remains a shared-secret authenticator. A shared secret allows every holder to forge signatures for the corresponding witness identity. The model does not provide asymmetric signatures, hardware-backed keys, threshold cryptography, or remote attestation.
 - A compromised domain list is an operator-supplied threat input, not an automated compromise detector.
 - Collusion outside the declared domains, undisclosed common ownership, supply-chain compromise, and correlated software vulnerabilities remain possible.
-- Excluding compromised witnesses may make quorum unavailable. The system must prefer an explicit unavailable/insufficient result over silently lowering the threshold.
+- Excluding compromised witnesses may make quorum unavailable. The system prefers an explicit compromised/insufficient result over silently lowering the threshold.
 - This module assesses quorum policy; it does not itself implement witness discovery, cross-client gossip, key rotation certificates, or a production trust registry.
 - No result proves scientific truth, globally consistent observation, trusted time, or information existence without representation.
 
