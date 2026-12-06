@@ -580,3 +580,22 @@ The initial full-suite run reported 653 tests with 26 errors caused by the new t
 The initial STEP-061 test count of 31 was superseded by two additional tests covering pre-key-reveal sealing status and the separation of external provenance references from external-anchor references. The current test file contains **33 test methods**. External provenance references and external-anchor references are now distinct fields; provenance references are not treated as external anchors.
 
 **Verification status:** No GitHub Actions workflow run or commit status was returned for the current branch head during this session, and the execution environment could not reach GitHub to clone the repository for a local run. Therefore the 33 tests and full repository suite are **not yet verified as executed**. No passing test count is claimed for STEP-061. The draft review PR is [#1](https://github.com/Iamgetty/UIET/pull/1); it remains unmerged and no deployment or primary experiment occurred.
+
+
+### STEP-061 final verification addendum
+
+The current branch's STEP-061 implementation was included in full-suite GitHub Actions run [47694902534](https://github.com/Iamgetty/UIET/actions/runs/47694902534), job `146225565560`. The job log explicitly reported **710 tests run; OK**. This supersedes the earlier pending-verification note above. No primary experiment was executed.
+
+### STEP-062 final verification addendum
+
+The initial STEP-062 CI run [47697236025](https://github.com/Iamgetty/UIET/actions/runs/47697236025) ran 731 tests and exposed two incorrect test expectations. The implementation was retained; the tests were corrected to distinguish canonical/schema validity from evidence-audit blockers and to test a genuinely noncanonical key order.
+
+**Final verified result:** GitHub Actions run [47697356261](https://github.com/Iamgetty/UIET/actions/runs/47697356261), job `146233266245`, completed successfully. The job log explicitly reported **731 tests run; OK**.
+
+**Implementation file:** `src/uiet/evidence_bundle_codec.py`  
+**Test file:** `tests/test_evidence_bundle_codec.py` — 21 test methods  
+**Protocol document:** `docs/experiments/UIET_STEP_062_CANONICAL_EVIDENCE_BUNDLE_v0.1.md`  
+**Verified branch head at test run:** `0d5e0135d6075b1486fa359abdbc4c9335eed54b`  
+**Branch:** `research/phase-1-core-model`
+
+**Limitations:** The verifier confirms canonical encoding and recomputes a digest over the bytes it receives, then re-audits supplied metadata. It does not authenticate authorship, trusted time, external anchors, custody, or factual truth. It never establishes scientific truth or authorizes the primary trial. No primary assignments, blinded trials, or real interventions were generated or executed. No merge to `main` or deployment occurred.
