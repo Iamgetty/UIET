@@ -64,7 +64,7 @@ def _canonical(value: Any) -> str:
 
 def _run_resolver(tokens: list[str], *, resolver_state: dict[str, str] | None = None, canary_state: dict[str, str] | None = None, timeout_seconds: float = 5.0) -> list[str]:
     env = {"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8", "UIET_RESOLVER_STATE": _canonical(resolver_state or {}), "UIET_CANARY_STATE": _canonical(canary_state or {})}
-    payload = "".join(_canonical({"identity_token": token}) + "\\n" for token in tokens)
+    payload = "".join(_canonical({"identity_token": token}) + "\n" for token in tokens)
     try:
         completed = subprocess.run([sys.executable, "-c", RESOLVER_SOURCE], input=payload, text=True, capture_output=True, timeout=timeout_seconds, check=False, shell=False, env=env)
     except (OSError, subprocess.TimeoutExpired):
@@ -108,7 +108,7 @@ def run_synthetic_suite(*, seed: int = 32033, trial_count: int = 40) -> Syntheti
       ControlSummary("leakage",trial_count,0,0.0,leakage_answers.count("ABSTAIN"),canary_detected,canary_detected and leakage_unexpected==0),
     )
     public={"schema":"uiet-synthetic-resolver-output-v1","records":[{"trial_id":i,"response":r} for i,r in zip(trial_ids,positive,strict=True)]}
-    public_json=_canonical(public)+"\\n"
+    public_json=_canonical(public)+"\n"
     digest=hashlib.sha256(public_json.encode("utf-8")).hexdigest()
     warnings=(
       "Synthetic deterministic fixtures only; this is not the preregistered primary experiment.",
