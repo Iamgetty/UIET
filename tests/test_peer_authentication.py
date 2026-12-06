@@ -62,4 +62,8 @@ class PeerAuthenticationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_peer_attestation(credential=PeerCredential("peer-a","other-key"),key=self.key,challenge=self.challenge,envelope=self.envelope)
 
+    def test_peer_id_matching_key_id_does_not_bypass_key_binding(self):
+        with self.assertRaises(ValueError):
+            create_peer_attestation(credential=PeerCredential("peer-key","other-key"),key=self.key,challenge=self.challenge,envelope=self.envelope)
+
 if __name__=="__main__": unittest.main()
