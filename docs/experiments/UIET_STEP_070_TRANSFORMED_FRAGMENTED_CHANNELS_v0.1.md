@@ -23,7 +23,7 @@ The implementation records per-representation decode/reconstruction findings and
 
 ## Tests
 
-Added `tests/test_transformed_channel_audit.py` with 17 deterministic tests covering:
+Added `tests/test_transformed_channel_audit.py` with 19 deterministic tests covering:
 - Base64, zlib and XOR hidden payloads.
 - Chained transforms.
 - Missing XOR key.
@@ -32,10 +32,10 @@ Added `tests/test_transformed_channel_audit.py` with 17 deterministic tests cove
 - Identical overlaps.
 - Unobservable transformed channels.
 - Invalid Base64 and unknown transforms.
-- Decoded-size enforcement.
+- Decoded-size enforcement and truncated-stream rejection.
 - Inconsistent fragment lengths and invalid offsets.
 - Ambiguous duplicate fragment records.
-- Empty candidate sets.
+- Ambiguous multiple representations for one channel ID and empty candidate sets.
 
 ## Interpretation
 
