@@ -25,6 +25,16 @@ from .trust_root_lifecycle import (
     reconcile_root_histories, validate_root_history,
 )
 
+def _root_bound_payload(credential: Ed25519Credential, root_epoch: int, root_key_id: str) -> bytes:
+    import hashlib
+    return _canonical({
+        "schema": "uiet.root-bound-credential.v1",
+        "credential_payload_sha256": hashlib.sha256(credential_payload(credential)).hexdigest(),
+        "root_epoch": root_epoch,
+        "root_key_id": root_key_id,
+        "issuer_id": credential.issuer_id,
+    })
+
 class RootCredentialStatus(str, Enum):
     TRUSTED_CURRENT_ROOT = "TRUSTED_CURRENT_ROOT"
     TRUSTED_HISTORICAL_ROOT = "TRUSTED_HISTORICAL_ROOT"
@@ -87,7 +97,13 @@ def issue_root_bound_credential(
         epoch=peer_epoch, issuer_id=policy.authority_id,
         issuer_private_key=root_private_key,
     )
-    return RootBoundCredential(issued, policy.epoch, root_key_id)
+    # Bind provenance coordinates into the issuer signature, not just wrapper metadata.
+    bound_signature = root_private_key.sign(
+        _root_bound_payload(issued.credential, policy.epoch, root_key_id)
+    ).hex()
+    return RootBoundCredential(
+        IssuedCredential(issued.credential, bound_signature), policy.epoch, root_key_id
+    )
 
 def verify_root_bound_credential(
     history: TrustRootHistory, bound: RootBoundCredential,
@@ -118,7 +134,7 @@ def verify_root_bound_credential(
     try:
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_hex)).verify(
             bytes.fromhex(bound.issued.issuer_signature_hex),
-            credential_payload(credential),
+            _root_bound_payload(credential, bound.root_epoch, bound.root_key_id),
         )
     except (InvalidSignature, ValueError):
         return RootCredentialVerification(RootCredentialStatus.INVALID_CREDENTIAL_SIGNATURE,
