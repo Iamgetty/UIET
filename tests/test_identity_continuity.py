@@ -97,12 +97,10 @@ class IdentityContinuityTests(unittest.TestCase):
         self.assertTrue(result.identity_continuity)
         self.assertTrue(result.information_lineage)
 
-    def test_information_transformation_without_digests_is_not_verified(self):
-        t = self.signed(kind=TransitionKind.INFORMATION_TRANSFORMATION,
-            transformation_claim="changed")
-        result = verify_identity_transition(t, authority_history=self.history,
-            predecessor=self.old_credential, successor=self.new_credential)
-        self.assertEqual(result.status, ContinuityStatus.INFORMATION_LINEAGE_UNVERIFIED)
+    def test_information_transformation_requires_lineage_digests(self):
+        with self.assertRaises(ValueError):
+            self.signed(kind=TransitionKind.INFORMATION_TRANSFORMATION,
+                transformation_claim="changed")
 
     def test_registry_rejects_sequence_gap(self):
         t = self.signed(sequence=2)
