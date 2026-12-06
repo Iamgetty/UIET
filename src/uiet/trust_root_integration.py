@@ -9,10 +9,11 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Iterable
 from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from .asymmetric_identity import (
-    Ed25519Credential, IssuedCredential, TrustStore, issue_credential,
+    Ed25519Credential, IssuedCredential, TrustStore, credential_payload, issue_credential,
 )
 from .authenticated_peer_evidence import (
     AuthenticatedEvidenceRegistry, AuthenticatedEvidenceResult,
@@ -78,7 +79,7 @@ def issue_root_bound_credential(
     root_keys = dict(policy.root_keys)
     if root_key_id not in root_keys:
         raise ValueError("Root key ID is not active in the current trust-root policy.")
-    actual = root_private_key.public_key().public_bytes_raw().hex()
+    actual = root_private_key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
     if actual != root_keys[root_key_id]:
         raise ValueError("Root private key does not match the selected active root member.")
     issued = issue_credential(
@@ -117,7 +118,7 @@ def verify_root_bound_credential(
     try:
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_hex)).verify(
             bytes.fromhex(bound.issued.issuer_signature_hex),
-            __import__("uiet.asymmetric_identity", fromlist=["credential_payload"]).credential_payload(credential),
+            credential_payload(credential),
         )
     except (InvalidSignature, ValueError):
         return RootCredentialVerification(RootCredentialStatus.INVALID_CREDENTIAL_SIGNATURE,
