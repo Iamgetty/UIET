@@ -861,3 +861,24 @@ The first CI run (GitHub Actions run 47635620045) executed 177 tests and exposed
 
 **Related files:** src/uiet/evidence_controls.py; tests/test_evidence_controls.py; docs/foundations/UIET_INDEPENDENT_EVIDENCE_CONTROL_FRAMEWORK_v0.1.md  
 **Branch:** research/phase-1-core-model
+
+## UIET-STEP-033 — Synthetic continuity experiment runner
+
+**Date:** 2026-12-06  
+**Type:** Integrated synthetic runner, separate-process resolver, control fixtures, reproducibility tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Can the separate evaluator/resolver protocol, positive/negative/leakage controls, and machine-readable audit output be integrated into one reproducible synthetic harness?
+
+**Implementation:** Added src/uiet/synthetic_runner.py. The evaluator creates seeded opaque tokens and a private assignment map. The resolver is a child process receiving only JSON Lines identity-token requests. Positive control supplies conventional resolver-side mapping state; negative control supplies no mapping; leakage control injects an explicit environment canary. The auditor compares responses against evaluator assignments and emits aggregate control summaries plus canonical response-only JSON and SHA-256 digest.
+
+**Tests:** Added tests/test_synthetic_runner.py with 13 tests for all controls, deterministic output, public/private data separation, digest integrity, fail-safe authorization flags, and input validation.
+
+**Documentation:** Added docs/foundations/UIET_SYNTHETIC_CONTINUITY_EXPERIMENT_RUNNER_v0.1.md.
+
+**Limitations:** Same-host subprocess is not a security boundary. Positive-control mapping is intentionally supplied to the resolver. Leakage canary tests one explicit environment channel only. This synthetic runner does not perform physical erasure, independent custody, full channel audits, primary assignments, or UIET-EXP-001. No merge to main or deployment occurred.
+
+**Next step:** STEP-034 should integrate simulated dependency interventions and report recoverability, addressability, and lineage separately without treating simulated removal as physical erasure.
+
+**Related files:** src/uiet/synthetic_runner.py; tests/test_synthetic_runner.py; docs/foundations/UIET_SYNTHETIC_CONTINUITY_EXPERIMENT_RUNNER_v0.1.md  
+**Branch:** research/phase-1-core-model
