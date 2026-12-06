@@ -1,6 +1,6 @@
 # UIET STEP-041 — Checkpoint equivocation and multi-provider trust v0.1
 
-**Status:** Implemented on research branch; automated verification pending.
+**Status:** Implemented on research branch; full GitHub Actions suite passed (332 tests).
 
 ## Research question
 
@@ -37,3 +37,10 @@ HMAC-SHA256 keys are shared secrets. Anyone holding a given key can generate val
 A malicious provider can present different histories to different clients. This implementation detects conflicts only among the reports supplied in one comparison call; it does not provide a global gossip protocol, public transparency log, durable witness network, or proof that every client saw the same view.
 
 No external provider was contacted. No primary UIET-EXP-001 trial was run or authorized. No merge or deployment occurred.
+
+
+## Automated verification
+
+GitHub Actions run [47640586732](https://github.com/Iamgetty/UIET/actions/runs/47640586732) completed successfully. The `unit-tests` job (ID `146053822750`) reported **332 tests run; OK**.
+
+The first test attempts revealed two test-design defects: an invalid hexadecimal digest was used to create a synthetic fork (so the provider call correctly failed before presenting the fork), and an invalid-quorum test expected a runtime quorum failure when the requested quorum exceeded the number of configured providers. The fixtures and expectations were corrected. The final full suite passed.
