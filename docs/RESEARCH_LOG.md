@@ -233,3 +233,16 @@ Future entries should be appended below. If an earlier entry contains an error, 
 **Implementation commit:** `4d8c1edd3f5622719c857f6d4eb88499fc6e70a7`  
 **Test-fix commits:** `0ee204987c5f3deed6cf2d537756f5b8599b6b32`, `eb46d0599cae894bb8fc8f7f32a3229aff6e1d15`  
 **Branch:** `research/phase-1-core-model`
+
+
+### UIET-STEP-009 verification addendum
+
+**Date:** 2026-12-06  
+**Status:** Automated verification passed after test-fixture correction
+
+The corrected revision `494fabaf68295b5822b34a2e394f390e5d1ca174` was verified by GitHub Actions run [47629986002](https://github.com/Iamgetty/UIET/actions/runs/47629986002). The `unit-tests` job and `Run unit tests` step completed successfully. The full suite ran **36 tests**, including all ten new separate-process protocol tests, and reported `OK`.
+
+This verifies the implemented protocol and artifact helper behaviours exercised by the suite. It does not provide security-grade process isolation, establish the absence of hidden information channels, or authorize UIET-EXP-001 primary trials.
+
+**CI run:** [47629986002](https://github.com/Iamgetty/UIET/actions/runs/47629986002)  
+**Verified commit:** `494fabaf68295b5822b34a2e394f390e5d1ca174`
