@@ -105,7 +105,7 @@ class AdversarialDistinguishabilityTests(unittest.TestCase):
             [("a", AssignedValue.BLUE), ("b", AssignedValue.RED)],
             [("b", AssignedValue.BLUE), ("a", AssignedValue.RED)],
             [("a", ReadoutValue.BLUE), ("b", ReadoutValue.RED)],
-            [("b", ReadoutValue.BLUE), ("a", ReadoutValue.RED)])
+            [("a", ReadoutValue.BLUE), ("b", ReadoutValue.RED)])
         self.assertEqual(result.classification, DistinguishabilityClass.SAME_STATE_SAME_READOUT)
         self.assertEqual(result.differing_assignment_tokens, ("a", "b"))
 
