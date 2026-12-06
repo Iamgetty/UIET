@@ -500,3 +500,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related file:** `docs/foundations/UIET_IDENTITY_CONTINUITY_WITHOUT_LABELS_v0.1.md`  
 **Document commit:** cc9145de5b60f4d522b79bef3d76db2b14937e37  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-019 — Continuity logic and the branching challenge
+
+**Date:** 2026-12-06  
+**Type:** Formal-conceptual analysis; candidate axioms and countermodels  
+**Status:** Documented; no continuity ontology empirically established
+
+**Research question:** What logical properties should govern temporal identity continuity, and can branching or convergence be reconciled with numerical identity?
+
+**Objective:** Separate numerical identity, direct continuity, lineage/reachability, and similarity. Test reflexivity, symmetry, transitivity, uniqueness, branching, and convergence without assuming they share the same logical properties.
+
+**Method:** Defined four distinct relations. Compared their candidate properties and constructed countermodels for a temporal chain, branching, convergence, and similarity without continuity. Examined classical identity constraints and three candidate axiom families: Q1 (classical identity with directed lineage), Q2 (unique identity continuation), and Q3 (primitive identity continuity).
+
+**Actual result:** Added `docs/foundations/UIET_CONTINUITY_LOGIC_BRANCHING_CHALLENGE_v0.1.md`. The analysis shows that a direct transition relation can be temporally directed and non-transitive, while its lineage/path closure can be transitive. Branching and convergence are coherent for lineage but do not establish numerical identity. Under classical identity, two distinct successors cannot both be numerically identical to one predecessor. Similarity does not entail identity.
+
+**Interpretation:** “Continuity” is not yet one well-defined relation in UIET. Its meaning must be fixed before axioms or code are chosen. Q1 is conservative and graph-representable. Q2 needs a principled successor-selection criterion. Q3 is a possible primitive postulate but must provide explicit semantics and consequences that differ from the conventional baseline; otherwise it is only a different interpretation.
+
+**Limitations:** Formal-conceptual analysis only. No proof assistant, code, or empirical experiment was used. No alternative identity logic has been fully specified or proven consistent. No evidence is provided for identity continuity without information-bearing state. UIET-EXP-001 primary trials remain blocked.
+
+**Decision and next step:** UIET-STEP-020 should construct and test minimal formal models for Q1, Q2, and Q3, including consistency, branching, convergence, unique-successor selection, and whether Q3 yields any consequence not derivable from Q1/Q2. Implement only after the formal semantics are sufficiently clear.
+
+**Related file:** `docs/foundations/UIET_CONTINUITY_LOGIC_BRANCHING_CHALLENGE_v0.1.md`  
+**Document commit:** b1e12220f0d877f6c5d3db49483af7ad5b359fd9  
+**Branch:** `research/phase-1-core-model`
