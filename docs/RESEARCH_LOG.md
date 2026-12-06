@@ -425,3 +425,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related file:** `docs/foundations/UIET_FORMAL_CONSISTENCY_COUNTEREXAMPLE_REVIEW_v0.1.md`  
 **Document commit:** `93c4d55e605a7f8ff1247bcefe1d952586c14008`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-016 — Minimal state semantics for unified and relation-first models
+
+**Date:** 2026-12-06  
+**Type:** Formal state specification and representational comparison  
+**Status:** Conceptual formalization documented; no ontology empirically established
+
+**Research question:** Can relation-first (C1) or unified-structure (C2) models represent identity/content distinctions, continuity, change, and unbound aspects in a way that adds formal expressive power beyond the entity-first baseline?
+
+**Objective:** Define the minimum state semantics required to test C1/C2 and determine whether the new ontology does more than rename identity records, information values, relationship records, and lifecycle transitions.
+
+**Method:** Specified a candidate unified state U_t = (I_t, X_t, B_t, H_t), comprising identity aspects, information aspects, binding aspects, and transition/history description. Defined existence, content equivalence, identity continuity, binding continuity, active/suspended/revoked status, and partial transition semantics. Enumerated valid states and transitions for identity without active binding, information without active identity binding, identical content across distinct identities, content evolution, reassociation, suspension, revocation, and failed identity continuity.
+
+**Actual result:** Added `docs/foundations/UIET_MINIMAL_UNIFIED_STATE_SEMANTICS_v0.1.md`. The specification demonstrates that the requested edge cases can be expressed in the minimal formal state. It also identifies a representational translation: identity aspects map to entity records, information aspects to value/content records, binding aspects to relationship records, and transition rules to lifecycle operations.
+
+**Interpretation:** Under the current definitions, C2 and the role-explicit fragment of C1 are representationally encodable as entity-first models. This does not prove metaphysical equivalence, but it means no additional formal expressive power or distinctive prediction has yet been demonstrated. A genuine advance requires a non-reducible invariant, a transition impossible under explicit baseline axioms, a distinct measurable prediction, or a principled continuity rule not merely assumed or carried by a hidden representation.
+
+**Limitations:** Documentation and formal analysis only; no code or empirical experiment was run. Predicates and transition rules are stipulated, not discovered physical laws. No claim is made that the proposed structure exists independently of information-bearing state or storage. UIET-EXP-001 primary trials remain blocked.
+
+**Decision and next step:** UIET-STEP-017 should perform a non-reducibility challenge. State the strongest reasonable entity-first baseline axioms and C1/C2 axioms independently; search for a state or transition expressible in C1/C2 but not in the baseline; if none is found, document equivalence for the tested formal fragment. Classify any difference as mathematical, causal, observational, or semantic before deciding whether further code or experiments are warranted.
+
+**Related file:** `docs/foundations/UIET_MINIMAL_UNIFIED_STATE_SEMANTICS_v0.1.md`  
+**Document commit:** `dee6e17363e9ac597f7aedf83665d0525d78b161`  
+**Branch:** `research/phase-1-core-model`
