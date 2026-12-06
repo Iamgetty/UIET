@@ -816,3 +816,25 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-030 CI correction — mixed transition bases
 
 The first CI run (GitHub Actions run 47635620045) executed 177 tests and exposed one incorrect test expectation: the branching fixture combined representational and causal transitions, while the initial classifier reported the first matching basis only. Added HYBRID_DEPENDENT so mixed representational/causal architectures are not flattened into one category, and corrected the branching test to expect the mixed classification. This is a classification refinement, not a change to the research claim. Re-run verification pending.
+
+
+## UIET-STEP-031 — Dependency intervention and continuity survival
+
+**Date:** 2026-12-06  
+**Type:** Executable model-level intervention evaluator, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** What happens to recoverability, identity-specific addressability, and lineage when declared dependencies are removed or perturbed?
+
+**Implementation:** Added src/uiet/dependency_intervention.py. Each dimension has an independent claim, required dependency identifiers, criterion, and evidence reference. Interventions remove one or more declared dependencies. Results distinguish ESTABLISHED_WITHIN_MODEL, NOT_ESTABLISHED, and ABSTAIN. An empty dependency list abstains rather than implying independence; unknown dependencies, missing criteria/evidence, and missing dimensions are not inferred. The report never establishes storage-independent existence or H3 and retains unknown-channel risk.
+
+**Tests:** Added tests/test_dependency_intervention.py with 15 adversarial tests for intact baselines, single and combined interventions, dimension-specific effects, missing/undeclared dependencies, missing evidence/criteria, duplicate declarations, empty inventory, and residual unknown-channel risk.
+
+**Documentation:** Added docs/foundations/UIET_DEPENDENCY_INTERVENTION_CONTINUITY_SURVIVAL_v0.1.md.
+
+**Limitations:** No physical or runtime erasure, side-channel testing, independent architecture review, primary assignments, blinded UIET-EXP-001 trial, merge to main, or deployment occurred.
+
+**Next step:** STEP-032 should define independent evidence protocols and positive, negative, and leakage controls for each outcome dimension before any primary trial is considered.
+
+**Related files:** src/uiet/dependency_intervention.py; tests/test_dependency_intervention.py; docs/foundations/UIET_DEPENDENCY_INTERVENTION_CONTINUITY_SURVIVAL_v0.1.md  
+**Branch:** research/phase-1-core-model
