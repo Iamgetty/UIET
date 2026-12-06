@@ -85,17 +85,22 @@ class TrustAnchorProvisioningTests(unittest.TestCase):
 
     def test_tampered_transition_signature_fails_history_validation(self):
         history = self.rotate()
-        transition = replace(history.transitions[0],
-                             signatures=history.transitions[0].signatures[:-1])
-        tampered = TrustRootHistory(history.genesis, (transition,))
-        result = self.provision(tampered)
+        raw = json.loads(serialize_trust_history(history))
+        raw["transitions"][0]["signatures"] = raw["transitions"][0]["signatures"][:1]
+        tampered = json.dumps(raw, sort_keys=True, separators=(",", ":")).encode()
+        result = provision_trust_history(
+            tampered, externally_pinned_genesis_sha256=self.pin
+        )
         self.assertEqual(result.status, TrustProvisioningStatus.INVALID_HISTORY)
 
     def test_altered_transition_payload_fails_history_validation(self):
         history = self.rotate()
-        transition = replace(history.transitions[0], new_root_threshold=1)
-        tampered = TrustRootHistory(history.genesis, (transition,))
-        result = self.provision(tampered)
+        raw = json.loads(serialize_trust_history(history))
+        raw["transitions"][0]["new_root_threshold"] = 1
+        tampered = json.dumps(raw, sort_keys=True, separators=(",", ":")).encode()
+        result = provision_trust_history(
+            tampered, externally_pinned_genesis_sha256=self.pin
+        )
         self.assertEqual(result.status, TrustProvisioningStatus.INVALID_HISTORY)
 
     def test_manifest_store_uses_only_current_governed_root_epoch(self):
