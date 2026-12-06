@@ -641,3 +641,28 @@ The initial STEP-062 CI run [47697236025](https://github.com/Iamgetty/UIET/actio
 **Experimental status:** No primary assignments, blinded trials, or real interventions were generated or executed. No merge to main or deployment occurred.
 
 **Next step:** STEP-064 should define a separately governed trust-root provisioning and transition verifier, with pinned genesis, threshold-signed rotation/recovery, rollback/fork detection, and independent witness requirements. Reviewer countersignatures should be added if reviewer approval is to be asserted.
+
+
+### STEP-063 final verification addendum
+
+GitHub Actions run [47699486965](https://github.com/Iamgetty/UIET/actions/runs/47699486965), job `146240021069`, completed successfully. The job log explicitly reported **751 tests run; OK**. This is the verified full-suite result for commit `05dfe634bcbb4e266e12c2051df2db96711c43af`.
+
+## UIET-STEP-064 — Governed trust-anchor provisioning and transition verification
+
+**Date:** 2026-12-06  
+**Type:** Canonical trust-history export/import, out-of-band genesis pinning, transition replay, STEP-063 trust-store derivation  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can an independent verifier import a complete trust-root history, verify descent from a genesis policy provisioned outside the evidence system, replay all governed transitions, and derive the active signer pins used by the detached evidence-manifest verifier?
+
+**Implementation:** Added `src/uiet/trust_anchor_provisioning.py`. It serializes STEP-050's validated genesis policy and complete signed transition chain as deterministic, versioned canonical JSON. Strict import rejects duplicate JSON keys, unsupported schemas, malformed fields, noncanonical bytes, invalid UTF-8, and exports exceeding 4 MiB. Provisioning requires an externally supplied canonical-genesis SHA-256 pin; missing/malformed pins and mismatches are rejected, with no trust-on-first-use path. Imported transitions are replayed using STEP-050's threshold, epoch, sequence, and predecessor-digest checks. Only a successfully pinned and validated history can be converted into STEP-063's `ManifestTrustStore`; the adapter exposes the current root keys and epoch, not retired keys. Two provisioned histories can be reconciled while preserving forks without selecting a winner.
+
+**Tests:** Added `tests/test_trust_anchor_provisioning.py` with 18 test methods covering deterministic round trips, genesis and rotated histories, required/mismatched external pins, invalid transition signatures/payloads, manifest-store derivation, historical-key exclusion, duplicate JSON keys, noncanonical serialization, unsupported schema, invalid UTF-8, size limits, fork preservation, and alternate-genesis substitution.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_064_GOVERNED_TRUST_ROOT_TRANSITIONS_v0.1.md`.
+
+**Trust assumptions and limitations:** The genesis pin must arrive through a channel independent of the export and system under test. The code cannot prove the legitimacy of the authority that supplied the pin. Threshold signatures do not prove signer independence or uncompromised custody. Recovery still depends on the separately configured recovery quorum. Fork detection requires independently obtained views to compare; one client cannot infer all withheld branches. No trusted timestamp is created. The adapter's binding convention is authority ID as manifest signer ID and root-key ID as manifest key ID. A trusted history does not establish the truth of signed evidence or UIET's ontological proposition.
+
+**Experimental status:** No primary assignments, blinded trials, real interventions, or key reveals were generated or executed. No merge to `main` or deployment occurred.
+
+**Next step:** Add a formal independent-witness checkpoint protocol for exchanging and retaining trust-history heads, with explicit witness diversity constraints and split-view evidence. Do not treat witness count alone as proof of independent control.
