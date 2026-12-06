@@ -94,7 +94,7 @@ def _attestation_payload(peer_id: str, key_id: str, challenge: PeerChallenge,
 def create_peer_attestation(*, credential: PeerCredential, key: HMACKey,
                             challenge: PeerChallenge,
                             envelope: PeerHistoryEnvelope) -> PeerAttestation:
-    if credential.peer_id != key.key_id and credential.key_id != key.key_id:
+    if credential.key_id != key.key_id:
         raise ValueError("Credential key ID must match the signing key.")
     if credential.peer_id != challenge.responder_id or envelope.peer_id != credential.peer_id:
         raise ValueError("Credential, challenge responder, and envelope peer must match.")
