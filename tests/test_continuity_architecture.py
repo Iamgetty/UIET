@@ -101,7 +101,7 @@ class ContinuityArchitectureTests(unittest.TestCase):
         ss = states() + (StateNode("branch", 3, "identity-A", "info-A", "repr-branch", "branched successor"),)
         ts = transitions() + (Transition("fork", "s1", "branch", ContinuityBasis.CAUSAL, "fork"),)
         r = audit_architecture(model(states=ss, transitions=ts))
-        self.assertEqual(r.status, ArchitectureStatus.PROCESS_DEPENDENT)
+        self.assertEqual(r.status, ArchitectureStatus.HYBRID_DEPENDENT)
         self.assertFalse(r.fundamental_correspondence_established)
 
     def test_empty_dependency_list_is_not_proof_of_no_dependencies(self):
