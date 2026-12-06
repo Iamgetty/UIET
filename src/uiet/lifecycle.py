@@ -6,6 +6,7 @@ continuity or an independently persistent correspondence.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
@@ -112,7 +113,7 @@ class IdentityRelationshipLifecycle:
         record = RelationshipRecord(
             relationship_id=relationship_id,
             identity_id=identity_id,
-            information=information,
+            information=deepcopy(information),
             status=RelationshipStatus.ACTIVE,
             revision=1,
             created_sequence=sequence,
@@ -138,7 +139,7 @@ class IdentityRelationshipLifecycle:
         updated = RelationshipRecord(
             relationship_id=current.relationship_id,
             identity_id=current.identity_id,
-            information=information,
+            information=deepcopy(information),
             status=current.status,
             revision=revision,
             created_sequence=current.created_sequence,
@@ -177,7 +178,7 @@ class IdentityRelationshipLifecycle:
         updated = RelationshipRecord(
             relationship_id=current.relationship_id,
             identity_id=current.identity_id,
-            information=current.information,
+            information=deepcopy(current.information),
             status=status,
             revision=current.revision,
             created_sequence=current.created_sequence,
@@ -193,7 +194,7 @@ class IdentityRelationshipLifecycle:
             raise InvalidTransition("Identity does not correspond to this relationship.")
         if relationship.status is not RelationshipStatus.ACTIVE:
             raise InvalidTransition("Only active relationships can be manifested.")
-        return relationship.information
+        return deepcopy(relationship.information)
 
     def events(self) -> tuple[LifecycleEvent, ...]:
         return tuple(self._events)
