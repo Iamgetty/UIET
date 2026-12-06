@@ -49,9 +49,11 @@ def observe_consistent_checkpoint(
         return IntegratedCheckpointResult(candidate, prior_tree_head, prior_tree_head,
                                           False, False)
     if prior_view.checkpoint_sha256 is None:
-        if prior_tree_head is not None or prior_view.sequence != 0:
+        if (prior_tree_head is not None or prior_view.sequence != 0
+            or checkpoint.sequence != 1
+            or checkpoint.previous_checkpoint_sha256 is not None):
             rejected = _reject(candidate, CheckpointStatus.INVALID_CHECKPOINT,
-                               "Prior checkpoint view and prior tree head are inconsistent.")
+                               "Initial checkpoint must start at sequence 1 with no predecessor and an empty retained view.")
             return IntegratedCheckpointResult(rejected, prior_tree_head, prior_tree_head,
                                               False, False)
         advanced = observe_checkpoint(prior_view, candidate)
