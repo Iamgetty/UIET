@@ -926,3 +926,32 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Source commit:** `5248830e875c8a43dc5cb616bdee7ab72493fbce`  
 **Test commit:** `ade13a07e0e435bd9815de2572a855caad68689f`  
 **Documentation commit:** `18410ea0a14abeac24a635d37507f474dbe5a20f`
+
+
+## UIET-STEP-035 — Unified evidence and continuity engine
+
+**Date:** 2026-12-06  
+**Type:** Integrated synthetic reporting engine, conservative evidence gate, deterministic artifact, and automated verification  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can synthetic controls, dependency interventions, and the evidence-control framework be combined into one reproducible report without allowing model-level success to masquerade as independent evidence?
+
+**Implementation:** Added `src/uiet/unified_engine.py`. It executes STEP-033 positive/negative/leakage controls, STEP-034's seven intervention scenarios, and STEP-032's declaration-level evidence gate. It separately aggregates recoverability, addressability, and lineage outcomes. It serializes a canonical JSON report and computes SHA-256 over the exact UTF-8 bytes including the final newline.
+
+**Evidence-gate safeguard:** The unified engine constructs only synthetic evidence records and marks every record `independently_verified=False`. The generated gate is therefore INCOMPLETE. It cannot promote its own test outputs to independent-review eligibility. Reviewer and custody placeholders are explicitly synthetic declarations.
+
+**Tests:** Added `tests/test_unified_engine.py` with nine tests covering integration, conservative gate behavior, independent dimension aggregation, non-authorization, deterministic output, digest integrity, assignment/token privacy, and input validation. Initial CI attempts exposed incorrect expected aggregate counts in the new test; the assertions were corrected to match the seven-case matrix (recoverability established in 3 scenarios, addressability in 5, lineage in 5). The final full CI run passed.
+
+**Actual result:** GitHub Actions run [47638195399](https://github.com/Iamgetty/UIET/actions/runs/47638195399) completed successfully. The `unit-tests` job (ID `146046189329`) reported **244 tests run; OK**.
+
+**Interpretation:** The integrated engine reproducibly combines the existing synthetic control and intervention models while preserving a conservative evidence status. The dimension totals are model-level counts. They do not represent independent observations about a real-world system.
+
+**Limitations:** Synthetic evidence is not independently verified; the gate remains INCOMPLETE. No physical erasure, independent host, external channel measurement, exhaustive inventory, primary assignments, blinded UIET-EXP-001 trial, merge to main, or deployment occurred. The report always sets primary authorization, physical-removal verification, and storage-independent existence to false.
+
+**Decision and next step:** STEP-036 should design an evidence-ingestion boundary for externally produced artifacts, validating provenance metadata and cryptographic integrity while keeping reviewer independence and scientific acceptance as separate human-governed decisions. A valid signature or hash alone must not be treated as proof that an observation is scientifically sound.
+
+**Related files:** `src/uiet/unified_engine.py`; `tests/test_unified_engine.py`; `docs/foundations/UIET_UNIFIED_EVIDENCE_CONTINUITY_ENGINE_v0.1.md`  
+**Source commit:** `f4dc54c47f2bf72854f94881f573302da8d0c0d3`  
+**Test correction commit:** `53c786f8efc266819f5eb833e0a11d47f2d06748`  
+**CI run:** [47638195399](https://github.com/Iamgetty/UIET/actions/runs/47638195399)  
+**Branch:** `research/phase-1-core-model`
