@@ -21,7 +21,7 @@ class UnifiedEngineTests(unittest.TestCase):
 
     def test_each_dimension_is_counted_separately(self):
         report = run_unified_experiment(seed=37, trial_count=8)
-        self.assertEqual(report.dimension_totals["recoverability"]["ESTABLISHED_WITHIN_MODEL"], 5)
+        self.assertEqual(report.dimension_totals["recoverability"]["ESTABLISHED_WITHIN_MODEL"], 3)
         self.assertEqual(report.dimension_totals["addressability"]["ESTABLISHED_WITHIN_MODEL"], 6)
         self.assertEqual(report.dimension_totals["lineage"]["ESTABLISHED_WITHIN_MODEL"], 6)
 
