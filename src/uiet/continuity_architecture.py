@@ -31,6 +31,7 @@ class ArchitectureStatus(str, Enum):
     INCOMPLETE = "INCOMPLETE"
     REPRESENTATION_DEPENDENT = "REPRESENTATION_DEPENDENT"
     PROCESS_DEPENDENT = "PROCESS_DEPENDENT"
+    HYBRID_DEPENDENT = "HYBRID_DEPENDENT"
     RELATIONAL_HYPOTHESIS_ONLY = "RELATIONAL_HYPOTHESIS_ONLY"
 
 
@@ -167,6 +168,8 @@ def audit_architecture(model: ContinuityArchitecture) -> ArchitectureReport:
         status = ArchitectureStatus.BLOCKED
     elif any(t.basis is ContinuityBasis.UNSPECIFIED for t in model.transitions):
         status = ArchitectureStatus.INCOMPLETE
+    elif any(t.basis is ContinuityBasis.REPRESENTATIONAL for t in model.transitions) and any(t.basis is ContinuityBasis.CAUSAL for t in model.transitions):
+        status = ArchitectureStatus.HYBRID_DEPENDENT
     elif any(t.basis is ContinuityBasis.REPRESENTATIONAL for t in model.transitions):
         status = ArchitectureStatus.REPRESENTATION_DEPENDENT
     elif any(t.basis is ContinuityBasis.CAUSAL for t in model.transitions):
