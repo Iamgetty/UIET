@@ -25,6 +25,10 @@ from .trust_root_lifecycle import (
     reconcile_root_histories, validate_root_history,
 )
 
+def _canonical(value: object) -> bytes:
+    import json
+    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\\n").encode("utf-8")
+
 def _root_bound_payload(credential: Ed25519Credential, root_epoch: int, root_key_id: str) -> bytes:
     import hashlib
     return _canonical({
