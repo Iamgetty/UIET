@@ -153,3 +153,23 @@
 
 **Related files:** `src/uiet/peer_authentication.py`; `tests/test_peer_authentication.py`; `docs/foundations/UIET_PEER_AUTHENTICATION_TRANSPORT_PROVENANCE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-048 — Asymmetric peer identity and key lifecycle
+
+**Date:** 2026-12-06  
+**Type:** Ed25519 public-key credentials, trust-root provisioning, peer message signatures, dual-key rotation, epoch enforcement, and key revocation  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can UIET authenticate peer protocol messages using public-key signatures while preserving peer continuity across cryptographic key changes, without allowing verifiers to impersonate signers?
+
+**Implementation:** Added `src/uiet/asymmetric_identity.py` using Ed25519 from the Python cryptography package. An explicitly provisioned issuer trust root verifies issuer-signed peer credentials binding peer ID, key ID, public key, epoch, and issuer ID. Registered public keys verify protocol-message signatures. Rotation advances the peer epoch and requires old-key authorization, new-key possession confirmation, and issuer authorization over one transition payload. Stale epochs and revoked keys are rejected. Rotation additionally checks that the issuer private key matches the provisioned root and that the successor key ID is unused. The project declares `cryptography>=42`, and CI installs the package before running tests.
+
+**Tests:** Added `tests/test_asymmetric_identity.py` with 17 tests for trust-root provisioning, issuer signatures, credential and message tampering, malformed public keys, epoch policy, signature verification, revocation, dual-key rotation, stale credential rejection, root replacement protection, issuer-key mismatch, and duplicate successor key IDs.
+
+**Interpretation and limitations:** Ed25519 signatures establish possession of the private key corresponding to the configured public key for the signed payload; they do not prove legal identity, device uniqueness, organizational independence, or honest behavior. Trust-root provisioning is out-of-band. The trust store is in-memory and not rollback-resistant. Root rotation/recovery, secure enrollment, hardware-backed keys, TLS transport binding, revocation gossip integration, and algorithm negotiation are not implemented. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-049 should integrate asymmetric credentials with multi-peer observation evidence and revocation history, and model trust-root rotation/recovery plus revocation convergence. No external peers or witnesses were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/asymmetric_identity.py`; `tests/test_asymmetric_identity.py`; `docs/foundations/UIET_ASYMMETRIC_PEER_IDENTITY_KEY_LIFECYCLE_v0.1.md`; `pyproject.toml`; `.github/workflows/tests.yml`  
+**Branch:** `research/phase-1-core-model`
