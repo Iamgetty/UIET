@@ -1039,3 +1039,29 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Test commit:** `564251d040aaa8c537c5ee9971e9b855dc2bd08d`  
 **CI run:** [47638779498](https://github.com/Iamgetty/UIET/actions/runs/47638779498)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-039 — Independent anchor provider contract
+
+**Date:** 2026-12-06  
+**Type:** Provider abstraction, authenticated checkpoint records, monotonic history, rollback/conflict rejection, and test-only implementation  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can checkpoint publication and retrieval be separated from the registry process, with authenticated checkpoint records and explicit rejection of rollback or conflicting checkpoint history?
+
+**Implementation:** Added `src/uiet/anchor_provider.py`. The module defines `CheckpointAuthenticator` and `AnchorProvider` protocols, an HMAC-SHA256 authenticator, and an `InMemoryAnchorProvider` test double. The provider verifies checkpoint signatures, rejects decreasing event counts and conflicting checkpoints for an already anchored event count, and treats identical checkpoint publication as idempotent. History verification checks signatures, anchor identity, monotonic event counts, and consistency between latest checkpoint and retained history.
+
+**Tests:** Added `tests/test_anchor_provider.py` with 16 tests covering signing, tampering, key ID and secret mismatch, minimum key length, publication/retrieval, rollback, conflicting same-count checkpoints, idempotency, invalid signatures, history verification, tampered history, latest/history consistency, empty-provider behavior, schema rejection, and non-claims. The first CI attempt exposed a faulty test fixture: appending a record to the in-memory provider also changed its computed latest record. The test was corrected to use a provider wrapper that deliberately returns an inconsistent latest value.
+
+**Actual result:** GitHub Actions run [47639003535](https://github.com/Iamgetty/UIET/actions/runs/47639003535) completed successfully. The `unit-tests` job (ID `146048802404`) reported **307 tests run; OK**.
+
+**Interpretation and limitations:** HMAC-SHA256 proves possession of a shared secret under the test's key assumptions; it is not a public-key signature or unique real-world identity proof. The in-memory provider is not independent storage, has no durable retention, and does not establish organizational independence or trusted time. Production requires a separately administered provider, durable append-only or transparency-log storage, independently controlled keys, authenticated transport, access control, rotation/revocation, backup/recovery, monitoring, and retention policy. No external provider was selected or contacted.
+
+**Decision and next step:** STEP-040 should combine registry export, independently retrieved signed checkpoint history, and recovery rules. It should test recovery from a lost local registry, stale snapshots, forked histories, and provider unavailability. Provider unavailability must not be interpreted as evidence that information ceased to exist.
+
+**Related files:** `src/uiet/anchor_provider.py`; `tests/test_anchor_provider.py`; `docs/foundations/UIET_INDEPENDENT_ANCHOR_PROVIDER_v0.1.md`  
+**Source commit:** `9b8d1a6a7b3099dec544eafc0a6f44fd70cdc702`  
+**Initial test commit:** `739282239c79894c622160497691b257cff08550`  
+**Test correction commit:** `1c66e6b0781e69a04d6e14c5a3d6eb96b9ca066f`  
+**CI run:** [47639003535](https://github.com/Iamgetty/UIET/actions/runs/47639003535)  
+**Branch:** `research/phase-1-core-model`
