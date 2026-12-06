@@ -134,6 +134,8 @@ def _decode(fragment: EncodedChannelFragment, limit: int) -> bytes:
             if len(value) > limit or decoder.unconsumed_tail:
                 raise ValueError("Decoded payload exceeds size limit.")
             value += decoder.flush()
+            if len(value) > limit:
+                raise ValueError("Decoded payload exceeds size limit.")
         elif transform is Transform.XOR:
             if not isinstance(fragment.xor_key, bytes) or not fragment.xor_key:
                 raise ValueError("XOR transform requires a non-empty key.")
