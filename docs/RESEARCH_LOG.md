@@ -148,3 +148,28 @@ Each entry must record a step ID and date; research question or hypothesis; obje
 ## Append-only rule
 
 Future entries should be appended below. If an earlier entry contains an error, add a dated correction entry that references its Step ID. Preserve the original record so the research history remains auditable.
+
+
+## UIET-STEP-007 — Blinded continuity experiment pre-registration
+
+**Date:** 2026-12-06  
+**Type:** Experimental design and statistical pre-registration  
+**Status:** Drafted; not executed; independent review required
+
+**Question:** Can a defined system correctly identify randomly assigned information associated with opaque identity tokens when the assignment key is withheld and the declared conventional state channels have been removed?
+
+**Objective:** Fix the primary trial design, chance model, scoring, and decision criteria before collecting outcomes.
+
+**Method:** Drafted a 400-query blinded protocol with independently randomized two-value assignments, opaque tokens, separate evaluator key custody, a declared system-boundary manifest, predeclared controls, and a one-sided exact binomial test at alpha 0.001. Abstentions and invalid outputs count as incorrect in the primary analysis. No interim stopping or post-hoc exclusions are permitted.
+
+**Actual result:** The pre-registration document was committed. No primary assignment set was generated, no blinded trial was run, and no empirical result is claimed.
+
+**Interpretation:** The design makes the chance baseline and several leakage pathways explicit. It does not establish that all possible information-bearing channels can be inventoried or removed. Above-chance performance would initially be an unexplained observation requiring replication and further falsification, not proof of a storage-independent substrate.
+
+**Limitations:** Separate evaluator custody and environment isolation have not yet been implemented or independently audited. The 400-query binomial model assumes independent randomized assignments and queries; any dependence or leakage invalidates the simple analysis. Independent reviewer approval remains outstanding.
+
+**Decision and next step:** Implement the experiment controller as two isolated roles (assignment/evaluator and system-under-test), add leakage tests and analysis-script validation using simulated data, and obtain independent review before any primary run.
+
+**Record:** `docs/experiments/UIET-EXP-001_PREREGISTRATION_v0.1.md`  
+**Commit:** 4a15b5e030277501e2f0e225b3f5e299fc5fb1df  
+**Branch:** `research/phase-1-core-model`
