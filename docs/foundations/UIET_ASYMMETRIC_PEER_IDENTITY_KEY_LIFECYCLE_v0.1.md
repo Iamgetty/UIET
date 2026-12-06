@@ -20,4 +20,4 @@ The project declares the cryptography dependency and CI installs the project bef
 No hardware-backed key storage, secure enrollment, TLS transport adapter, trusted timestamp, root rotation/recovery, durable trust-store persistence, revocation gossip integration, or external identity verification is implemented. This step does not establish scientific truth, complete channel absence, or storage-independent information existence.
 
 ## Tests
-15 tests cover trust-root provisioning, issuer credential signatures, tampering, malformed public keys, epoch policy, Ed25519 message signing and verification, key revocation, dual-key plus issuer-authorized rotation, stale credential rejection, and root replacement protection.
+17 tests cover trust-root provisioning, issuer credential signatures, tampering, malformed public keys, epoch policy, Ed25519 message signing and verification, key revocation, dual-key plus issuer-authorized rotation, stale credential rejection, and root replacement protection.
