@@ -1,7 +1,7 @@
 # UIET STEP-036 — Independent Evidence Ingestion Boundary v0.1
 
 **Date:** 2026-12-06  
-**Status:** Implemented on research branch; full CI verification pending.
+**Status:** Implemented on research branch; full CI verification passed (258 tests).
 
 ## Purpose
 
