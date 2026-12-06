@@ -87,6 +87,32 @@ Each entry must record a step ID and date; research question or hypothesis; obje
 
 **Next step:** Execute Phase 1 unit tests, then implement a controlled continuity test harness and pre-register its analysis plan.
 
+## UIET-STEP-005 — Phase 1 automated test verification
+
+**Date:** 2026-12-06  
+**Type:** Software verification  
+**Status:** Passed
+
+**Question:** Does the Phase 1 reference engine satisfy the eight authored unit-test cases for its documented identity, association, authorization, evolution, and manifestation behaviours?
+
+**Objective:** Execute the existing unit suite in a reproducible CI environment and record the result.
+
+**Method and system boundary:** GitHub Actions on `ubuntu-latest`, Python 3.11, checked-out repository source, and the command `PYTHONPATH=src python -m unittest discover -s tests -v`. The tests exercise the Python process-local reference engine; they do not test storage-independent existence.
+
+**Expected observation:** All eight unit tests complete successfully.
+
+**Actual result:** GitHub Actions workflow `UIET tests`, run [47628495480](https://github.com/Iamgetty/UIET/actions/runs/47628495480), completed with conclusion `success`. The `unit-tests` job and its `Run unit tests` step both completed successfully.
+
+**Interpretation:** The eight authored tests pass in the recorded CI environment. This verifies only the tested software behaviours and does not establish persistence across process termination, representation removal, or storage-independent information existence.
+
+**Limitations:** The current engine continues to store all state in ordinary in-process dictionaries. No continuity experiment has been executed. The CI result is not an independent scientific replication.
+
+**Decision and next step:** Treat Phase 1 software verification as complete. Proceed to harden the continuity experiment harness: specify a measurable system boundary, randomized hidden assignments, conventional positive/memory/negative/reconstruction controls, leakage checks, a pre-registered trial count, and analysis criteria before execution.
+
+**Related files:** `src/uiet/core.py`, `tests/test_core.py`, `.github/workflows/tests.yml`, `docs/experiments/UIET-EXP-001_CONTINUITY_PROTOCOL_v0.1.md`  
+**CI commit:** `cdd8f07eada96e55c1d23f8d862cbccc380f5413`  
+**Branch:** `research/phase-1-core-model`
+
 ---
 
 ## Append-only rule
