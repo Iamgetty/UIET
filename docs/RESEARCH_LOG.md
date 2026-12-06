@@ -620,3 +620,24 @@ The initial STEP-062 CI run [47697236025](https://github.com/Iamgetty/UIET/actio
 **Experimental status:** No primary assignments, blinded trials, or real interventions were generated or executed. No merge to main or deployment occurred.
 
 **Next step:** STEP-063 should specify detached signed manifests and independent trust-root verification, with evaluator keys held outside the system under test and explicit trust-root bootstrap, rotation, compromise, and trusted-time assumptions.
+
+
+## UIET-STEP-063 — Detached cryptographic evidence manifests
+
+**Date:** 2026-12-06  
+**Type:** Detached Ed25519 signatures, exact-bundle digest binding, externally pinned public-key verification  
+**Status:** Implemented on research branch; full-suite CI verification pending.
+
+**Research question:** Can a verifier authenticate the binding between an evidence bundle and its detached manifest without trusting a public key supplied by the system under test?
+
+**Implementation:** Added `src/uiet/detached_evidence_manifest.py`. Versioned manifest schema `uiet.detached-evidence-manifest.v1` signs canonical UTF-8 JSON containing the exact evidence-bundle SHA-256, bundle schema, signer/key IDs, key epoch, claimed timestamp, protocol/analysis references, and reviewer reference. The verifier recomputes the digest from received bundle bytes and checks the Ed25519 signature against a public key explicitly pinned in an independently provisioned `ManifestTrustStore`. It rejects malformed/noncanonical manifests, duplicate JSON keys, invalid field types, unknown/revoked keys, signer/key binding mismatches, stale epochs, invalid signatures, and bundle digest mismatches. Private key material is never serialized.
+
+**Tests:** Added `tests/test_detached_evidence_manifest.py` with 20 test methods covering valid verification, canonical round trips, payload/metadata tampering, trust/key errors, revocation/epoch handling, invalid encoding, and explicit security non-claims.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_063_DETACHED_SIGNED_EVIDENCE_MANIFEST_v0.1.md`.
+
+**Trust assumptions and limitations:** The verifier is only as trustworthy as the independently provisioned public-key pin and its governance. This module consumes a trust store; it does not bootstrap or distribute trust roots, protect private keys, provide trusted timestamps, prove signer independence, or authenticate the referenced reviewer. The reviewer reference is signed metadata, not a reviewer countersignature. A valid signature authenticates the manifest relative to the pinned key; it does not prove evidence truth, channel completeness, or UIET's ontological proposition.
+
+**Experimental status:** No primary assignments, blinded trials, or real interventions were generated or executed. No merge to main or deployment occurred.
+
+**Next step:** STEP-064 should define a separately governed trust-root provisioning and transition verifier, with pinned genesis, threshold-signed rotation/recovery, rollback/fork detection, and independent witness requirements. Reviewer countersignatures should be added if reviewer approval is to be asserted.
