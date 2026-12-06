@@ -1,5 +1,6 @@
 import base64
 import unittest
+import zlib
 
 from uiet.transformed_channel_audit import EncodedChannelFragment, Transform
 from uiet.transform_dependency_ablation import (
@@ -46,7 +47,7 @@ class TransformDependencyAblationTests(unittest.TestCase):
         result = ablate_transform_stage(
             target_payload=b"payload", declared_channel_ids=("primary",),
             representations=(EncodedChannelFragment(
-                "cache", "r1", base64.b64encode(b"eJwDAAAAAAE="),
+                "cache", "r1", base64.b64encode(zlib.compress(b"payload")),
                 (Transform.BASE64, Transform.ZLIB),
             ),),
             channel_id="cache", fragment_index=0, transform_index=0,
