@@ -125,6 +125,31 @@ class IdentityContinuityTests(unittest.TestCase):
             append_identity_transition(ContinuityRegistry(), t,
                 verification=TransitionVerification(ContinuityStatus.VERIFIED))
 
+    def test_authority_succession_requires_both_authorities(self):
+        next_root = generate_private_key()
+        next_recovery = generate_private_key()
+        next_history = TrustRootHistory(TrustRootPolicy(
+            "authority-B", 1, (("root-B", public_key_hex(next_root)),), 1,
+            (("recovery-B", public_key_hex(next_recovery)),), 1))
+        next_peer = generate_private_key()
+        next_credential = Ed25519Credential(
+            "peer-B", "key-B", public_key_hex(next_peer), 1, "authority-B")
+        t = sign_identity_transition(
+            kind=TransitionKind.AUTHORITY_SUCCESSION, identity_id="identity-X",
+            sequence=1, previous_transition_sha256="0"*64,
+            authority_id="authority-A", root_epoch=1, root_key_id="root-A",
+            predecessor=self.old_credential, predecessor_private_key=self.old,
+            successor=next_credential, successor_private_key=next_peer,
+            authority_private_key=self.root, successor_authority_id="authority-B",
+            successor_root_epoch=1, successor_root_key_id="root-B",
+            successor_authority_private_key=next_root)
+        result = verify_identity_transition(t, authority_history=self.history,
+            predecessor=self.old_credential, successor=next_credential,
+            successor_authority_history=next_history)
+        self.assertEqual(result.status, ContinuityStatus.VERIFIED)
+        self.assertTrue(result.cryptographic_continuity)
+        self.assertTrue(result.identity_continuity)
+
     def test_private_key_must_match_credential(self):
         with self.assertRaises(ValueError):
             sign_identity_transition(kind=TransitionKind.KEY_ROTATION,
