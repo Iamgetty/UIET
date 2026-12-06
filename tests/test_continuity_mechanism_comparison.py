@@ -122,7 +122,7 @@ class ContinuityMechanismComparisonTests(unittest.TestCase):
             BinaryConstraint(0b0011, (payload & 0b0011).bit_count() % 2),
             BinaryConstraint(0b0110, ((payload & 0b0110).bit_count()) % 2),
             BinaryConstraint(0b1100, ((payload & 0b1100).bit_count()) % 2),
-            BinaryConstraint(0b1001, ((payload & 0b1001).bit_count()) % 2),
+            BinaryConstraint(0b0001, ((payload & 0b0001).bit_count()) % 2),
         )
         result = assess_independent_reconstruction(
             payload_bit_length=4,
