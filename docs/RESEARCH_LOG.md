@@ -222,17 +222,19 @@
 
 **Implementation:** Added `src/uiet/trust_root_integration.py`. `RootBoundCredential` binds a STEP-048 issued peer credential to a trust-root epoch and root-key ID. Issuance requires a valid complete STEP-050 root history and a private key matching an active root member. Verification replays the complete root history and checks the credential signature against the specific root policy active at its recorded epoch. Results distinguish `TRUSTED_CURRENT_ROOT` from `TRUSTED_HISTORICAL_ROOT`; a rotation does not rewrite old credential provenance. `append_root_verified_observation` checks root history, credential signature, peer/key/epoch binding, optional peer-key revocation, and known competing histories before passing the observation to STEP-049's authenticated evidence verifier. Valid forks, invalid histories, different authorities, and different genesis policies block acceptance. Consistent prefix histories do not automatically count as forks.
 
-**Tests:** Added `tests/test_trust_root_integration.py` with 20 tests covering active-root issuance, wrong root signer, credential tampering, unknown root epoch/key, wrong authority, historical verification after rotation, issuance under a new root epoch, invalid histories, peer identity/key binding, revocation, fork blocking, prefix reconciliation, peer signature failure, and bounded identity claims.
+**Tests:** Added `tests/test_trust_root_integration.py` with 21 tests covering active-root issuance, wrong root signer, credential tampering, unknown root epoch/key, wrong authority, historical verification after rotation, issuance under a new root epoch, invalid histories, peer identity/key binding, revocation, fork blocking, prefix reconciliation, peer signature failure, and bounded identity claims.
 
-**Actual result:** GitHub Actions run [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143), job `146072640480`, completed successfully. The job log explicitly reported **498 tests run; OK**.
+**Actual result:** GitHub Actions run [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143), job `146073161659`, completed successfully. The job log explicitly reported **499 tests run; OK**. A final hardening change binds root epoch and root-key ID into the Ed25519 signature over the credential digest. The first CI run after this change exposed a missing canonical-serialization helper; it was added, and the full suite then passed.
 
 **Interpretation and limitations:** A valid historical credential proves its issuer signature against a root key that belonged to the validated policy at the recorded epoch. It does not imply that key is currently active. The supplied root history and out-of-band genesis remain trust inputs. This stage does not automatically revoke/reissue old peer credentials after root rotation. STEP-048 peer-key rotation statements do not bind the exact trust-root epoch/key member that authorized them, so coordinated peer-key rotation across root epochs remains future work. No durable rollback-resistant trust store, external root-history gossip, transparency anchoring, trusted time, hardware key custody, legal identity, organizational independence, scientific truth, exhaustive channel absence, or storage-independent information existence is established.
 
 **Decision and next step:** STEP-052 should integrate peer-key rotation and revocation with root-history epochs, explicitly bind the authorizing root member and epoch into peer-key transition statements, and define how historical credentials are retired or reauthorized without losing provenance. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
 
 **Related files:** `src/uiet/trust_root_integration.py`; `tests/test_trust_root_integration.py`; `docs/foundations/UIET_GOVERNED_AUTHORITY_IDENTITY_INTEGRATION_v0.1.md`  
-**Implementation:** `5cb0142ff7689dd530e66b06136ecce1ea196f33`  
-**Tests:** `38042f2ae7d46ff9469b0150a53529107e82470d`  
+**Initial implementation:** `5cb0142ff7689dd530e66b06136ecce1ea196f33`  
+**Final provenance-binding implementation:** `7d68a15067123a23645e26e9f9071921f9fd862d`  
+**Tests:** `a8bad7f62e288a6fc7296373ce084edff33163f5`  
 **Documentation:** `2c9baddbde6c270fee5368f1a360a13693de16c1`  
-**CI run:** [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143)  
+**Initial CI run:** [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143)  
+**Final CI run:** [47646688447](https://github.com/Iamgetty/UIET/actions/runs/47646688447)  
 **Branch:** `research/phase-1-core-model`
