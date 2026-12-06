@@ -528,3 +528,27 @@ The initial full-suite run reported 653 tests with 26 errors caused by the new t
 **Test contrast correction commit:** `c8332557ccd804e201a7540505c1399cc61324bb`  
 **CI run:** [47693545565](https://github.com/Iamgetty/UIET/actions/runs/47693545565)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-060 — Preregistered experimental design and exact statistical analysis
+
+**Date:** 2026-12-06  
+**Type:** Exact binomial power analysis, sample-size planning, exact confidence intervals, design-readiness gate  
+**Status:** Implemented on research branch; full-suite CI verified.
+
+**Research question:** What design safeguards and sample-size rationale are required before UIET-EXP-001 can distinguish an above-chance discrimination result from chance under explicit statistical assumptions?
+
+**Implementation:** Added `src/uiet/experimental_design.py` and 24 tests in `tests/test_experimental_design.py`. The module calculates exact binomial upper/lower tails, one-sided critical success counts, power for a specified alternative, minimum sample size for a target power, two-sided Clopper-Pearson intervals, and a result summary. Its design gate checks declared independent assignments, one query per identity, blinding, independent evaluator, fixed stopping/exclusion rules, and references to the frozen analysis, randomization protocol, leakage audit, and independent reviewer. The strongest gate outcome is READY_FOR_INDEPENDENT_REVIEW; it does not authorize an experiment.
+
+**Important design finding:** Under the illustrative assumptions `p0=0.50`, `p1=0.60`, one-sided `alpha=0.001`, and target power `0.90`, the existing 400-trial proposal has exact power approximately **0.8073947364 (80.74%)**, with critical success count 232. The smallest sample size reaching 90% power under those same assumptions is **479**. The 60% alternative is an explicit design assumption, not an empirically established effect size or a recommendation to change the preregistration automatically. It requires independent scientific justification before sample size is frozen.
+
+**Interpretation and limitations:** All calculations assume independent Bernoulli observations, fixed hypotheses, a valid one-sided exact binomial model, and no leakage or adaptive querying. The code cannot authenticate randomization, independence, blinding, leakage audits, or reviewer approval. A statistically significant result rejects only the specified statistical null under the model assumptions; it does not prove that every information-bearing channel was removed or establish storage-independent existence. The design gate indicates readiness for independent review only. No assignments, primary trials, or real interventions were generated or executed.
+
+**Related files:** `src/uiet/experimental_design.py`; `tests/test_experimental_design.py`; `docs/experiments/UIET_STEP_060_PREREGISTERED_DESIGN_ANALYSIS_v0.1.md`  
+**Implementation commit:** `19f860c117ccd0583e0edf31d4809d93135dad53`  
+**Test commit:** `ce72e56f6b4db2f38735ad1a7e105e34c1f00ccd`  
+**Documentation commit:** `06ae7ca82b9848fbdf37046c4e2cdb1b76a9550b`  
+**CI run:** [47693947178](https://github.com/Iamgetty/UIET/actions/runs/47693947178), job `146222526629`; log verified **677 tests run; OK**.  
+**Branch:** `research/phase-1-core-model`
+
+**Decision and next step:** STEP-061 should develop a dependency-aware and leakage-resistant trial-record protocol, including assignment custody, per-identity query uniqueness, immutable pre-key-reveal outputs, timing/provenance checks, and explicit handling of protocol deviations. Independent review remains mandatory before any real trial. No merge to main or deployment occurred.
