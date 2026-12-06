@@ -15,7 +15,7 @@ Added `src/uiet/witness_checkpoint_integration.py`.
 - Predecessor: STEP-065's signed predecessor digest must match the retained checkpoint digest, and sequence must be the immediate successor.
 - Failure: no client state advances on missing/invalid consistency, mismatched retained state, invalid quorum or predecessor mismatch.
 
-Added six integration tests for initial acceptance, valid append-only advancement, missing proof, tampered proof, wrong predecessor and mismatched retained view.
+Added seven integration tests for initial acceptance, valid append-only advancement, missing proof, tampered proof, wrong predecessor and mismatched retained view, and rejection of a genesis checkpoint that does not start at sequence one with no predecessor.
 
 ## Explicit limitations
 
