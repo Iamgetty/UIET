@@ -80,3 +80,30 @@
 **Documentation commit:** `b20140488d52ac51578b40998bf77f78c8bf4cd8`  
 **CI run:** [47642282257](https://github.com/Iamgetty/UIET/actions/runs/47642282257)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-045 — Peer revocation gossip and divergent-history reconciliation
+
+**Date:** 2026-12-06  
+**Type:** Complete-history validation, peer history exchange, common-prefix comparison, signed fork evidence preservation, and order-independent conflict classification  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** When clients exchange signed revocation histories and discover different valid branches, how can they identify their common history, preserve fork evidence, and avoid choosing a branch solely because it arrived first or has a larger sequence number?
+
+**Implementation:** Added `src/uiet/revocation_gossip.py`. `validate_history` verifies a supplied history from its initial sequence using STEP-044's signature-quorum and predecessor-chain checks. `reconcile_histories` compares two valid histories by their statement digests and classifies identical histories, either prefix direction, confirmed forks, invalid histories, and different authority namespaces. A fork result includes the common-prefix length, first conflicting sequence, and both branch digests, while retaining both original histories. `exchange_peer_history` models receiving and comparing a peer envelope without mutating local history. It never selects a winner based on arrival order or highest sequence number.
+
+**Tests:** Added `tests/test_revocation_gossip.py` with 16 tests. The first test run exposed a fixture error: histories of different lengths were accidentally generated with different first statements, so they were not true prefix examples. The fixture was corrected to generate a shared deterministic prefix. The corrected full suite passed.
+
+**Actual result:** GitHub Actions run [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481) completed successfully. The `unit-tests` job (ID `146062233703`) explicitly reported **396 tests run; OK**. The documentation commit also passed CI in run [RUN_DOCS_PENDING](https://github.com/Iamgetty/UIET/actions/runs/RUN_DOCS_PENDING).
+
+**Interpretation and limitations:** This is a deterministic history-comparison model, not a live network gossip protocol. Peer discovery, authenticated transport, anti-eclipse controls, durable storage, and selective-disclosure detection are not implemented. Signer trust and quorum remain caller-supplied, and HMAC remains shared-secret test authentication. Two quorum-valid branches can still conflict; the implementation preserves evidence but cannot determine which branch has legitimate authority. A peer can withhold a branch or show only a prefix; clients cannot infer unseen histories. No trusted timestamp, scientific truth, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-046 should examine multi-peer evidence collection and fork visibility: how clients collect independently supplied histories, detect withheld or selectively disclosed branches, and maintain a durable evidence set while explicitly representing unknowns. No external peers or witnesses were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/revocation_gossip.py`; `tests/test_revocation_gossip.py`; `docs/foundations/UIET_PEER_REVOCATION_GOSSIP_RECONCILIATION_v0.1.md`  
+**Implementation commit:** `185f98630a6d68125f13c462eefa3de160768033`  
+**Test commit:** `7a8cb7ff40ea49ca02024210d8ff080450bf9cb7`  
+**Test-fixture correction commit:** `89910c749c4657601276ebc61ee11c2799ab57b2`  
+**Documentation commit:** `0a055e88ffa2fc482ae98291e21155f8a8f0b691`  
+**CI run:** [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481)  
+**Branch:** `research/phase-1-core-model`
