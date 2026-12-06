@@ -873,3 +873,23 @@ GitHub Actions run [47707650123](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-072 verification addendum
 
 GitHub Actions run [47707959100](https://github.com/Iamgetty/UIET/actions/runs/47707959100), job `146266733841`, completed successfully on commit `e30ef29ab364c781527a3de9ac225f86ed3e3f74`. The job log explicitly reported **883 tests run; OK**. STEP-072's preservation-versus-reconstruction route comparison is verified on the research branch. This verifies the supplied-model evaluator and its regression tests; it does not establish storage-independent existence or validate UIET's ontological proposition.
+
+
+## UIET-STEP-073 — Bounded minimum recovery-state search
+
+**Date:** 2026-12-06  
+**Type:** Exhaustive subset search over direct representations, distributed fragments, and constraint-bearing state  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When multiple supplied representations can recover the same exact target, what is the minimum-cost subset of information-bearing components sufficient for recovery, and how does that minimum differ by route?
+
+**Implementation:** Added `src/uiet/recovery_state_minimization.py`. The evaluator exhaustively searches all non-empty subsets of up to 16 caller-supplied components. It supports direct byte representations, distributed fragments with explicit representation IDs/offsets/lengths, and per-observer GF(2) constraint sets using STEP-067's solver. It reports the minimum-cost subset, all equal-cost minima, recovery route(s), candidate count, and subsets evaluated. The cost estimate counts explicit data bytes and metadata needed to interpret each component. Constraint reconstruction is bounded to 512-byte targets, matching the existing solver's 4096-bit bound.
+
+**Tests:** Added `tests/test_recovery_state_minimization.py` with 18 deterministic tests covering direct recovery, complete/incomplete fragments, constraint reconstruction, multi-observer agreement, incorrect reconstruction, competing route costs, equal-cost minima, redundant state, conflicting overlaps, representation separation, invalid targets, exhaustive subset counts, component limits, solver bounds, malformed constraint records, and rejection of unmodeled metadata on direct components.
+
+**Interpretation and limitations:** This identifies a minimum-cost recovery subset only within a finite caller-supplied fixture and an explicit abstract encoding-size model. The bit estimate counts selected bytes and metadata; it is not Shannon entropy, a universal information measure, a physical storage measurement, or a universal lower bound. Hidden channels, caches, keys, external state, unmodeled mechanisms, and alternative encodings remain outside the evaluator. Successful recovery establishes sufficiency of the selected supplied state only; it does not establish storage-independent existence or UIET's ontological proposition.
+
+**Experimental status:** Deterministic software over synthetic fixtures only; no physical erasure or blinded primary trial. No primary assignments or trials were generated or executed. No external system was contacted. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/recovery_state_minimization.py`; `tests/test_recovery_state_minimization.py`; `docs/experiments/UIET_STEP_073_MINIMUM_RECOVERY_STATE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
