@@ -964,3 +964,7 @@ GitHub Actions run [47711654110](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/equivalent_encoding_audit.py`; `tests/test_equivalent_encoding_audit.py`; `docs/experiments/UIET_STEP_076_EQUIVALENT_ENCODING_INVARIANCE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-076 verification addendum
+
+GitHub Actions run [47711917044](https://github.com/Iamgetty/UIET/actions/runs/47711917044), job `146279350862`, completed successfully on commit `fcd80f1267ba6858dcb14452431aa154f4a31ad9`. The job log explicitly reported **936 tests run; OK**. STEP-076's equivalent fragment-encoding and GF(2)-encoding recovery audit is verified on the research branch. This verifies the bounded evaluators and deterministic regression tests only; it does not independently establish semantic equivalence, exhaustive channel completeness, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
