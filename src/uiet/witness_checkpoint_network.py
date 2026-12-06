@@ -104,6 +104,7 @@ class CheckpointAssessment:
     custody_domain_count: int
     infrastructure_domain_count: int
     issues: tuple[str, ...]
+    previous_checkpoint_sha256: str | None = None
     declared_independence_only: bool = True
     trusted_timestamp_established: bool = False
 
@@ -194,7 +195,17 @@ def verify_checkpoint(
         len(infrastructure),
         (() if status is CheckpointStatus.ACCEPTED_INITIAL else
          ("Witness signature quorum or declared diversity requirements were not met.",)),
+        checkpoint.previous_checkpoint_sha256,
     )
+
+
+def candidate_previous_digest(candidate: CheckpointAssessment) -> str | None:
+    """Return the signed predecessor digest retained in the checkpoint assessment.
+
+    The assessment view intentionally stores only the checkpoint digest, so this
+    helper is replaced by an explicit field on the assessment below.
+    """
+    return candidate.previous_checkpoint_sha256
 
 
 def observe_checkpoint(
@@ -225,11 +236,12 @@ def observe_checkpoint(
             (() if status is CheckpointStatus.REPEATED else
              ("Conflicting checkpoint digest at the same sequence.",)))
     if (new.sequence != prior.sequence + 1
-        or candidate.view.checkpoint_sha256 is None):
+        or candidate.view.checkpoint_sha256 is None
+        or candidate_previous_digest(candidate) != prior.checkpoint_sha256):
         return CheckpointAssessment(CheckpointStatus.GAP_OR_BAD_PREDECESSOR, prior,
             candidate.valid_witness_ids, candidate.administrator_domain_count,
             candidate.custody_domain_count, candidate.infrastructure_domain_count,
-            ("Checkpoint sequence is not the immediate successor.",))
+            ("Checkpoint sequence is not the immediate successor or its signed predecessor digest does not match the retained checkpoint.",))
     return CheckpointAssessment(CheckpointStatus.ACCEPTED_ADVANCED, new,
         candidate.valid_witness_ids, candidate.administrator_domain_count,
         candidate.custody_domain_count, candidate.infrastructure_domain_count, ())
