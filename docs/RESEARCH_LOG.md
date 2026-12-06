@@ -882,3 +882,11 @@ The first CI run (GitHub Actions run 47635620045) executed 177 tests and exposed
 
 **Related files:** src/uiet/synthetic_runner.py; tests/test_synthetic_runner.py; docs/foundations/UIET_SYNTHETIC_CONTINUITY_EXPERIMENT_RUNNER_v0.1.md  
 **Branch:** research/phase-1-core-model
+
+### STEP-033 verification addendum
+
+The first GitHub Actions run (47637183408) failed in the new synthetic-runner tests. Investigation identified JSON Lines framing using a literal backslash-n rather than newline delimiters, a negative-control metric definition issue, and a serialized warning string that caused a privacy assertion to fail. These were corrected in subsequent commits.
+
+The 13 STEP-033 test assertions were then executed locally against the corrected runner implementation: 13 passed, 0 failed. The GitHub Actions workflow was not observed to trigger for the correction commits, so a fresh full-repository CI pass is **not claimed**. The earlier failed CI run executed 224 tests and must not be represented as a successful run.
+
+The runner remains a same-host synthetic demonstration. No primary assignments, blinded primary trial, physical removal, merge to main, or deployment occurred.
