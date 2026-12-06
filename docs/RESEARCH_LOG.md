@@ -791,3 +791,27 @@ GitHub Actions run [47702979576](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/channel_inventory_audit.py`; `tests/test_channel_inventory_audit.py`; `docs/experiments/UIET_STEP_069_INCOMPLETE_INVENTORY_HIDDEN_CHANNELS_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-069 verification addendum
+
+GitHub Actions run [47707150414](https://github.com/Iamgetty/UIET/actions/runs/47707150414), job `146264210060`, completed successfully. The job log explicitly reported **842 tests run; OK**. STEP-069's bounded hidden-channel inventory audit is verified on the research branch.
+
+## UIET-STEP-070 — Transformed and fragmented channel recovery
+
+**Date:** 2026-12-06  
+**Type:** Bounded reversible-transform and fragment-reconstruction simulation  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can an information-bearing channel remain recoverable when the original byte sequence is encoded, compressed, reversibly transformed, or divided across fragments?
+
+**Implementation:** Added `src/uiet/transformed_channel_audit.py`. The evaluator supports explicit Base64 decoding, bounded zlib decompression, and repeating-key XOR decoding. It supports fragment reconstruction by shared channel/representation ID, byte offsets, and declared total length. Complete coverage is required; identical overlaps are accepted and conflicting overlaps or gaps are rejected. Decoded artifacts are passed to the STEP-069 inventory audit.
+
+**Tests:** Added `tests/test_transformed_channel_audit.py` with 17 deterministic tests covering Base64, zlib, XOR, transform chains, missing keys, fragment reconstruction, gaps, conflicting and identical overlaps, unobservable channels, malformed encodings, size limits, inconsistent lengths, invalid offsets, duplicate fragment records, and empty candidate sets.
+
+**Interpretation and limitations:** Exact information can remain recoverable when its original byte sequence is transformed or fragmented, provided the decoder, keys, metadata, and fragments remain available. Those inputs are information-bearing dependencies. This demonstrates encoded/distributed persistence, not carrier-free or storage-independent existence. Only explicitly supported transforms are decoded; the caller supplies keys and metadata; the candidate inventory may be incomplete. No authenticity, provenance, or trusted custody is established.
+
+**Experimental status:** No primary blinded assignments or trials were generated or executed. No external system was contacted. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/transformed_channel_audit.py`; `tests/test_transformed_channel_audit.py`; `docs/experiments/UIET_STEP_070_TRANSFORMED_FRAGMENTED_CHANNELS_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
