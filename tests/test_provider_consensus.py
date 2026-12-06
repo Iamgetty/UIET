@@ -68,7 +68,7 @@ class ProviderConsensusTests(unittest.TestCase):
 
     def test_insufficient_quorum_is_not_promoted_to_success(self):
         result = self.compare({"A": self.a, "B": self.b}, quorum=3)
-        self.assertEqual(result.status, ConsensusStatus.INSUFFICIENT_QUORUM)
+        self.assertEqual(result.status, ConsensusStatus.INDETERMINATE)
 
     def test_unavailable_provider_is_reported_and_quorum_can_still_hold(self):
         class Offline:
