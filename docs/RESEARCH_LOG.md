@@ -787,3 +787,27 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** src/uiet/channel_threat_model.py; tests/test_channel_threat_model.py; docs/foundations/UIET_INDEPENDENT_INFORMATION_CHANNEL_THREAT_MODEL_v0.1.md  
 **Branch:** research/phase-1-core-model
+
+
+## UIET-STEP-030 — Architecture-specific information continuity model
+
+**Date:** 2026-12-06  
+**Type:** Executable graph model, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Can continuity be represented as a property of transitions and relationships between changing states, rather than a property of one unchanged representation?
+
+**Implementation:** Added src/uiet/continuity_architecture.py. It models state nodes, directed transitions, continuity-basis declarations (representational, causal, relational, unspecified), and explicit dependencies (representation, key/decoder, process state, history, identity index, external channel, environment). The audit checks identifiers, state references, sequence advancement, graph cycles, transformation descriptions, dependencies, evidence references, and changes in identity/information references. Branching is allowed as lineage, not treated as proof of numerical identity.
+
+**Tests:** Added tests/test_continuity_architecture.py with 16 adversarial tests for representation turnover, causal and relational classifications, incomplete declarations, invalid edges, duplicate IDs, missing dependencies/evidence, identity/content changes, branching, and the false inference that an empty dependency list proves dependency-free operation.
+
+**Documentation:** Added docs/foundations/UIET_ARCHITECTURE_SPECIFIC_INFORMATION_CONTINUITY_v0.1.md.
+
+**Interpretation:** The model distinguishes representational persistence, causal/process continuity, and a relational continuity hypothesis. A changing representation does not establish representation-independent existence. The audit permanently reports both representation-independent support and fundamental correspondence as false because neither follows from graph consistency.
+
+**Limitations:** The graph is a declared architecture, not a live runtime observer. It does not verify evidence, prove semantic equivalence, establish physical continuity, or demonstrate H3. No primary assignments, blinded UIET-EXP-001 trial, merge to main, or deployment occurred.
+
+**Next step:** STEP-031 should apply dependency interventions to the graph and report recoverability, identity addressability, and lineage separately, with abstention when evidence is insufficient.
+
+**Related files:** src/uiet/continuity_architecture.py; tests/test_continuity_architecture.py; docs/foundations/UIET_ARCHITECTURE_SPECIFIC_INFORMATION_CONTINUITY_v0.1.md  
+**Branch:** research/phase-1-core-model
