@@ -47,7 +47,7 @@ class SyntheticRunnerTests(unittest.TestCase):
         import hashlib
         report=run_synthetic_suite(seed=5,trial_count=8)
         self.assertEqual(report.public_output_sha256,hashlib.sha256(report.public_output_json.encode()).hexdigest())
-        self.assertTrue(report.public_output_json.endswith("\\n"))
+        self.assertTrue(report.public_output_json.endswith("\n"))
     def test_primary_trial_is_never_authorized(self):
         report=run_synthetic_suite(seed=6,trial_count=8)
         self.assertFalse(report.primary_trial_authorized)
