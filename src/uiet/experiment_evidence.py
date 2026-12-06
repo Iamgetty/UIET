@@ -401,7 +401,15 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
         TrialEvidenceAudit(ref, not trial_issues[ref], tuple(trial_issues[ref]), tuple(trial_warnings[ref]))
         for ref in trial_refs
     )
-    sealed = not any("SEAL" not in [e.kind.value for e in events_by_artifact.get(a.artifact_ref, [])] for a in bundle.artifacts)
+    sealed = bool(bundle.artifacts) and key_reveal is not None and all(
+        any(
+            event.kind == CustodyEventKind.SEAL
+            and _utc(event.occurred_at_utc) is not None
+            and _utc(event.occurred_at_utc) < key_reveal
+            for event in events_by_artifact.get(artifact.artifact_ref, [])
+        )
+        for artifact in bundle.artifacts
+    )
     anchored = bool(bundle.external_anchor_refs) and any(
         e.kind == CustodyEventKind.EXTERNAL_ANCHOR and e.evidence_ref in external_refs
         for e in bundle.custody_events
