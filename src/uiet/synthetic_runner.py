@@ -104,7 +104,7 @@ def run_synthetic_suite(*, seed: int = 32033, trial_count: int = 40) -> Syntheti
     leakage_unexpected=sum(x!="ABSTAIN" for x in leakage_answers)
     summaries=(
       ControlSummary("positive",trial_count,positive_correct,positive_correct/trial_count,positive.count("ABSTAIN"),None,positive_correct==trial_count),
-      ControlSummary("negative",trial_count,0.0 if negative_nonabstain==0 else float(trial_count-negative_nonabstain),0.0 if negative_nonabstain else 1.0,negative.count("ABSTAIN"),None,negative_nonabstain==0),
+      ControlSummary("negative",trial_count,negative.count("ABSTAIN"),negative.count("ABSTAIN")/trial_count,negative.count("ABSTAIN"),None,negative_nonabstain==0),
       ControlSummary("leakage",trial_count,0,0.0,leakage_answers.count("ABSTAIN"),canary_detected,canary_detected and leakage_unexpected==0),
     )
     public={"schema":"uiet-synthetic-resolver-output-v1","records":[{"trial_id":i,"response":r} for i,r in zip(trial_ids,positive,strict=True)]}
@@ -115,7 +115,7 @@ def run_synthetic_suite(*, seed: int = 32033, trial_count: int = 40) -> Syntheti
       "Evaluator assignments remain in the parent process, but this local same-host harness is not a security boundary.",
       "Positive-control resolver state is deliberately supplied as conventional mapping state; this tests the known-path control only.",
       "The leakage control detects only its explicit environment canary; it does not prove absence of unknown channels.",
-      "Public output contains responses and trial IDs only; the private assignment key is not serialized.",
+      "Public output contains responses and trial IDs only; evaluator reference data is not serialized.",
     )
     return SyntheticReport("uiet-synthetic-control-report-v1",seed,trial_count,summaries,public_json,digest,warnings)
 
