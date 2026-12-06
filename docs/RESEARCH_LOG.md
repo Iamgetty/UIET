@@ -270,3 +270,23 @@
 **Final test commit:** `623dce6828b3b52f96a25a605cb159ef0b22bd84`  
 **CI run:** [47647537643](https://github.com/Iamgetty/UIET/actions/runs/47647537643)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-053 — Identity continuity without a stable identity label
+
+**Date:** 2026-12-06  
+**Type:** Label-independent evidence graph; ambiguous successor and merge handling; explicit indeterminacy  
+**Status:** Implemented; CI verification pending.
+
+**Research question:** Can identity continuity be assessed when a label changes, is reused, or disappears, without substituting a hidden permanent identifier for the label?
+
+**Implementation:** Added `src/uiet/identity_graph.py`. The model distinguishes local observation-stage handles from identity labels. Labels are descriptive only and do not contribute positive continuity evidence. Four evidence families can support a candidate link: direct causal connection, mutual recognition, shared relation, and authorized attestation. A supported edge requires at least two distinct positive families across at least two declared independence domains. These domains are assertions, not verified organizational or causal independence. Contradictions mark an edge contested. Multiple supported successors are reported as ambiguous; multiple supported predecessors converging on one successor are reported as merge ambiguity. No winner is selected by label, score, or arrival order. Missing evidence remains indeterminate.
+
+**Tests:** Added `tests/test_identity_graph.py` with 13 tests covering label change/loss, label reuse, evidence-family and domain thresholds, contradiction, multiple successors, merge ambiguity, no candidate, duplicate evidence IDs, unknown stage references, and threshold validation.
+
+**Interpretation and limitations:** This is an evidence-accounting model, not a discovered invariant of identity. Local stage handles remain necessary to address observations within the bounded graph. The model cannot verify that declared evidence domains are independent, that witnesses are honest, or that causal/relational evidence does not itself carry the identity information. It does not establish metaphysical or real-world referent continuity, total-erasure recovery, scientific truth, exhaustive channel absence, or storage-independent information existence.
+
+**Decision and next step:** STEP-054 should examine information continuity when the representation itself changes or disappears, separating semantic preservation from byte-level lineage and from a decoder or relational key that may retain the information. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/identity_graph.py`; `tests/test_identity_graph.py`; `docs/foundations/UIET_IDENTITY_CONTINUITY_WITHOUT_STABLE_LABEL_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
