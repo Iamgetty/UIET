@@ -246,3 +246,30 @@ This verifies the implemented protocol and artifact helper behaviours exercised 
 
 **CI run:** [47629986002](https://github.com/Iamgetty/UIET/actions/runs/47629986002)  
 **Verified commit:** `494fabaf68295b5822b34a2e394f390e5d1ca174`
+
+
+## UIET-STEP-010 — Identity, relationship, and correspondence formalization
+
+**Date:** 2026-12-06  
+**Type:** Foundational conceptual and formal-model development  
+**Status:** Formalization proposal documented; no empirical experiment conducted
+
+**Research question:** Can identity continuity, identity–information relationship continuity, and correspondence continuity be specified as distinct propositions, with different conditions and observable consequences?
+
+**Objective:** Clarify the conceptual architecture underlying UIET before implementing another mechanism or authorizing the primary continuity experiment. Avoid assuming that a relationship is conventional storage, while also avoiding the unsupported assertion that an unnamed independent relationship has been demonstrated.
+
+**Method and system boundary:** Repository-level conceptual analysis. Defined identity, information value, relationship, correspondence, manifestation, and access as distinct roles. Specified three continuity propositions (P-I, P-R, P-C) and four competing explanatory models: representation-dependent relationship, independently persistent relationship, independent correspondence, and no surviving correspondence. Added a conditional information constraint for independently randomized binary assignments: if the assignment is statistically independent of all information accessible to the system-under-test at query time, forced binary accuracy cannot exceed the balanced chance expectation. This is a conditional experimental null, not a claim that all possible forms of existence are impossible.
+
+**Expected observation:** The formalization should expose where the models make different predictions, identify what would count as a surviving information-bearing channel, and prevent successful retrieval from being mistaken for proof of independent existence.
+
+**Actual result:** Added `docs/foundations/UIET_IDENTITY_RELATIONSHIP_CORRESPONDENCE_v0.1.md`. It defines the three continuity propositions, competing models A–D, the distinction between existence and recoverability, a boundary inventory, staged experiments EXP-010-A through EXP-010-D, and model-specific falsification criteria. No code was changed in this step. No experiment was run and no empirical result is claimed.
+
+**Interpretation:** The framework now makes a critical distinction explicit: identity may remain recognizable without an association; an association may be hypothesized to persist without being manifested; and a correct response may be produced by a separate surviving channel without proving that the proposed relationship itself persisted. The correspondence model carries the largest explanatory burden because it must explain identity-specific selection without assuming a hidden mapping.
+
+**Limitations and alternatives:** The terms remain abstract. The models are not yet complete mathematical or physical theories. The conditional information constraint applies only when the random assignment is independent of all SUT-accessible information; a hidden correlation, side channel, operator leak, or unrecognized causal path invalidates that premise. A finite boundary audit cannot prove the absolute absence of every possible information-bearing state.
+
+**Decision and next step:** Develop a state-transition specification for identity and relationship lifecycle, then define candidate correspondence mechanisms and their mechanism-specific predictions. Do not implement a mechanism until it can be distinguished from ordinary lookup, reconstruction, hidden persistence, and leakage. Keep UIET-EXP-001 primary execution blocked pending independent evaluator/SUT trust domains and review.
+
+**Related record:** `docs/foundations/UIET_IDENTITY_RELATIONSHIP_CORRESPONDENCE_v0.1.md`  
+**Formalization commit:** `75ee605a6f1d8efd0a44d7b4299f3768c96cf651`  
+**Branch:** `research/phase-1-core-model`
