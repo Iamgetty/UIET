@@ -43,6 +43,8 @@ class CorrespondenceLedgerTests(unittest.TestCase):
         self.ledger.unbind("A")
         rebound = self.ledger.bind_existing("A2", item.correspondence_id)
         self.assertEqual(rebound.information, b"BLUE")
+        self.assertEqual(rebound.identity, "A2")
+        self.assertEqual(self.ledger.resolve("A2").identity, "A2")
         self.assertEqual(self.ledger.resolve("A2").correspondence_id,
                          item.correspondence_id)
 
