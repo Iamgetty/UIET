@@ -129,6 +129,13 @@ class WitnessCheckpointNetworkTests(unittest.TestCase):
         result = observe_checkpoint(accepted.view, later)
         self.assertEqual(result.status, CheckpointStatus.GAP_OR_BAD_PREDECESSOR)
 
+    def test_wrong_predecessor_digest_rejected_even_at_next_sequence(self):
+        accepted = self.assess()
+        next_checkpoint = self.assess(self.make(sequence=2, previous="f" * 64))
+        result = observe_checkpoint(accepted.view, next_checkpoint)
+        self.assertEqual(result.status, CheckpointStatus.GAP_OR_BAD_PREDECESSOR)
+        self.assertEqual(result.view, accepted.view)
+
     def test_wrong_log_rejected(self):
         accepted = self.assess()
         other = self.assess(self.make(head=replace(self.head, log_id="log-B"), sequence=2))
