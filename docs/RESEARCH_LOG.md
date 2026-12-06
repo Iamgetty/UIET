@@ -607,3 +607,12 @@ The STEP-021 document now explicitly states that the HMAC-derived XOR stream is 
 
 **Related files:** `src/uiet/chained_binary.py`; `tests/test_chained_binary.py`; `docs/foundations/UIET_CHAINED_BINARY_REGENERATION_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### UIET-STEP-022 verification addendum
+
+**Date:** 2026-12-06  
+**Status:** Automated test command passed
+
+GitHub Actions run [47633062149](https://github.com/Iamgetty/UIET/actions/runs/47633062149) executed the repository unit-test command successfully on commit `d61a9f39dff57fbce9886fbb7cf595f1f317cb12`. The job log reports **76 tests** and `OK`, including the nine new chained-regeneration tests. The run was still completing post-job cleanup when the test log was inspected; the test step itself had completed successfully.
+
+**Interpretation:** CI verifies the executable conventional chain model and tests. It does not establish storage-independent existence or physical relocation. The research branch remains unmerged.
