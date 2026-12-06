@@ -60,14 +60,32 @@ Each entry must record a step ID and date; research question or hypothesis; obje
 ## UIET-STEP-003 — Foundational research paper
 
 **Date:** 2026-12-06  
-**Type:** Research synthesis and protocol  
+**Type:** Research synthesis  
 **Status:** Version 1.0 drafted and committed
 
 **Objective:** Consolidate the proposition, definitions, principles, competing identity models, formal vocabulary, continuity problem, related research, experimental programme, limitations, and research governance.
 
 **Primary decision:** Treat UIET as a conceptual hypothesis and research programme, not an established scientific theory.
 
-**Next step:** Execute the Phase 1 test suite, record exact results, then design the continuity experiment with explicit null models and a complete inventory of possible surviving state.
+**Record:** docs/papers/UIET_Research_Paper_v1.0.md
+
+## UIET-STEP-004 — Continuity experiment protocol
+
+**Date:** 2026-12-06  
+**Type:** Experimental protocol design  
+**Status:** Proposed; not executed
+
+**Question:** Can a system manifest the correct information associated with an identity after identified conventional representations and recovery channels have been removed?
+
+**Method:** Define baseline, restart, representation inventory/removal, and blinded discrimination stages with conventional positive, memory, negative, reconstruction, and blinding controls.
+
+**Result:** Protocol drafted. No experiment has been run and no empirical result is claimed.
+
+**Limitations:** The system boundary and inventory must be reviewed; failure to locate a representation is not proof that no representation remains.
+
+**Record:** docs/experiments/UIET-EXP-001_CONTINUITY_PROTOCOL_v0.1.md and docs/experiments/UIET-STEP-004_CONTINUITY_PROTOCOL.md
+
+**Next step:** Execute Phase 1 unit tests, then implement a controlled continuity test harness and pre-register its analysis plan.
 
 ---
 

@@ -7,6 +7,8 @@ UIET is a research project exploring whether information could maintain existenc
 - **Foundational Research Paper — Version 1.0:** docs/papers/UIET_Research_Paper_v1.0.md
 - **Research Log:** docs/RESEARCH_LOG.md — chronological record of every meaningful step
 - **Research Protocol:** docs/RESEARCH_PROTOCOL.md — mandatory workflow for experiments and claims
+- **Continuity Experiment Protocol:** docs/experiments/UIET-EXP-001_CONTINUITY_PROTOCOL_v0.1.md
+- **Step Research Record Template:** docs/templates/STEP_RESEARCH_RECORD_TEMPLATE.md
 - **Phase 1 Computational Model:** docs/PHASE_1_MODEL.md
 - **Research Boundaries:** docs/RESEARCH_BOUNDARIES.md
 
