@@ -147,3 +147,8 @@ Implement a transition-chain comparator in which each generation is derived from
 ## 12. Conclusion
 
 UIET now has a concrete, testable baseline for the user's proposal that binary representation, location, and manifestation all change at millisecond-scale logical steps. The baseline makes the conventional continuity carrier visible. The central unresolved research question remains whether any identity-associated continuity mechanism can be specified and experimentally distinguished without simply relocating or renaming the information-bearing state.
+
+
+## 13. Cryptographic implementation caveat
+
+The HMAC-derived XOR stream is a compact deterministic teaching mechanism for producing changing byte strings. It is not a vetted authenticated-encryption construction, provides no ciphertext integrity by itself, and must not be used to protect real user data. A production security implementation would require a reviewed AEAD scheme, nonce lifecycle guarantees, key management, and independent cryptographic review. Those engineering controls would still constitute conventional information-bearing dependencies and would not establish the stronger UIET hypothesis.
