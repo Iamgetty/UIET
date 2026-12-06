@@ -21,3 +21,8 @@ No durable or rollback-resistant trust store, external root-history gossip, tran
 
 ## Tests
 20 tests cover active-root issuance, wrong root signer, tampered credentials, unknown epoch/key, wrong authority, historical verification after rotation, current-root issuance, invalid histories, peer identity/key/epoch binding, revocation, valid and forked history reconciliation, peer signature failure, and bounded identity claims.
+
+
+## Verification addendum
+
+GitHub Actions run [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143), job `146072640480`, completed successfully. The job log explicitly reported **498 tests run; OK**, including 20 STEP-051 tests.
