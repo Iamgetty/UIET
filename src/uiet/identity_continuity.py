@@ -253,7 +253,7 @@ def verify_identity_transition(
         return TransitionVerification(ContinuityStatus.IDENTITY_CONFLICT)
     if t.kind is TransitionKind.AUTHORITY_SUCCESSION:
         if (successor_authority_history is None or t.successor_authority_id is None
-            or t.successor_authority_id != successor_authority_history.current_policy.authority_id
+            or t.successor_authority_id != successor_authority_history.current_policy.authority_id\n            or successor.issuer_id != t.successor_authority_id
             or t.successor_root_epoch is None or t.successor_root_key_id is None
             or not t.successor_authority_signature_hex
         ):
