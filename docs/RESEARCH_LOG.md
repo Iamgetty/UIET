@@ -955,3 +955,32 @@ This verifies the software tests only. The seven intervention scenarios remain s
 **Test correction commit:** `53c786f8efc266819f5eb833e0a11d47f2d06748`  
 **CI run:** [47638195399](https://github.com/Iamgetty/UIET/actions/runs/47638195399)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-036 — Independent evidence ingestion boundary
+
+**Date:** 2026-12-06  
+**Type:** External artifact integrity/provenance validation, optional signer authentication, independent review disposition, and adversarial tests  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** Can UIET receive externally produced evidence while separating byte integrity, source authentication, provenance completeness, reviewer independence, and scientific acceptance?
+
+**Implementation:** Added `src/uiet/evidence_ingestion.py`. It accepts raw artifact bytes with a claimed SHA-256 digest and declared collector, operator, evaluator, custody, collection time, and media type. It computes the digest over exact bytes, applies a 10 MiB size limit, optionally verifies HMAC-SHA256 against a caller-supplied trusted signer registry, and records a separate review decision: ACCEPT_FOR_RESEARCH, REJECT, or ABSTAIN. Reviewer must be distinct from declared collector, operator, and evaluator. Defects result in QUARANTINED status.
+
+**Security semantics:** SHA-256 establishes byte equality against a submitted digest, not source identity. Optional HMAC establishes possession of a shared secret, not unique human identity. Provenance fields and custody references remain declarations until independently corroborated. The module does not parse or execute artifact bytes, persist evidence, or establish trusted timestamps.
+
+**Scientific safeguards:** Review acceptance means accepted for research consideration only. Every result sets `scientific_truth_established=False` and `primary_trial_authorized=False`. Integrity, authentication, provenance completeness, review independence, and scientific validity are kept distinct.
+
+**Tests:** Added `tests/test_evidence_ingestion.py` with 14 tests covering valid/invalid digests, HMAC verification, unknown signers, signature failure, reviewer separation, acceptance/rejection/abstention, duplicate IDs, incomplete provenance, artifact size, review metadata, and non-authorization.
+
+**Actual result:** GitHub Actions run [47638388135](https://github.com/Iamgetty/UIET/actions/runs/47638388135) completed successfully. The `unit-tests` job (ID `146046810159`) reported **258 tests run; OK**.
+
+**Limitations:** This is an in-memory validation boundary, not a durable registry or trusted timestamping service. Duplicate protection depends on caller-supplied prior IDs. HMAC is symmetric; production use requires secure key storage, rotation, revocation, and an appropriately governed signer registry. Reviewer role separation does not prove identity, institutional independence, competence, or absence of conflicts. No physical erasure, external measurement reproduction, primary assignments, blinded UIET-EXP-001 trial, merge to main, or deployment occurred.
+
+**Decision and next step:** STEP-037 should build a durable append-only evidence registry with tamper-evident event chaining, duplicate-ID enforcement, and explicit artifact lifecycle events. It must not claim trusted time or immutable storage unless those guarantees are supplied by an independently operated external service.
+
+**Related files:** `src/uiet/evidence_ingestion.py`; `tests/test_evidence_ingestion.py`; `docs/foundations/UIET_INDEPENDENT_EVIDENCE_INGESTION_v0.1.md`  
+**Source commit:** `b4a7e5b9fc41ec00764c7306d5c3a69271deb8da`  
+**Test commit:** `66de3eeea703b71a22e5c3b9874e92fc823e60c3`  
+**CI run:** [47638388135](https://github.com/Iamgetty/UIET/actions/runs/47638388135)  
+**Branch:** `research/phase-1-core-model`
