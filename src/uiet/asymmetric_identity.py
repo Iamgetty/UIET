@@ -147,8 +147,12 @@ def rotate_credential(store: TrustStore, *, old_credential: Ed25519Credential,
         raise ValueError("Old credential must be registered and not revoked.")
     if old_private_key.public_key().public_bytes(serialization.Encoding.Raw,serialization.PublicFormat.Raw).hex()!=old_credential.public_key_hex:
         raise ValueError("Old private key does not match registered credential.")
-    if not new_key_id.strip() or new_key_id==old_credential.key_id:
-        raise ValueError("New key ID must be distinct and non-empty.")
+    if not new_key_id.strip() or new_key_id==old_credential.key_id or new_key_id in {x.key_id for x in store.credentials}:
+        raise ValueError("New key ID must be distinct, unused, and non-empty.")
+    roots=dict(store.roots)
+    issuer_public=issuer_private_key.public_key().public_bytes(serialization.Encoding.Raw,serialization.PublicFormat.Raw).hex()
+    if roots.get(old_credential.issuer_id) != issuer_public:
+        raise ValueError("Issuer private key does not match the provisioned trust root.")
     new_epoch=old_credential.epoch+1
     unsigned=RotationStatement(old_credential.peer_id,old_credential.key_id,new_key_id,
         old_credential.epoch,new_epoch,public_key_hex(new_private_key),old_credential.issuer_id,"","","")
