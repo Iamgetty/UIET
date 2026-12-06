@@ -37,11 +37,8 @@ class WitnessGovernanceTests(unittest.TestCase):
 
     def assess(self, **kwargs):
         return assess_witness_quorum(
-            self.witnessed,
-            authenticators=self.authenticators,
-            trust_records=self.records,
-            policy=self.policy,
-            **kwargs,
+            self.witnessed, authenticators=self.authenticators,
+            trust_records=self.records, policy=self.policy, **kwargs,
         )
 
     def test_quorum_requires_distinct_declared_control_domains(self):
@@ -92,7 +89,7 @@ class WitnessGovernanceTests(unittest.TestCase):
 
     def test_compromised_administrator_domain_is_removed_from_quorum(self):
         result = self.assess(compromised_administrator_domains=frozenset({"admin-a", "admin-b"}))
-        self.assertEqual(result.status, WitnessQuorumStatus.INSUFFICIENT_SIGNATURE_QUORUM)
+        self.assertEqual(result.status, WitnessQuorumStatus.COMPROMISED_QUORUM)
         self.assertEqual(len(result.eligible_witness_ids), 2)
 
     def test_compromise_of_one_domain_preserves_quorum_if_thresholds_remain(self):
