@@ -79,13 +79,12 @@ class IdentityContinuityTests(unittest.TestCase):
 
     def test_key_rotation_cannot_change_peer_id(self):
         other = Ed25519Credential("peer-B", "key-2", public_key_hex(self.new), 2, "authority-A")
-        t = sign_identity_transition(kind=TransitionKind.KEY_ROTATION,
-            identity_id="identity-X", sequence=1, previous_transition_sha256="0"*64,
-            authority_id="authority-A", root_epoch=1, root_key_id="root-A",
-            predecessor=self.old_credential, predecessor_private_key=self.old,
-            successor=other, successor_private_key=self.new, authority_private_key=self.root)
-        self.assertEqual(verify_identity_transition(t, authority_history=self.history,
-            predecessor=self.old_credential, successor=other).status, ContinuityStatus.IDENTITY_CONFLICT)
+        with self.assertRaises(ValueError):
+            sign_identity_transition(kind=TransitionKind.KEY_ROTATION,
+                identity_id="identity-X", sequence=1, previous_transition_sha256="0"*64,
+                authority_id="authority-A", root_epoch=1, root_key_id="root-A",
+                predecessor=self.old_credential, predecessor_private_key=self.old,
+                successor=other, successor_private_key=self.new, authority_private_key=self.root)
 
     def test_information_lineage_is_separate_from_key_continuity(self):
         t = self.signed(kind=TransitionKind.INFORMATION_TRANSFORMATION,
