@@ -101,7 +101,7 @@ def compare_recovery_routes(
     exact_routes = tuple(dict.fromkeys(
         item.route for item in findings if item.recovered_exact_target
     ))
-    if not findings:
+    if not exact_routes:
         findings.append(RouteFinding(
             RecoveryRoute.NO_EXACT_RECOVERY, False, (),
             "No supplied observable artifact or complete constraint set recovered the exact target.",
