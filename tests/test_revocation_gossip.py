@@ -27,8 +27,7 @@ class RevocationGossipTests(unittest.TestCase):
         result = []
         previous = None
         for seq in range(1, length + 1):
-            item = self.statement(seq, previous,
-                revoked=((f"{branch}-{seq}",) if seq == length else ()))
+            item = self.statement(seq, previous)
             result.append(item)
             previous = revocation_digest(item)
         return RevocationHistory("gov", tuple(result))
