@@ -343,3 +343,35 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related record:** `docs/foundations/UIET_CANDIDATE_CORRESPONDENCE_MECHANISMS_v0.1.md`  
 **Document commit:** `e08d56e84b0185941b01ec65ed50c1b814558f39`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-013 — Synthetic correspondence challenge protocol
+
+**Date:** 2026-12-06  
+**Type:** Experimental protocol and local software control harness  
+**Status:** Implemented and unit-tested; no primary experiment authorized or run
+
+**Research question:** Can a mechanism-neutral challenge pass opaque identity tokens and declared intervention conditions to a resolver, then score responses against independently randomized synthetic assignments, while detecting the expected signatures of conventional controls?
+
+**Objective:** Operationalize the STEP-012 intervention matrix without claiming that the local harness enforces physical or system-level interventions, provides secure blinding, or tests storage-independent existence.
+
+**Implementation:** Added `src/uiet/correspondence_challenge.py`. It generates opaque identity tokens with independently sampled four-valued assignments (BLUE, RED, GREEN, GOLD), defines five intervention labels (intact, explicit mapping removed, candidate carrier scrambled, context changed, resolver restarted), passes only token and intervention to the resolver interface, maps failures/invalid outputs to ABSTAIN, and produces per-condition evaluator scores.
+
+**Controls and tests:** Added `tests/test_correspondence_challenge.py` with 10 tests. Synthetic controls include explicit in-memory mapping, a simulated candidate carrier, a no-state resolver, and a failing resolver. Tests check expected control signatures, random-token generation, assignment validation, exception handling, invalid output handling, duplicate token rejection, and unknown-token rejection.
+
+**Documentation:** Added `docs/experiments/UIET-STEP-013_SYNTHETIC_CORRESPONDENCE_CHALLENGE_v0.1.md`, specifying trial design, interventions, control signatures, scoring, blinding limitations, readiness gates, and interpretation boundaries.
+
+**Verification:** GitHub Actions run [47630761485](https://github.com/Iamgetty/UIET/actions/runs/47630761485) completed successfully on test revision `9268b99727f713287bf9480aef3aad1bfc858dfa`. The `unit-tests` job passed and the workflow log reports **59 tests** executed. This is software verification only.
+
+**Interpretation:** The harness can test the expected behaviour of deliberately constructed software controls. It does not itself remove representations, scramble an external carrier, change a physical context, restart an independently administered resolver, or prove that evaluator material is inaccessible. Intervention labels must be backed by independently verified operations before any empirical use.
+
+**Limitations:** Evaluator and resolver remain in one Python process; separation is API-level only. There is no independent trust domain, secure key custody, external leakage audit, independently witnessed intervention, inferential analysis, confidence interval, or primary-trial approval. No primary assignments were generated for UIET-EXP-001 and no empirical continuity experiment was run. A finite audit can only support bounded statements about the examined boundary.
+
+**Decision and next step:** Define concrete, independently verifiable implementations for each intervention and design an evaluator/resolver separation architecture for independent review. Keep UIET-EXP-001 blocked until the trust-boundary, leakage, preregistration, and approval gates are satisfied.
+
+**Related files:** `src/uiet/correspondence_challenge.py`, `tests/test_correspondence_challenge.py`, `docs/experiments/UIET-STEP-013_SYNTHETIC_CORRESPONDENCE_CHALLENGE_v0.1.md`  
+**Implementation commit:** `767ae41fff0553fb8968e6b3cf1ed94ff8fd8fec`  
+**Test commit:** `9268b99727f713287bf9480aef3aad1bfc858dfa`  
+**Protocol document commit:** `12f71bd5b32b81bb14929aac042be3d3b841087d`  
+**CI run:** [47630761485](https://github.com/Iamgetty/UIET/actions/runs/47630761485)  
+**Branch:** `research/phase-1-core-model`
