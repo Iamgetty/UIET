@@ -525,3 +525,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related file:** `docs/foundations/UIET_CONTINUITY_LOGIC_BRANCHING_CHALLENGE_v0.1.md`  
 **Document commit:** b1e12220f0d877f6c5d3db49483af7ad5b359fd9  
 **Branch:** `research/phase-1-core-model`
+
+## UIET-STEP-020 — Formal identity models: invariant identity and changing manifestations
+
+**Date:** 2026-12-06  
+**Type:** Formal model construction; consistency and reducibility analysis  
+**Status:** Candidate semantics documented; no independent identity mechanism or empirical consequence established
+
+**Research question:** Can identity remain fundamental and invariant while names, attributes, information, manifestations, and relationships change, without confusing a formal constant with a physical carrier or operational identifier?
+
+**Objective:** Formalize Q1 (classical identity with directed lineage), Q2 (unique identity continuation), and Q3 (invariant primitive identity). Test label mutation, attribute replacement, absence of manifestation, indistinguishable identities, branching manifestations, convergence, unobserved intervals, consistency, and reducibility.
+
+**Method and system boundary:** Constructed a minimal time-indexed formal vocabulary for identities, manifestations, information associations, labels, relationships, and observation. Distinguished ontological primitives, mathematical primitives, operational addresses, and physical/informational carriers. Compared Q3 with a sufficiently expressive entity-first Q1 baseline by translating Q3 predicates into ordinary entity/relationship semantics.
+
+**Actual result:** Added `docs/foundations/UIET_FORMAL_IDENTITY_MODELS_INVARIANT_IDENTITY_v0.1.md`. The minimal Q3 model is coherent under classical identity logic when multiple manifestations are not mistaken for multiple numerically identical entities. It can represent an invariant identity with changing labels, attributes, and relationships. However, every predicate in the defined Q3 fragment can be represented in an entity-first model; no additional formal expressive power or distinctive empirical prediction was established. A primitive identity constant is a formal distinction within the model, not evidence of a physical carrier-free identity or an operational retrieval mechanism. Q3 ontology, Q3 continuity, and Q3 access must be treated as separate claims.
+
+**Interpretation:** The user's invariant-identity possibility remains a coherent candidate ontology: identity need not be defined as the sequence of its changing manifestations. But the formal model alone does not explain how identity is recognized after every distinguishing channel is removed. If identity exists but is not addressable, existence and retrieval are separate. If it is addressable, the correspondence mechanism and its information-bearing role must be specified and audited.
+
+**Limitations:** Conceptual/formal model construction only. No proof assistant, executable model, CI test, or empirical experiment was run. The reducibility result applies only to the formal fragment specified in this step. No storage-independent identity, continuity mechanism, or post-erasure retrieval is demonstrated. UIET-EXP-001 primary trials remain blocked pending isolation, leakage review, evaluator separation, analysis validation, independent review, and explicit authorization.
+
+**Decision and next step:** Retain Q3 as a candidate ontology, but do not implement a retrieval engine using a software constant or immutable object because that would simply encode the postulate conventionally. UIET-STEP-021 should define bridge principles connecting primitive identity to observable consequences, construct paired models with identical ordinary observations but differing proposed UIET predictions, and formalize the boundary between identity existence and identity addressability.
+
+**Related file:** `docs/foundations/UIET_FORMAL_IDENTITY_MODELS_INVARIANT_IDENTITY_v0.1.md`  
+**Branch baseline:** `e5e5fec48ac15496e0ef67ef900be0c940911f03`  
+**Branch:** `research/phase-1-core-model`
+
