@@ -573,3 +573,10 @@ The initial full-suite run reported 653 tests with 26 errors caused by the new t
 **Experimental status:** No primary assignments, trials, real interventions, or key reveals were generated or executed. No merge to main or deployment occurred.
 
 **Next step:** STEP-062 should define canonical, versioned evidence-bundle serialization and an independent verifier, including unambiguous encoding, payload-byte digest verification, and a signed/anchored manifest with separately managed trust roots. The assignment key must remain outside the system under test.
+
+
+### STEP-061 implementation addendum — fixture correction and verification status
+
+The initial STEP-061 test count of 31 was superseded by two additional tests covering pre-key-reveal sealing status and the separation of external provenance references from external-anchor references. The current test file contains **33 test methods**. External provenance references and external-anchor references are now distinct fields; provenance references are not treated as external anchors.
+
+**Verification status:** No GitHub Actions workflow run or commit status was returned for the current branch head during this session, and the execution environment could not reach GitHub to clone the repository for a local run. Therefore the 33 tests and full repository suite are **not yet verified as executed**. No passing test count is claimed for STEP-061. The draft review PR is [#1](https://github.com/Iamgetty/UIET/pull/1); it remains unmerged and no deployment or primary experiment occurred.
