@@ -437,3 +437,19 @@ The first full-suite run reported 576 tests with one failure in the assignment-o
 **Test commit:** `a62807e05624fcb74659a00436564efbc6bb9be0`  
 **Documentation commit:** `e609fa79e28072111a62c18b715a43e559161cb8`  
 **Branch:** `research/phase-1-core-model`
+
+
+
+### STEP-057 test correction note
+
+The initial full-suite run reported 602 tests with one failure in the test that covered all twelve channel families. The test expected the inventory to be eligible even though one family was explicitly DYNAMIC_UNCLASSIFIED. The evaluator correctly treats that family as unresolved regardless of the record's PRESENT status. The fixture expectation was corrected to require DECLARED_INVENTORY_INCOMPLETE and to assert that the unclassified channel is surfaced. Evaluator behavior was not weakened.
+
+### STEP-057 final verification addendum
+
+**Final verified result:** GitHub Actions run [47651615567](https://github.com/Iamgetty/UIET/actions/runs/47651615567), job `146088725532`, completed successfully. The job log explicitly reported **602 tests run; OK**, including all 25 STEP-057 tests.
+
+**Correction:** The all-family-coverage test now correctly expects an unresolved inventory while the DYNAMIC_UNCLASSIFIED family remains present. The evaluator logic was not changed.
+
+**Test correction commit:** `67c84ebc8fafb675e8e22b752577dd30d84ee7c6`  
+**CI run:** [47651615567](https://github.com/Iamgetty/UIET/actions/runs/47651615567)  
+**Branch:** `research/phase-1-core-model`
