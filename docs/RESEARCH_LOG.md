@@ -820,3 +820,27 @@ GitHub Actions run [47707150414](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-070 implementation hardening addendum
 
 A code review identified two edge cases before CI verification. First, a truncated zlib stream could yield a partial output unless the decoder's end-of-stream state was checked; the decoder now rejects incomplete streams. Second, multiple representation IDs under one channel ID could create ambiguous duplicate candidate IDs; the evaluator now rejects that ambiguous input explicitly. Two regression tests were added, bringing the STEP-070 test file to **19 tests**. The experiment document was updated accordingly. These changes tighten input validation; they do not change the research interpretation or extend the supported transform set.
+
+
+### STEP-070 verification addendum
+
+GitHub Actions run [47707502145](https://github.com/Iamgetty/UIET/actions/runs/47707502145), job `146265311123`, completed successfully. The job log explicitly reported **861 tests run; OK**. This run includes the STEP-070 decoder hardening and its 19 regression tests.
+
+## UIET-STEP-071 — Ablation of transformation keys and reconstruction dependencies
+
+**Date:** 2026-12-06  
+**Type:** Controlled ablation of transform keys, transform declarations, and fragment records  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Which transform parameters and fragment records are necessary for exact recovery in a supplied transformed representation?
+
+**Implementation:** Added `src/uiet/transform_dependency_ablation.py`. It compares baseline STEP-070 audits with audits after removing one XOR key, one transform stage, or one selected fragment. Each result preserves both audits and reports whether observed exact recovery was lost.
+
+**Tests:** Added `tests/test_transform_dependency_ablation.py` with 10 deterministic tests covering required and unused XOR keys, Base64 stage removal, transform-chain stage removal, unique and redundant fragments, invalid fragment indices, channel/index binding, transform index validation, and boolean-index rejection.
+
+**Interpretation and limitations:** Recovery may depend on decoding keys, transform declarations, fragment bytes, and reconstruction metadata. Removing a required dependency can prevent exact recovery; removing redundant data may not. Necessity is relative to the declared mechanism and supplied fixture. Alternate decoders, keys, side channels, and unlisted fragments are not discovered. This is not physical erasure or proof of storage-independent existence.
+
+**Experimental status:** No primary blinded assignments or trials were generated or executed. No external system was contacted. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/transform_dependency_ablation.py`; `tests/test_transform_dependency_ablation.py`; `docs/experiments/UIET_STEP_071_TRANSFORM_DEPENDENCY_ABLATION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
