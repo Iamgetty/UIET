@@ -278,6 +278,8 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
     for artifact in bundle.artifacts:
         if not _DIGEST.fullmatch(artifact.sha256):
             block(f"Artifact {artifact.artifact_ref} has an invalid SHA-256 digest.", artifact.trial_ref)
+        if artifact.created_sequence < 1:
+            block(f"Artifact {artifact.artifact_ref} has a non-positive creation sequence.", artifact.trial_ref)
         created = _utc(artifact.created_at_utc)
         if created is None:
             block(f"Artifact {artifact.artifact_ref} has an invalid or timezone-free creation timestamp.", artifact.trial_ref)
@@ -320,6 +322,8 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
             block(f"Artifact {artifact.artifact_ref} lacks HASH or SEAL custody event.", artifact.trial_ref)
         if not artifact.declared_sealed:
             block(f"Artifact {artifact.artifact_ref} is not declared sealed.", artifact.trial_ref)
+        if artifact.producer_role not in declared_roles:
+            block(f"Artifact {artifact.artifact_ref} producer role is not declared.", artifact.trial_ref)
         if CustodyEventKind.KEY_REVEAL in kinds:
             block(f"Artifact {artifact.artifact_ref} custody chain includes a key-reveal event.", artifact.trial_ref)
         if key_reveal is not None and prior_time is not None and prior_time >= key_reveal:
@@ -327,6 +331,10 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
 
     # All event references must resolve, and event actors must match declared role identities.
     declared_role_actor = {role: actor for role, actor in bundle.role_assignments}
+    declared_roles = set(declared_role_actor)
+    for artifact in bundle.artifacts:
+        if artifact.producer_role not in declared_roles:
+            block(f"Artifact {artifact.artifact_ref} producer role is not declared.", artifact.trial_ref)
     for event in bundle.custody_events:
         if event.artifact_ref not in artifact_ids:
             block(f"Custody event {event.event_ref} references missing artifact {event.artifact_ref}.")
@@ -366,7 +374,11 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
         recorded = _utc(trial.recorded_at_utc)
         if recorded is None:
             block("Trial record timestamp is invalid or lacks an explicit timezone.", trial.trial_ref)
-        elif key_reveal is not None and recorded >= key_reveal:
+        elif trial.output_artifact_ref in artifacts:
+            artifact_time = _utc(artifacts[trial.output_artifact_ref].created_at_utc)
+            if artifact_time is not None and artifact_time > recorded:
+                block("Output artifact was created after its trial record.", trial.trial_ref)
+        if recorded is not None and key_reveal is not None and recorded >= key_reveal:
             block("Trial record was recorded at or after key reveal.", trial.trial_ref)
         for ref in trial.provenance_refs:
             if ref not in artifact_ids and ref not in external_refs:
