@@ -110,7 +110,7 @@ class ProviderConsensusTests(unittest.TestCase):
     def test_provider_internal_equivocation_is_detected(self):
         class Equivocator:
             def history(inner, anchor_id):
-                return (self.signed_a, self.auth_a.sign(make_checkpoint(1, "z", "y")))
+                return (self.signed_a, self.auth_a.sign(make_checkpoint(1, "c", "d")))
             def latest(inner, anchor_id):
                 return inner.history(anchor_id)[-1]
             def publish(inner, signed): pass
