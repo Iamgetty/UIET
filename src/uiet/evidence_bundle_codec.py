@@ -129,7 +129,7 @@ def deserialize_evidence_bundle(payload: bytes) -> ExperimentEvidenceBundle:
     envelope = _expect_keys(envelope, {"schema", "bundle"}, "Envelope")
     if envelope["schema"] != SCHEMA:
         raise EvidenceBundleFormatError("Unsupported evidence-bundle schema version.")
-    raw = envelope["bundle"]
+    raw = _expect_keys(envelope["bundle"], {field.name for field in fields(ExperimentEvidenceBundle)}, "Bundle")
     trial_fields = {field.name for field in fields(TrialEvidenceRecord)}
     artifact_fields = {field.name for field in fields(EvidenceArtifact)}
     event_fields = {field.name for field in fields(CustodyEvent)}
@@ -195,7 +195,6 @@ def deserialize_evidence_bundle(payload: bytes) -> ExperimentEvidenceBundle:
             dependencies=_strings(item["dependencies"], "dependencies"),
             evidence_refs=_strings(item["evidence_refs"], "dependency evidence_refs"),
         ))
-    raw = _expect_keys(raw, bundle_fields, "Bundle")
     role_assignments = raw["role_assignments"]
     if not isinstance(role_assignments, list):
         raise EvidenceBundleFormatError("role_assignments must be an array.")
