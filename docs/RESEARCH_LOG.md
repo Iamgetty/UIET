@@ -113,7 +113,7 @@
 
 **Date:** 2026-12-06  
 **Type:** Multi-peer history observation, evidence-preserving branch grouping, peer inconsistency visibility, append-only observation chain, and explicit unknown-state reporting  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
 
 **Research question:** How can a client collect histories from multiple peers, group observations, preserve conflicting valid branches, and accurately represent what it has not observed?
 
@@ -139,7 +139,13 @@
 
 **Implementation:** Added `src/uiet/peer_authentication.py`. A client challenge binds requester ID, responder ID, a caller-supplied nonce of at least 32 bytes, and a channel-binding digest supplied by a transport adapter. A peer attestation binds the challenge, peer ID, key ID, channel-binding digest, and exact history evidence digest. Verification checks credential/key mapping, responder identity, challenge and nonce, channel-binding value, history digest, HMAC signature, and replay state. A successfully verified challenge ID is consumed in an immutable replay guard.
 
-**Tests:** Added `tests/test_peer_authentication.py` with 15 tests covering valid challenge-bound attestation, replay rejection, channel-binding mismatch and tampering, wrong responder, nonce/requester mismatch, altered history, signature tampering, unknown credential, peer/envelope binding, nonce and digest validation, bounded identity claims, and key-ID mismatch.
+**Tests:** Added `tests/test_peer_authentication.py` with 16 tests covering valid challenge-bound attestation, replay rejection, channel-binding mismatch and tampering, wrong responder, nonce/requester mismatch, altered history, signature tampering, unknown credential, peer/envelope binding, nonce and digest validation, bounded identity claims, and key-ID mismatch.
+
+
+
+**Regression refinement:** Review found that the initial credential-to-key guard used an unnecessarily permissive compound condition. It was tightened to require exact equality between the credential key ID and signing key ID. A regression test confirms that a peer ID equal to a key ID cannot bypass that binding.
+
+**Actual result:** GitHub Actions run [47644396736](https://github.com/Iamgetty/UIET/actions/runs/47644396736), job `146065866755`, explicitly reported **427 tests run; OK**.
 
 **Interpretation and limitations:** HMAC proves possession of a shared secret under the supplied key map; every secret holder can impersonate the same key. It is not asymmetric public-key identity or proof of a unique device, legal person, or organization. The channel-binding digest is caller-supplied; no TLS exporter or authenticated transport adapter is implemented. Replay protection depends on safe retention of the replay guard. No nonce expiry clock, trusted timestamp, key provisioning/revocation integration, Sybil resistance, peer discovery, or anti-eclipse protection is implemented. Declared administrative domains do not prove independence. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
 
