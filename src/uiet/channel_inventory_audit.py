@@ -14,7 +14,7 @@ class ChannelStatus(str, Enum):
     DECLARED = "DECLARED"
     UNDECLARED_DISCOVERED = "UNDECLARED_DISCOVERED"
     UNDECLARED_UNOBSERVED = "UNDECLARED_UNOBSERVED"
-    CONFLICTING_PAYLOAD = "CONFLICTING_PAYLOAD"
+    UNDECLARED_NONMATCHING = "UNDECLARED_NONMATCHING"
     INVALID_ARTIFACT = "INVALID_ARTIFACT"
 
 
@@ -101,9 +101,8 @@ def audit_channel_inventory(
         elif matches:
             status = ChannelStatus.UNDECLARED_DISCOVERED
             undeclared_matches += 1
-        elif not is_declared and artifact.payload:
-            status = ChannelStatus.CONFLICTING_PAYLOAD
-            conflicts.append(artifact.channel_id)
+        elif not is_declared:
+            status = ChannelStatus.UNDECLARED_NONMATCHING
         else:
             status = ChannelStatus.DECLARED
         findings.append(ChannelFinding(
