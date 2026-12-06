@@ -52,6 +52,7 @@ class CounterfactualTests(unittest.TestCase):
     def test_condition_dependent_signature(self):
         rows = list(full_trials())
         rows[2] = make_trial("MECHANISMS_ENABLED-0", Condition.MECHANISMS_ENABLED, 0, TrialOutcome.UNAVAILABLE, active_mechanisms=("replication",))
+        rows[3] = make_trial("MECHANISMS_ENABLED-1", Condition.MECHANISMS_ENABLED, 1, TrialOutcome.UNAVAILABLE, active_mechanisms=("replication",))
         self.assertEqual(assess(rows).classification, Class.CONDITION_DEPENDENT_SIGNATURES)
 
     def test_within_condition_variability(self):
@@ -145,7 +146,7 @@ class CounterfactualTests(unittest.TestCase):
         self.assertEqual((baseline.elapsed_min_ms, baseline.elapsed_max_ms), (4, 15))
 
     def test_causal_flags_required(self):
-        self.assertFalse(assess(full_trials()).causal_interpretation_permitted)
+        self.assertFalse(assess(full_trials()).design_verification_gate_passed)
 
     def test_verified_flags_allow_limited_causal_gate(self):
         rows = tuple(make_trial(
@@ -154,7 +155,7 @@ class CounterfactualTests(unittest.TestCase):
             channel_state_ref="reintroduced" if c is Condition.CHANNEL_REINTRODUCED else "",
             assignment_randomized_verified=True, intervention_fidelity_verified=True,
         ) for c in Condition for i in range(2))
-        self.assertTrue(assess(rows).causal_interpretation_permitted)
+        self.assertTrue(assess(rows).design_verification_gate_passed)
 
     def test_causal_gate_blocked_by_incomplete_coverage(self):
         rows = tuple(make_trial(
@@ -163,7 +164,7 @@ class CounterfactualTests(unittest.TestCase):
             channel_state_ref="reintroduced" if c is Condition.CHANNEL_REINTRODUCED else "",
             assignment_randomized_verified=True, intervention_fidelity_verified=True,
         ) for c in Condition for i in range(1))
-        self.assertFalse(assess(rows).causal_interpretation_permitted)
+        self.assertFalse(assess(rows).design_verification_gate_passed)
 
     def test_contrasts_compare_sorted_raw_signatures(self):
         result = assess(full_trials())
