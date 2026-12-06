@@ -238,3 +238,23 @@
 **Initial CI run:** [47646527143](https://github.com/Iamgetty/UIET/actions/runs/47646527143)  
 **Final CI run:** [47646688447](https://github.com/Iamgetty/UIET/actions/runs/47646688447)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-052 — Continuous identity across changing authorities
+
+**Date:** 2026-12-06  
+**Type:** Explicit identity transition statements; authority-root epoch binding; dual-key continuity; authority succession; separate information-lineage evidence  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** What evidence distinguishes an authenticated transition from actual identity continuity and from continuity of the information associated with an identity when keys, authorities, and representations change?
+
+**Implementation:** Added `src/uiet/identity_continuity.py`. The model separates three dimensions: cryptographic continuity, identity continuity, and information lineage. Transition kinds cover key rotation, authority succession, identity reaffirmation, and information transformation. Each signed transition binds an identity ID, event sequence and predecessor digest, exact authority ID/root epoch/root key ID, predecessor and successor peer/key/epoch/public-key coordinates, and optional information predecessor/successor digests plus a declared transformation. The predecessor key signs, the successor key confirms possession, and the authority root signs the same canonical payload. Authority succession additionally requires a separate signature from a root member in the successor authority's validated history. The registry independently verifies transitions before append and enforces sequence and predecessor linkage.
+
+**Tests:** Added `tests/test_identity_continuity.py` with 13 tests covering three-signature verification, wrong authority root, predecessor and successor signature tampering, root epoch binding, peer/key-epoch constraints, separate information-lineage reporting, incomplete transformation evidence, sequence/predecessor enforcement, resistance to caller-supplied verification flags, and credential/private-key matching.
+
+**Interpretation and limitations:** Cryptographic continuity authenticates a statement under configured keys; it does not prove metaphysical identity, legal identity, unique devices, organizational independence, or signer honesty. The identity ID remains an explicit protocol assertion, not a discovered invariant. Information digests bind exact byte sequences, not semantic equivalence or truth. A declared transformation is not proof that meaning was preserved. Authority succession requires both old- and successor-authority signatures, but the model does not adjudicate contested authority forks or automatically synchronize STEP-048/STEP-051 credential stores. No durable rollback-resistant registry, external transparency anchoring, trusted time, network gossip, exhaustive channel absence, scientific truth, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-053 should test whether identity continuity can be represented without treating a stable identity label as the decisive criterion. Compare explicit authorized transitions, independent relational evidence, and ambiguous/forked histories; require any proposed invariant to make a discriminating prediction beyond this cryptographic transition ledger. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/identity_continuity.py`; `tests/test_identity_continuity.py`; `docs/foundations/UIET_CONTINUOUS_IDENTITY_CHANGING_AUTHORITIES_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
