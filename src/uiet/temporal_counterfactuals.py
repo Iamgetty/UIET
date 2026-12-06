@@ -86,7 +86,7 @@ class CounterfactualAssessment:
     summaries: tuple[ConditionSummary, ...]
     contrasts: tuple[ConditionContrast, ...]
     within_condition_variability: tuple[CounterfactualCondition, ...]
-    causal_interpretation_permitted: bool = False
+    design_verification_gate_passed: bool = False
     independent_continuity_established: bool = False
 
 
