@@ -117,6 +117,7 @@ class ExperimentEvidenceBundle:
     clock_source_refs: tuple[str, ...]
     channel_inventory_complete_claimed: bool
     external_anchor_refs: tuple[str, ...] = ()
+    external_evidence_refs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,7 +231,7 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
         events_by_artifact.setdefault(event.artifact_ref, []).append(event)
     artifact_ids = set(artifacts)
     event_ids = set(event_refs)
-    external_refs = set(bundle.external_anchor_refs)
+    external_refs = set(bundle.external_anchor_refs) | set(bundle.external_evidence_refs)
     key_reveal = _utc(bundle.key_reveal_at_utc)
     if key_reveal is None:
         block("Key-reveal timestamp is missing, invalid, or lacks an explicit timezone.")
