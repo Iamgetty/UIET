@@ -123,7 +123,7 @@ class IntegratedCheckpointTests(unittest.TestCase):
             CheckpointView(), None, self.checkpoint(first.tree_head, 1, None),
             identities=self.identities, requirements=self.requirements,
         )
-        altered = TransparencyLog("log-A").append("z" * 64).tree_head
+        altered = TransparencyLog("log-A").append("e" * 64).tree_head
         next_log = first.append("b" * 64)
         candidate = self.checkpoint(next_log.tree_head, 2,
                                     prior.assessment.view.checkpoint_sha256)
