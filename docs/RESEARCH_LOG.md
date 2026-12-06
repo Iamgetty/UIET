@@ -716,3 +716,30 @@ The corrected STEP-065 test expectation passed in GitHub Actions run [4770179911
 **Limitations:** STEP-042's v0.1 proof transmits the complete old leaf-hash prefix and appended hashes; it is auditable but inefficient and is not a compact RFC 6962 proof. The integration does not supply durable client storage; callers must persist the checkpoint view and tree head together without rollback. Declared witness diversity does not prove actual independent control. Withheld forks cannot be detected unless another view is obtained. No trusted time is provided. These checks do not prove evidence truth or UIET's proposition.
 
 **Experimental status:** No primary blinded assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+
+### STEP-066 verification correction and additional guard
+
+A GitHub Actions run exposed a source syntax error caused by a literal escaped newline in the checkpoint status enum. This was corrected in commit `fb135cfcfbb377b48a8058f02ead4def7438a8ac`. Subsequent review tightened the initial checkpoint rule: a new client history must begin at sequence 1 with no predecessor and no retained prior head. Added a regression test and updated STEP-066 documentation. The initial syntax-error run is not a passing verification. The corrected full-suite run is pending at the time of this entry; report only a later completed run and exact test count as verification.
+
+## UIET-STEP-067 — Three-mechanism continuity comparison
+
+**Date:** 2026-12-06  
+**Type:** Deterministic comparison of distributed shared representation, identity correspondence through a resolver, and independent reconstruction from per-observer constraints  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When multiple observers receive different representations, what operational evidence distinguishes fragments of one shared representation, links to a common payload resolver, and independent reconstruction from distinct constraints?
+
+**Implementation:** Added `src/uiet/continuity_mechanism_comparison.py`. The shared-representation evaluator aggregates byte fragments by offset and requires complete coverage and agreement on overlaps. The correspondence evaluator requires all observers' identity links to resolve to one target and requires that resolver to contain the payload. The independent-reconstruction evaluator uses Gaussian elimination over GF(2) and requires each observer's own equation set to be consistent and full rank, with all observers recovering the same payload. Results report classifications, observer-level recovery, explicit dependencies, and limitations.
+
+**Tests:** Added `tests/test_continuity_mechanism_comparison.py` with 14 deterministic tests covering distributed fragments, missing coverage, contradictory overlaps and representation IDs, resolver dependence and absence, conflicting correspondence targets, full-rank reconstruction, underdetermined and inconsistent equations, distinct encodings of the same payload, conflicting observer results, duplicate observer IDs, and dependency reporting.
+
+**Interpretation:** All three mechanisms retain information-bearing state. Fragments collectively encode the payload; a resolver stores the payload; and equations encode enough information to uniquely determine it. The comparison makes engineering mechanisms operationally distinguishable but does not establish carrier-free existence, storage-independent existence, or a new physical substrate. The independent reconstruction case is not information-free: its constraints are sufficient information.
+
+**Limitations and next step:** This is a deterministic software model, not a blinded experiment. It assumes honest input construction and does not yet model side channels, hidden state, lossy channels, adversarially incomplete dependency inventories, or real distributed operators. STEP-068 should implement dependency ablation and adversarial channel-removal tests across all three models, including checks that removing a necessary dependency prevents recovery. Later experiments require independent evaluation, leakage controls, preregistration, and authorization. No primary blinded assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/continuity_mechanism_comparison.py`; `tests/test_continuity_mechanism_comparison.py`; `docs/experiments/UIET_STEP_067_THREE_MECHANISM_COMPARISON_v0.1.md`  
+**Implementation commit:** `823e6f9b0479c9ede2f4adce816191a019d38087`  
+**Test commit:** `cf619e42887c224d0c10bb199ba02ef9a3159ebc`  
+**Documentation commit:** `cc395596a80168f24effeb09c37af86605c1a67e`  
+**Branch:** `research/phase-1-core-model`
