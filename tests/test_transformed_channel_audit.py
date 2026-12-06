@@ -180,5 +180,26 @@ class TransformedChannelAuditTests(unittest.TestCase):
         self.assertFalse(result.inventory_audit.exact_recovery_possible_from_observed)
 
 
+    def test_truncated_zlib_stream_is_rejected(self):
+        compressed = zlib.compress(b"BLUE")
+        result = audit_transformed_channels(
+            target_payload=b"BLUE", declared_channel_ids=("primary",),
+            representations=(EncodedChannelFragment(
+                "truncated", "r1", compressed[:-2], (Transform.ZLIB,),
+            ),),
+        )
+        self.assertEqual(result.invalid_representation_count, 1)
+
+    def test_multiple_representations_for_same_channel_id_are_rejected(self):
+        with self.assertRaises(ValueError):
+            audit_transformed_channels(
+                target_payload=b"BLUE", declared_channel_ids=("primary",),
+                representations=(
+                    EncodedChannelFragment("cache", "r1", b"BLUE"),
+                    EncodedChannelFragment("cache", "r2", base64.b64encode(b"BLUE"), (Transform.BASE64,)),
+                ),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
