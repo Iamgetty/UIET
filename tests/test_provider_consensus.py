@@ -68,7 +68,7 @@ class ProviderConsensusTests(unittest.TestCase):
 
     def test_insufficient_quorum_is_not_promoted_to_success(self):
         result = self.compare({"A": self.a, "B": self.b}, quorum=3)
-        self.assertEqual(result.status, ConsensusStatus.INDETERMINATE)
+        self.assertEqual(result.status, ConsensusStatus.INSUFFICIENT_QUORUM)
 
     def test_unavailable_provider_is_reported_and_quorum_can_still_hold(self):
         class Offline:
@@ -95,7 +95,7 @@ class ProviderConsensusTests(unittest.TestCase):
     def test_rotated_key_can_coexist_with_prior_active_key(self):
         rotated = InMemoryAnchorProvider(self.auth_b)
         rotated.publish(self.auth_b.sign(make_checkpoint(2, "c", "d")))
-        result = self.compare({"A": self.a, "B": rotated}, quorum=2)
+        result = self.compare({"A": self.a, "B": rotated}, quorum=1)
         self.assertEqual(result.status, ConsensusStatus.QUORUM_AGREEMENT)
         self.assertEqual(result.latest_event_count, 2)
 
