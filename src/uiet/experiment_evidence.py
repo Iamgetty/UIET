@@ -322,8 +322,6 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
             block(f"Artifact {artifact.artifact_ref} lacks HASH or SEAL custody event.", artifact.trial_ref)
         if not artifact.declared_sealed:
             block(f"Artifact {artifact.artifact_ref} is not declared sealed.", artifact.trial_ref)
-        if artifact.producer_role not in declared_roles:
-            block(f"Artifact {artifact.artifact_ref} producer role is not declared.", artifact.trial_ref)
         if CustodyEventKind.KEY_REVEAL in kinds:
             block(f"Artifact {artifact.artifact_ref} custody chain includes a key-reveal event.", artifact.trial_ref)
         if key_reveal is not None and prior_time is not None and prior_time >= key_reveal:
