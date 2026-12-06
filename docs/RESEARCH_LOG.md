@@ -273,3 +273,35 @@ This verifies the implemented protocol and artifact helper behaviours exercised 
 **Related record:** `docs/foundations/UIET_IDENTITY_RELATIONSHIP_CORRESPONDENCE_v0.1.md`  
 **Formalization commit:** `75ee605a6f1d8efd0a44d7b4299f3768c96cf651`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-011 — Identity and relationship state-transition model
+
+**Date:** 2026-12-06  
+**Type:** Software reference model, lifecycle specification, and invariant testing  
+**Status:** Implemented; CI verification of the final revision pending
+
+**Research question:** Can identity recognition and identity–information relationship lifecycle be represented as separate state machines, so that identity can remain recognized while a relationship is created, evolved, suspended, reinstated, or revoked?
+
+**Objective:** Convert the STEP-010 conceptual distinctions into an explicit and falsifiable software lifecycle model, while making the conventional representation mechanism visible rather than implying storage independence.
+
+**Implementation:** Added `src/uiet/lifecycle.py`. It models identity records separately from relationship records; relationship status is ACTIVE, SUSPENDED, or REVOKED. It implements identity creation and recognition, relationship creation, information evolution with stable relationship ID and incremented revision, suspension, reinstatement, terminal revocation, ownership-scoped manifestation, relationship listing, and a process-local event sequence. Information values are defensively copied on input and manifestation.
+
+**Tests:** Added `tests/test_lifecycle.py` with 13 tests for identity without relationship, unknown references, relationship creation, evolution, suspension, reinstatement, revocation, invalid transitions, ownership, scoping, event sequencing, and defensive-copy behaviour.
+
+**Documentation:** Added `docs/foundations/UIET_IDENTITY_RELATIONSHIP_STATE_TRANSITIONS_v0.1.md` with state-transition table, invariants, implementation correspondence explanation, open questions, test plan, and limitations.
+
+**Actual result:** The lifecycle implementation and tests were committed. The first implementation revision and the transition-document revision each triggered successful GitHub Actions runs. A subsequent defensive-copy hardening change and its test were committed; final-revision CI verification is pending and will be recorded in an addendum only after the exact run is confirmed.
+
+**Interpretation:** The implementation explicitly demonstrates that identity recognition can be modelled separately from relationship status and manifestation. However, the correspondence mechanism in this implementation is an ordinary in-memory dictionary lookup. This is Model A (representation-dependent relationship), not an implementation of Model B or Model C.
+
+**Limitations:** All state and events are process-local. The event list is not tamper-evident or independently witnessed. The implementation does not establish metaphysical identity, independent persistence, or storage-free correspondence. It does not address concurrency, distributed consistency, crash recovery, or identity deletion semantics.
+
+**Decision and next step:** Use the conventional lifecycle model as a baseline. Before implementing any proposed non-conventional correspondence, specify its mechanism, establishment conditions, persistence conditions, failure conditions, revocation semantics, and distinguishing predictions. Keep UIET-EXP-001 primary trials blocked pending independent evaluator/SUT trust domains and review.
+
+**Related files:** `src/uiet/lifecycle.py`, `tests/test_lifecycle.py`, `docs/foundations/UIET_IDENTITY_RELATIONSHIP_STATE_TRANSITIONS_v0.1.md`, `docs/foundations/UIET_IDENTITY_RELATIONSHIP_CORRESPONDENCE_v0.1.md`  
+**Implementation commit:** `c553c0340222f7627b8222fd4626903f42b957b0`  
+**Transition specification commit:** `dd3f2b383289ee9b3888a25dc8d4e3615a81c806`  
+**Hardening commit:** `dffffc390b7860b495f590e2e6784d2574e8873f`  
+**Additional test commit:** `897aaf8586d3f6f2069cba52c2caaaa12bb342cf`  
+**Branch:** `research/phase-1-core-model`
