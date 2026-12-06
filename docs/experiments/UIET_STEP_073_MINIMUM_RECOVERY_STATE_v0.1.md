@@ -22,7 +22,7 @@ For each subset, it tests exact target recovery. It reports the least-cost subse
 
 ## Tests
 
-Added `tests/test_recovery_state_minimization.py` with 16 deterministic tests covering direct recovery, complete and incomplete fragments, constraint reconstruction, multiple observers, wrong reconstructions, competing route costs, equal-cost minima, redundant state, conflicting overlaps, representation separation, invalid targets, exhaustive subset counts, component limits, and solver bounds.
+Added `tests/test_recovery_state_minimization.py` with 18 deterministic tests covering direct recovery, complete and incomplete fragments, constraint reconstruction, multiple observers, wrong reconstructions, competing route costs, equal-cost minima, redundant state, conflicting overlaps, representation separation, invalid targets, exhaustive subset counts, component limits, solver bounds, malformed constraint records, and unmodeled metadata rejection.
 
 ## Interpretation
 
