@@ -453,3 +453,27 @@ The initial full-suite run reported 602 tests with one failure in the test that 
 **Test correction commit:** `67c84ebc8fafb675e8e22b752577dd30d84ee7c6`  
 **CI run:** [47651615567](https://github.com/Iamgetty/UIET/actions/runs/47651615567)  
 **Branch:** `research/phase-1-core-model`
+
+
+
+## UIET-STEP-058 — Temporal intervention and reappearance
+
+**Date:** 2026-12-06  
+**Type:** Temporal sequence model, intervention ordering, observation windows, reappearance classification, and known-mechanism controls  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When a readout becomes unavailable after an intervention and later becomes available, what occurred during the interval? Can the sequence be explained by delayed replication, cache refill, asynchronous recovery, retries, channel reintroduction, or other declared events?
+
+**Implementation:** Added `src/uiet/temporal_intervention.py`. It defines typed timeline events for channel interventions, observations, and known-mechanism activity; intervention kinds for remove, verify absence, isolate, reset, and reintroduce; outcomes AVAILABLE, UNAVAILABLE, and ABSTAIN; and known mechanisms DELAYED_REPLICATION, CACHE_REFILL, ASYNCHRONOUS_RECOVERY, and RETRY. The evaluator checks monotonic event ordering, unique event references, event-window bounds, required fields, declared channel references, and evidence references. A known mechanism only counts as a candidate explanation when its activity occurs after an unavailable observation and no later than the subsequent available observation. It separates no reappearance, channel-path reappearance, known-mechanism reappearance, and reappearance unexplained within the declared model.
+
+**Tests:** Added `tests/test_temporal_intervention.py` with 25 tests covering event ordering, time bounds, channel reintroduction/isolation, known mechanism timing, abstention, missing evidence, malformed events, repeated reappearances, and the non-independence invariant.
+
+**Interpretation and limitations:** An unexplained reappearance means only that the supplied timeline contains no declared explanation in the evaluated interval. It is not evidence of storage-independent existence or a novel substrate. Omitted channels, omitted mechanisms, clock errors, provenance problems, measurement error, and stochastic effects remain alternatives. The evaluator trusts supplied timestamps and evidence; it does not authenticate clocks, observe real systems, enforce interventions, or verify channel absence. Temporal ordering and correlation do not establish causation.
+
+**Decision and next step:** STEP-059 should compare repeated temporal signatures under matched counterfactual controls: known replication/cache/retry mechanisms enabled, disabled, delayed, and deliberately reintroduced. Time windows and outcome rules should be predefined. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/temporal_intervention.py`; `tests/test_temporal_intervention.py`; `docs/foundations/UIET_TEMPORAL_INTERVENTION_REAPPEARANCE_v0.1.md`  
+**Implementation commit:** `ec74e626b819e1fcfbf0f8fb3eb374a70d653287`  
+**Test commit:** `e2917e702641079bb00a219a5430c34b50497cae`  
+**Documentation commit:** `cd18fd0e0cdfaaf73907ed30cc11b143c1236fc8`  
+**Branch:** `research/phase-1-core-model`
