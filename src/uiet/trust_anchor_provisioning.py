@@ -205,13 +205,15 @@ def deserialize_trust_history(data: bytes) -> TrustRootHistory:
         raise TrustExportError("Unsupported trust export schema.")
     if not isinstance(raw["transitions"], list):
         raise TrustExportError("transitions must be a list.")
-    history = TrustRootHistory(
+    # Canonicality is a property of the received envelope bytes, not of
+    # whether its cryptographic history is valid. Keep these failure classes
+    # separate so a canonical but tampered chain reaches the replay validator.
+    if _canonical(raw) != data:
+        raise TrustExportError("Trust export is not canonical.")
+    return TrustRootHistory(
         _policy_from(raw["genesis"]),
         tuple(_transition_from(item) for item in raw["transitions"]),
     )
-    if serialize_trust_history(history) != data:
-        raise TrustExportError("Trust export is not canonical.")
-    return history
 
 
 def provision_trust_history(
