@@ -58,4 +58,11 @@ class AsymmetricIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trust_root(self.store,issuer_id="root",issuer_public_key_hex=public_key_hex(generate_private_key()))
 
+    def test_rotation_rejects_unprovisioned_issuer_private_key(self):
+        with self.assertRaises(ValueError):
+            rotate_credential(self.store,old_credential=self.issued.credential,old_private_key=self.peer_key,new_key_id="key-x",new_private_key=generate_private_key(),issuer_private_key=generate_private_key())
+    def test_rotation_rejects_existing_key_id(self):
+        with self.assertRaises(ValueError):
+            rotate_credential(self.store,old_credential=self.issued.credential,old_private_key=self.peer_key,new_key_id="key-1",new_private_key=generate_private_key(),issuer_private_key=self.root)
+
 if __name__=="__main__": unittest.main()
