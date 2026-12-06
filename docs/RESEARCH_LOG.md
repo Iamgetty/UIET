@@ -968,3 +968,22 @@ GitHub Actions run [47711654110](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-076 verification addendum
 
 GitHub Actions run [47711917044](https://github.com/Iamgetty/UIET/actions/runs/47711917044), job `146279350862`, completed successfully on commit `fcd80f1267ba6858dcb14452431aa154f4a31ad9`. The job log explicitly reported **936 tests run; OK**. STEP-076's equivalent fragment-encoding and GF(2)-encoding recovery audit is verified on the research branch. This verifies the bounded evaluators and deterministic regression tests only; it does not independently establish semantic equivalence, exhaustive channel completeness, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
+
+## UIET-STEP-077 — Transformation-chain integrity and hidden dependencies
+
+**Date:** 2026-12-06  
+**Type:** Deterministic audit of continuous reversible binary transformations, intermediate-state commitments, and dependency loss  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a target remain exactly recoverable while its binary representation changes through a sequence of transformations, and which parts of that sequence must remain available for continuity to be demonstrated?
+
+**Implementation:** Added `src/uiet/transformation_chain_audit.py`. The model supports repeating-key XOR, left byte rotation, and byte reversal. A builder applies a declared sequence and records SHA-256 commitments to each intermediate output. The auditor recomputes each transition, checks every commitment and the terminal representation, then applies inverse operations in reverse order. It distinguishes `VERIFIED_RECOVERY`, `INVALID_CHAIN`, and `INSUFFICIENT_DEPENDENCY`, and reports the stage IDs and explicit dependencies.
+
+**Tests:** Added `tests/test_transformation_chain_audit.py` with 14 deterministic tests covering mixed transformations, intermediate digest tampering, terminal mismatch, missing and incorrect XOR keys, missing rotation amounts, reordered and removed stages, malformed digests, identity chains, duplicate IDs, invalid payloads, and reverse-stage recovery.
+
+**Interpretation and limitations:** Exact recovery is demonstrated only when the declared operation order, keys, rotation amounts, intermediate digests, initial bytes, and terminal bytes remain available. These are information-bearing dependencies in this model. Intermediate SHA-256 digests detect divergence relative to the supplied chain but do not prove external custody, trusted time, or exhaustive absence of alternate representations. The three operations are illustrative and do not model arbitrary continuous processes, distributed systems, physical hardware, or sub-millisecond timing. This does not establish carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
+
+**Experimental status:** Deterministic software over synthetic byte strings only. No physical erasure, external system experiment, or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/transformation_chain_audit.py`; `tests/test_transformation_chain_audit.py`; `docs/experiments/UIET_STEP_077_TRANSFORMATION_CHAIN_INTEGRITY_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
