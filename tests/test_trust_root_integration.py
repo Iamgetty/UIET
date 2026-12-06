@@ -58,6 +58,10 @@ class TrustRootIntegrationTests(unittest.TestCase):
         bad=replace(self.bound,issued=replace(self.bound.issued,issuer_signature_hex="0"*128))
         self.assertEqual(verify_root_bound_credential(self.history,bad).status,
             RootCredentialStatus.INVALID_CREDENTIAL_SIGNATURE)
+    def test_root_epoch_and_key_metadata_are_signature_bound(self):
+        bad=replace(self.bound,root_key_id="root-1")
+        self.assertEqual(verify_root_bound_credential(self.history,bad).status,
+            RootCredentialStatus.INVALID_CREDENTIAL_SIGNATURE)
     def test_unknown_root_epoch_rejected(self):
         bad=replace(self.bound,root_epoch=99)
         self.assertEqual(verify_root_bound_credential(self.history,bad).status,
