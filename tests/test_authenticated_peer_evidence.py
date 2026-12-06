@@ -51,11 +51,12 @@ class AuthenticatedPeerEvidenceTests(unittest.TestCase):
   rotated,statement=rotate_credential(self.store,old_credential=self.issued.credential,old_private_key=self.peer,new_key_id="k2",new_private_key=new,issuer_private_key=self.root)
   obs=self.obs
   s=self.signed(obs,new,"k2",2)
-  denied=append_authenticated_observation(AuthenticatedEvidenceRegistry(),s,trust_store=rotated)
+  first=append_authenticated_observation(AuthenticatedEvidenceRegistry(),self.signed(),trust_store=self.store)
+  denied=append_authenticated_observation(first.registry,s,trust_store=rotated)
   self.assertEqual(denied.status,AuthenticatedEvidenceStatus.IDENTITY_CONFLICT)
-  accepted=append_authenticated_observation(AuthenticatedEvidenceRegistry(),s,trust_store=rotated,rotation_statements={("k1","k2"):statement})
+  accepted=append_authenticated_observation(first.registry,s,trust_store=rotated,rotation_statements={("k1","k2"):statement})
   self.assertTrue(accepted.identity_continuity_verified)
-  self.assertEqual(accepted.registry.identities[0].predecessor_key_id,"k1")
+  self.assertEqual(accepted.registry.identities[-1].predecessor_key_id,"k1")
  def test_forged_rotation_statement_rejected(self):
   new=generate_private_key()
   rotated,statement=rotate_credential(self.store,old_credential=self.issued.credential,old_private_key=self.peer,new_key_id="k2",new_private_key=new,issuer_private_key=self.root)
