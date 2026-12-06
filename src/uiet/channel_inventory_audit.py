@@ -40,7 +40,6 @@ class InventoryAudit:
     declared_match_count: int
     undeclared_match_count: int
     unobserved_undeclared_count: int
-    conflicting_channel_ids: tuple[str, ...]
     bounded_inventory_complete: bool
     exact_recovery_possible_from_observed: bool
     limitations: tuple[str, ...]
@@ -77,7 +76,6 @@ def audit_channel_inventory(
     declared_matches = 0
     undeclared_matches = 0
     unobserved_undeclared = 0
-    conflicts = []
     for artifact in candidate_artifacts:
         if not isinstance(artifact.payload, bytes) or not artifact.payload:
             findings.append(ChannelFinding(
@@ -122,7 +120,6 @@ def audit_channel_inventory(
         declared_matches,
         undeclared_matches,
         unobserved_undeclared,
-        tuple(conflicts),
         bounded_complete,
         declared_matches > 0 or undeclared_seen,
         (
