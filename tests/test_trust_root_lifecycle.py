@@ -72,7 +72,10 @@ class TrustRootLifecycleTests(unittest.TestCase):
         self.assertEqual(reconcile_root_histories(self.history,h).status,RootReconciliationStatus.LOCAL_IS_PREFIX)
     def test_valid_forks_preserved(self):
         left=append_root_transition(self.history,self.transition())
-        alternate=self.transition(signers=dict(list(self.root_private.items())[1:]))
+        alternate=create_root_transition(self.history,kind=RootTransitionKind.ROTATION,
+            new_root_keys=self.new_roots,new_root_threshold=1,
+            new_recovery_keys=self.new_recovery,new_recovery_threshold=2,
+            signers=dict(list(self.root_private.items())[1:]))
         right=append_root_transition(self.history,alternate)
         result=reconcile_root_histories(left,right)
         self.assertEqual(result.status,RootReconciliationStatus.FORK_CONFIRMED)
