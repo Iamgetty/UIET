@@ -24,7 +24,7 @@ Python 3.11 or later is recommended. No third-party runtime dependencies are req
 
     PYTHONPATH=src python -m unittest discover -s tests -v
 
-Test cases have been authored. Consult the research log for their execution status; do not assume they have passed until an actual run is recorded.
+**Verification:** The eight Phase 1 unit tests passed in GitHub Actions on 6 December 2026. See [workflow run 47628495480](https://github.com/Iamgetty/UIET/actions/runs/47628495480) and `docs/RESEARCH_LOG.md` (UIET-STEP-005). This verifies the tested software behaviours only; it is not evidence of storage-independent existence.
 
 ## Repository principles
 
