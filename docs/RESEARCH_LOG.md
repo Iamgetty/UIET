@@ -107,3 +107,23 @@
 **Documentation commit:** `0a055e88ffa2fc482ae98291e21155f8a8f0b691`  
 **CI run:** [47643254481](https://github.com/Iamgetty/UIET/actions/runs/47643254481)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-046 — Multi-peer evidence collection and fork visibility
+
+**Date:** 2026-12-06  
+**Type:** Multi-peer history observation, evidence-preserving branch grouping, peer inconsistency visibility, append-only observation chain, and explicit unknown-state reporting  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** How can a client collect histories from multiple peers, group observations, preserve conflicting valid branches, and accurately represent what it has not observed?
+
+**Implementation:** Added src/uiet/multi_peer_evidence.py. Peer observations retain the peer identifier, complete history envelope, peer-declared timestamp, locally declared observation timestamp, and optional declared administrative domain. Both timestamps remain claims, not trusted chronology. The append operation validates complete histories using STEP-045, retains invalid observations with an explicit status, creates a deterministic observation ID, and appends an event to a predecessor-linked evidence chain. Exact duplicate observations are idempotent. The history evidence digest binds statement digests and carried signatures. Assessment groups valid histories by authority and digest, exposes multiple branches without selecting a winner, and marks peers that report multiple valid branches as inconsistent. Expected peers without observations are reported as unknown; non-response is not classified as withholding.
+
+**Tests:** Added tests/test_multi_peer_evidence.py with 15 tests covering shared branch grouping, valid forks, invalid histories, unknown peers, same-peer conflicting reports, duplicate idempotence, tampered events, reordered events, externally anchored truncation detection, declared source diversity, timestamp distinction, observation counts, envelope validation, registry verification, and empty-registry behavior.
+
+**Interpretation and limitations:** This is a deterministic local evidence model, not live peer-to-peer gossip. Peer discovery, authenticated transport, anti-eclipse controls, real peer independence, durable external storage, rollback-resistant client state, trusted timestamps, and cryptographic proof of source identity are not implemented. Declared administrative domains do not prove separate ownership or control. Absence cannot distinguish withholding from offline status, lack of query, or lack of discovery. No majority winner is selected. The evidence log and its hashes, signatures, timestamps, and histories remain conventional information-bearing representations. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-047 should investigate authenticated peer identity and transport-bound observation provenance while preserving the distinction between cryptographic key possession and real-world organizational independence. No external peers or witnesses were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** src/uiet/multi_peer_evidence.py; tests/test_multi_peer_evidence.py; docs/foundations/UIET_MULTI_PEER_EVIDENCE_FORK_VISIBILITY_v0.1.md  
+**Branch:** research/phase-1-core-model
