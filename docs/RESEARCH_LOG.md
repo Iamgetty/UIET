@@ -550,3 +550,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Branch baseline:** `e5e5fec48ac15496e0ef67ef900be0c940911f03`  
 **Branch:** `research/phase-1-core-model`
 
+## UIET-STEP-021 — Dynamic binary existence: persistence through continuous transformation
+
+**Date:** 2026-12-06  
+**Type:** Research specification, executable conventional baseline, and invariant tests  
+**Status:** Implemented on research branch; automated CI verification pending
+
+**Research question:** Can identity-associated information remain continuous while its binary representation is regenerated, its manifestation/location changes, and the previous active representation is replaced at millisecond-indexed steps?
+
+**Objective:** Translate the user's combined proposal (continuous binary transformation, relocation, replacement/regeneration, and identity continuity) into a testable baseline while making conventional continuity dependencies explicit.
+
+**Implementation:** Added `src/uiet/dynamic_binary.py`. `DynamicBinaryModel` advances one logical millisecond per explicit `tick()`, decodes the current ciphertext, derives a generation-specific nonce, re-encodes the same information with an HMAC-SHA256-derived XOR stream, advances a logical location label, and replaces the current immutable snapshot. The identity remains constant. Added `tests/test_dynamic_binary.py` to check exact recovery, representation changes over 19 logical ticks, location cycling, identity invariance, detached snapshots, and input validation.
+
+**Documentation:** Added `docs/foundations/UIET_DYNAMIC_BINARY_EXISTENCE_v0.1.md`, specifying the hypothesis, variables, four simultaneous dimensions, conventional baseline, invariants, limitations, candidate model families, bridge problem, and staged experiments.
+
+**Expected observation:** Every logical tick changes the representation and location label, increments generation, preserves identity, and permits exact recovery while the current ciphertext, nonce, key, and software mapping remain available.
+
+**Interpretation:** This is an executable conventional control for dynamic re-encoding and logical relocation. It deliberately does not establish physical movement between machines, a real-time one-millisecond scheduling guarantee, carrier-free existence, or storage-independent correspondence. The key, nonce, current snapshot, and identity-to-state reference are explicit continuity dependencies. The model makes those dependencies visible rather than hiding them behind the word “identity.”
+
+**Limitations:** CI verification of the exact branch head is pending. The locations are logical labels, and ticks are explicit calls rather than a real-time scheduler. No physical or distributed deployment, secure isolation, destructive state-removal experiment, independent review, or primary blinded trial was performed. UIET-EXP-001 remains blocked under its existing readiness conditions.
+
+**Decision and next step:** Compare re-encoding from decoded content with a chained-regeneration model in which each generation is derived from its predecessor. Add controlled removal of key, nonce, correspondence, and prior-state links, with a complete boundary inventory. Require a prediction that differs from conventional dynamic encoding before claiming a new mechanism.
+
+**Related files:** `src/uiet/dynamic_binary.py`; `tests/test_dynamic_binary.py`; `docs/foundations/UIET_DYNAMIC_BINARY_EXISTENCE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
+
