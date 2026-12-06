@@ -697,3 +697,27 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/correspondence.py`; `tests/test_correspondence.py`; `docs/foundations/UIET_IDENTITY_ASSOCIATED_CORRESPONDENCE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-026 — Correspondence survival challenge
+
+**Date:** 2026-12-06  
+**Type:** Executable dependency-ablation challenge, tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Which of identity recognition, information availability, correspondence resolution, addressability, and lineage remain when identity label, index, record, information value, lineage, and process state are independently removed?
+
+**Implementation:** Added `src/uiet/correspondence_ablation.py`. The harness captures an explicit state record and applies independent interventions to immutable copies. It reports five dimensions separately and uses RECOVERED, ABSENT, or ABSTAIN. It performs no fallback lookup or inference. Added twelve tests in `tests/test_correspondence_ablation.py`.
+
+**Documentation:** Added `docs/foundations/UIET_CORRESPONDENCE_SURVIVAL_CHALLENGE_v0.1.md`, recording the intervention matrix, expected implementation-specific outcomes, interpretation, limitations, and next experimental requirements.
+
+**Expected/observed model semantics:** Removing the identity label leaves declared information bytes but prevents identity-specific resolution. Removing the index similarly blocks addressability. Removing the correspondence record makes its information unavailable in this model. Removing only the information bytes leaves the identity binding and correspondence record addressable, but does not recover the missing value. Removing lineage does not remove the current binding. Removing process state forces abstention across dimensions.
+
+**Interpretation:** Information availability, identity recognition, correspondence representation, addressability, and lineage are distinct variables. A record may remain without its payload; a payload may remain without a trustworthy identity association. These outcomes are consequences of the explicit state representation in this harness and do not establish carrier-independent persistence.
+
+**Limitations:** No physical or secure erasure, memory/cache/swap/backup/network inventory, independent host, hidden-channel audit, or primary blinded UIET-EXP-001 trial was performed. Recognition/addressability are not authorization. The harness is not a secure blinding boundary.
+
+**Decision and next step:** Define a mechanism-neutral challenge with independently held randomized assignments, explicit allowed/prohibited information channels, and reviewed leakage controls. Primary blinded testing remains blocked until the preregistered readiness gates are satisfied. No merge to main or deployment is authorized.
+
+**Related files:** `src/uiet/correspondence_ablation.py`; `tests/test_correspondence_ablation.py`; `docs/foundations/UIET_CORRESPONDENCE_SURVIVAL_CHALLENGE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
