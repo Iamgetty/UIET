@@ -666,3 +666,30 @@ GitHub Actions run [47699486965](https://github.com/Iamgetty/UIET/actions/runs/4
 **Experimental status:** No primary assignments, blinded trials, real interventions, or key reveals were generated or executed. No merge to `main` or deployment occurred.
 
 **Next step:** Add a formal independent-witness checkpoint protocol for exchanging and retaining trust-history heads, with explicit witness diversity constraints and split-view evidence. Do not treat witness count alone as proof of independent control.
+
+
+### STEP-064 final verification addendum
+
+Corrected implementation commit `fa5a55c01d050f1752be6fe28563b8a5a0f7f111` passed GitHub Actions run [47701395634](https://github.com/Iamgetty/UIET/actions/runs/47701395634), job `146246038965`. The log reported **770 tests run** with a successful job conclusion. The earlier 2 failures were caused by conflating canonical-byte validation with cryptographic-history validation; this was corrected, and the tampering tests now exercise the intended invalid-history path.
+
+## UIET-STEP-065 — Independent witness checkpoint receipts and split-view detection
+
+**Date:** 2026-12-06  
+**Type:** Ed25519 witness receipts, declared diversity checks, client checkpoint state machine  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a client validate a checkpoint using distinct Ed25519 witness keys, enforce declared administrative/custody/infrastructure diversity, retain the last accepted checkpoint, and detect rollback or conflicting views?
+
+**Existing work and extension:** STEP-042 already provides Merkle transparency heads, HMAC witness gossip and basic rollback/fork detection. STEP-043 evaluates declared witness diversity, and STEP-044 models witness key lifecycle and revocation. STEP-065 adds Ed25519 checkpoint receipts and a compact client state machine; it does not replace those earlier modules.
+
+**Implementation:** Added `src/uiet/witness_checkpoint_network.py`. The signed canonical payload binds log ID, tree size, Merkle root, sequence and predecessor checkpoint digest. Receipts bind witness and key IDs to Ed25519 signatures. Verification rejects malformed keys/signatures, duplicate witness IDs, key-ID mismatches and revoked identities. Quorum requires distinct valid witnesses and declared administrative, custody and infrastructure domain counts; explicitly compromised domains are excluded. Client observation detects repeated checkpoints, same-sequence forks, rollback, sequence gaps and wrong-log checkpoints, without advancing state on rejection.
+
+**Tests:** Added `tests/test_witness_checkpoint_network.py` with 19 tests covering signatures, tampering, key binding, duplicates, revocation, compromised domains, diversity, signed-field binding, initial acceptance, repeat, fork, rollback, gap, wrong log and non-claims.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_065_INDEPENDENT_WITNESS_CHECKPOINTS_v0.1.md`.
+
+**Limitations:** Domain labels are declarations, not proof of independent ownership, operation, legal control or infrastructure. Distinct keys do not establish distinct controllers. A verifier cannot detect a branch it never receives. The state machine binds predecessor digests but does not itself prove Merkle append-only consistency; STEP-042 consistency proofs must be checked separately when advancing tree size. Sequence is not trusted time. These mechanisms do not prove evidence truth or UIET's ontological proposition.
+
+**Experimental status:** No primary assignments, blinded trials, real interventions or key reveals were generated or executed. No merge to main or deployment occurred.
+
+**Next step:** Bind the checkpoint client state machine to independently verified STEP-042 Merkle consistency proofs and STEP-064 provisioned witness identities, then test cross-client fork exchange without allowing an untrusted peer to advance another client's retained state.
