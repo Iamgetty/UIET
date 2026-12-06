@@ -552,3 +552,24 @@ The initial full-suite run reported 653 tests with 26 errors caused by the new t
 **Branch:** `research/phase-1-core-model`
 
 **Decision and next step:** STEP-061 should develop a dependency-aware and leakage-resistant trial-record protocol, including assignment custody, per-identity query uniqueness, immutable pre-key-reveal outputs, timing/provenance checks, and explicit handling of protocol deviations. Independent review remains mandatory before any real trial. No merge to main or deployment occurred.
+
+
+## UIET-STEP-061 — Dependency-aware experimental evidence and leakage-resistant trial records
+
+**Date:** 2026-12-06  
+**Type:** Trial evidence schema, custody-event validation, pre-key-reveal sealing, dependency closure, role separation, provenance and timing audit  
+**Status:** Implemented on research branch; automated verification pending.
+
+**Research question:** Can we structure and audit trial evidence so the system under test receives only opaque identity tokens, evaluator assignments remain outside it, outputs are sealed before key reveal, and declared dependencies and custody events are reviewable?
+
+**Implementation:** Added `src/uiet/experiment_evidence.py`. The model defines evidence artifacts, trial records, custody events, dependency records, experiment bundles, per-trial audits, and an overall evidence assessment. It checks unique trial/artifact/event/dependency references; one query per opaque identity token; one use per query; opaque assignment-commitment references without plaintext assignment fields; raw-output artifact association and digest consistency; SHA-256 syntax; creation sequence; custody predecessor and sequence integrity; CREATE/HASH/SEAL events; digest agreement; pre-key-reveal chronology; timezone-aware timestamps; declared clock sources; role separation; assignment-key custodian separation; evidence-reference resolution; dependency closure/cycles; protocol, analysis, randomization, reviewer, leakage-audit and channel-inventory declarations. Deviations are surfaced, not silently excluded. ABSTAIN remains a distinct response and is flagged as incorrect under the preregistered primary scoring rule.
+
+**Tests:** Added `tests/test_experiment_evidence.py` with 31 tests covering valid bounded assessments, duplicate trial/token/query identifiers, missing and mismatched artifacts, digest format and mismatch, missing seals, broken custody chains, sequence errors, pre-reveal violations, explicit reveal events, role conflicts, custodian overlap, clock/timestamp validation, unresolved/cyclic dependencies, incomplete channel inventory, deviations, ABSTAIN, external-anchor limitations, and empty bundles.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_061_EVIDENCE_CUSTODY_PROTOCOL_v0.1.md`.
+
+**Interpretation and limitations:** `ELIGIBLE_WITHIN_DECLARED_BOUNDARY` means only that no modeled blocker was found in the supplied records. It is not independent review, authorization, proof of isolation, or proof of exhaustive channel removal. The module receives metadata, not payload bytes; it does not recompute payload digests or authenticate actors, clocks, external anchors, authorship, secrecy, or truth. A local hash chain can be rewritten or truncated without independently retained anchoring. The dependency inventory remains finite and caller-declared. The assessment always sets `scientific_truth_established=False` and `primary_trial_authorized=False`.
+
+**Experimental status:** No primary assignments, trials, real interventions, or key reveals were generated or executed. No merge to main or deployment occurred.
+
+**Next step:** STEP-062 should define canonical, versioned evidence-bundle serialization and an independent verifier, including unambiguous encoding, payload-byte digest verification, and a signed/anchored manifest with separately managed trust roots. The assignment key must remain outside the system under test.
