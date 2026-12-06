@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, replace\nfrom cryptography.hazmat.primitives import serialization
+from dataclasses import dataclass, replace
+from cryptography.hazmat.primitives import serialization
 from enum import Enum
 from typing import Mapping
 
@@ -19,7 +20,7 @@ from .trust_root_lifecycle import TrustRootHistory, RootHistoryStatus, validate_
 
 
 def _canonical(value: object) -> bytes:
-    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\\n").encode("utf-8")
+    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
 
 
 def _valid_hex(value: str, size: int) -> bool:
