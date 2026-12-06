@@ -599,3 +599,24 @@ The initial STEP-062 CI run [47697236025](https://github.com/Iamgetty/UIET/actio
 **Branch:** `research/phase-1-core-model`
 
 **Limitations:** The verifier confirms canonical encoding and recomputes a digest over the bytes it receives, then re-audits supplied metadata. It does not authenticate authorship, trusted time, external anchors, custody, or factual truth. It never establishes scientific truth or authorizes the primary trial. No primary assignments, blinded trials, or real interventions were generated or executed. No merge to `main` or deployment occurred.
+
+
+## UIET-STEP-062 — Canonical evidence-bundle serialization and independent verification
+
+**Date:** 2026-12-06  
+**Type:** Versioned canonical serialization, strict decoding, exact-byte digest recomputation, independent metadata re-audit  
+**Status:** Implemented on research branch; code and test suite verified by CI.
+
+**Research question:** Can a trial evidence bundle be exported as a deterministic, versioned byte sequence and independently checked without trusting a digest value supplied inside the bundle?
+
+**Implementation:** Added `src/uiet/evidence_bundle_codec.py`. Schema `uiet.experiment-evidence.v1` uses canonical UTF-8 JSON with sorted keys, compact separators, preserved Unicode, and non-finite numbers prohibited. The decoder rejects duplicate JSON keys, invalid UTF-8, unsupported versions, missing/unknown fields, invalid enum values, inappropriate type coercions, empty/non-byte inputs, and payloads over 16 MiB. The independent verifier computes SHA-256 over the exact received bytes, decodes and re-serializes the bundle, requires byte-for-byte canonical equality, and reruns STEP-061's declared-boundary audit. It preserves blockers and warnings and never authorizes a primary trial or claims scientific truth.
+
+**Tests:** Added `tests/test_evidence_bundle_codec.py` with 21 test methods for round-trip equality, deterministic output, schema version, exact-byte digest, tampering, canonical encoding, duplicate keys, unsupported schema, unknown/missing fields, invalid enum/type values, invalid UTF-8, size limits, and preservation of STEP-061 audit results.
+
+**Documentation:** Added `docs/experiments/UIET_STEP_062_CANONICAL_EVIDENCE_BUNDLE_v0.1.md`.
+
+**Interpretation and limitations:** A locally recomputed digest establishes the digest of the bytes received, not authorship, trusted time, secrecy, custody, or factual truth. Canonical/schema validity does not authenticate assertions. STEP-061's declared-boundary audit remains dependent on supplied metadata and cannot prove exhaustive channel absence. This milestone does not yet implement digital signatures, trusted timestamping, independent trust-root bootstrap, or a real external anchor service.
+
+**Experimental status:** No primary assignments, blinded trials, or real interventions were generated or executed. No merge to main or deployment occurred.
+
+**Next step:** STEP-063 should specify detached signed manifests and independent trust-root verification, with evaluator keys held outside the system under test and explicit trust-root bootstrap, rotation, compromise, and trusted-time assumptions.
