@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-06  
 **Type:** Sensitivity analysis of STEP-073 minimum-recovery-state rankings  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and CI-verified on research branch (914 tests passed; run 47710882195).
 
 ## Research question
 
