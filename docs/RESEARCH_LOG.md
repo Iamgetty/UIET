@@ -721,3 +721,25 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/correspondence_ablation.py`; `tests/test_correspondence_ablation.py`; `docs/foundations/UIET_CORRESPONDENCE_SURVIVAL_CHALLENGE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-027 — Independent correspondence hypotheses
+
+**Date:** 2026-12-06  
+**Type:** Executable hypothesis prediction matrix, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Does identity-information correspondence depend on a representation, an uninterrupted causal process, or a more fundamental relation independent of both?
+
+**Implementation:** Added `src/uiet/hypothesis_models.py`. It formalizes H1 representational correspondence, H2 causal correspondence, and H3 fundamental correspondence across four interventions: intact, representation removed, causal process interrupted, and both removed. Predictions separately describe correspondence existence, recoverability, and manifestation. The matrix uses SURVIVES, DOES_NOT_SURVIVE, and UNDERDETERMINED rather than forcing unsupported conclusions. Added ten tests in `tests/test_hypothesis_models.py`.
+
+**Documentation:** Added `docs/foundations/UIET_INDEPENDENT_CORRESPONDENCE_HYPOTHESES_v0.1.md`, including definitions, intervention matrix, removal boundaries, falsification commitments, randomized-assignment constraint, and limitations.
+
+**Interpretation:** H1 and H2 differ when explicit representation is removed while a causal process remains. H3 predicts ontological survival after both ordinary channels are removed, but does not yet provide a non-circular readout mechanism; recoverability and manifestation therefore remain underdetermined. A successful response after channel removal would trigger a leakage audit, not prove storage-independent existence.
+
+**Limitations:** No physical erasure, independent trust-domain deployment, hidden-channel audit, primary blinded UIET-EXP-001 trial, or empirical validation was performed. The prediction matrix formalizes hypotheses; it does not instantiate H3.
+
+**Decision and next step:** Specify a non-circular readout criterion for H3 and a threat-modelled inventory of information-bearing causal channels. Require a preregistered observation that could falsify H3. Primary blinded testing remains blocked pending independent review and the existing readiness gates. No merge to main or deployment is authorized.
+
+**Related files:** `src/uiet/hypothesis_models.py`; `tests/test_hypothesis_models.py`; `docs/foundations/UIET_INDEPENDENT_CORRESPONDENCE_HYPOTHESES_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
