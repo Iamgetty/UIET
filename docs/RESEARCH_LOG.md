@@ -575,3 +575,15 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related files:** `src/uiet/dynamic_binary.py`; `tests/test_dynamic_binary.py`; `docs/foundations/UIET_DYNAMIC_BINARY_EXISTENCE_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
 
+
+### UIET-STEP-021 verification and scope addendum
+
+**Date:** 2026-12-06  
+**Status:** GitHub Actions passed; prototype cryptographic limitations explicitly documented
+
+GitHub Actions run [47632795198](https://github.com/Iamgetty/UIET/actions/runs/47632795198) completed successfully on commit `8fd19e3c20ea8c9d3df87a25e3b5a6b2e3152272`. The `unit-tests` job ran **67 tests** and reported `OK`, including the eight new dynamic-binary tests. The run verifies the repository state at that commit, before the subsequent documentation-only cryptographic caveat clarification.
+
+The STEP-021 document now explicitly states that the HMAC-derived XOR stream is a teaching mechanism, not vetted authenticated encryption, and must not be used for real user data. This clarification does not change executable code. A subsequent workflow run will verify the final documentation commit as well.
+
+**CI run:** [47632795198](https://github.com/Iamgetty/UIET/actions/runs/47632795198)  
+**Verified commit:** `8fd19e3c20ea8c9d3df87a25e3b5a6b2e3152272`
