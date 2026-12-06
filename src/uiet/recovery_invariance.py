@@ -14,6 +14,7 @@ from typing import Sequence
 from .recovery_state_minimization import (
     MinimumRecoveryRoute,
     RecoveryStateComponent,
+    StateKind,
     _recover_routes,
     _validate_components,
 )
@@ -59,7 +60,7 @@ def audit_recovery_invariance(
     if not isinstance(target_payload, bytes) or not target_payload:
         raise ValueError("Target payload must be non-empty bytes.")
     _validate_components(components)
-    if any(item.kind.value == "CONSTRAINTS" for item in components) and len(target_payload) > 512:
+    if any(item.kind is StateKind.CONSTRAINTS for item in components) and len(target_payload) > 512:
         raise ValueError("Constraint reconstruction is bounded to targets of at most 512 bytes.")
 
     original = tuple(components)
