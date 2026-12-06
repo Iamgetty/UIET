@@ -127,3 +127,23 @@
 
 **Related files:** src/uiet/multi_peer_evidence.py; tests/test_multi_peer_evidence.py; docs/foundations/UIET_MULTI_PEER_EVIDENCE_FORK_VISIBILITY_v0.1.md  
 **Branch:** research/phase-1-core-model
+
+
+## UIET-STEP-047 — Authenticated peer identity and transport-bound provenance
+
+**Date:** 2026-12-06  
+**Type:** Challenge-response peer attestation, history-digest binding, transport-channel context binding, and replay detection  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** How can a client verify that a peer presenting a history can demonstrate possession of the key associated with its configured peer credential, and that the attestation is bound to a fresh challenge, the exact history, and the communication-channel context?
+
+**Implementation:** Added `src/uiet/peer_authentication.py`. A client challenge binds requester ID, responder ID, a caller-supplied nonce of at least 32 bytes, and a channel-binding digest supplied by a transport adapter. A peer attestation binds the challenge, peer ID, key ID, channel-binding digest, and exact history evidence digest. Verification checks credential/key mapping, responder identity, challenge and nonce, channel-binding value, history digest, HMAC signature, and replay state. A successfully verified challenge ID is consumed in an immutable replay guard.
+
+**Tests:** Added `tests/test_peer_authentication.py` with 15 tests covering valid challenge-bound attestation, replay rejection, channel-binding mismatch and tampering, wrong responder, nonce/requester mismatch, altered history, signature tampering, unknown credential, peer/envelope binding, nonce and digest validation, bounded identity claims, and key-ID mismatch.
+
+**Interpretation and limitations:** HMAC proves possession of a shared secret under the supplied key map; every secret holder can impersonate the same key. It is not asymmetric public-key identity or proof of a unique device, legal person, or organization. The channel-binding digest is caller-supplied; no TLS exporter or authenticated transport adapter is implemented. Replay protection depends on safe retention of the replay guard. No nonce expiry clock, trusted timestamp, key provisioning/revocation integration, Sybil resistance, peer discovery, or anti-eclipse protection is implemented. Declared administrative domains do not prove independence. No scientific truth, exhaustive channel absence, or storage-independent information existence is established.
+
+**Decision and next step:** STEP-048 should design an asymmetric-signature credential profile and key lifecycle integration, with explicit trust-root provisioning, rotation, revocation, and algorithm agility. Actual network transport should remain a separate adapter and must bind to a verified channel exporter rather than a caller-asserted digest. No external peers were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/peer_authentication.py`; `tests/test_peer_authentication.py`; `docs/foundations/UIET_PEER_AUTHENTICATION_TRANSPORT_PROVENANCE_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
