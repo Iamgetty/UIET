@@ -918,3 +918,7 @@ GitHub Actions run [47710522789](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/encoding_cost_sensitivity.py`; `tests/test_encoding_cost_sensitivity.py`; `docs/experiments/UIET_STEP_074_ENCODING_COST_SENSITIVITY_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-074 verification addendum
+
+GitHub Actions run [47710882195](https://github.com/Iamgetty/UIET/actions/runs/47710882195), job `146276014145`, completed successfully on commit `0e48ba3079f2c23d233692daf3d73bb9b41ee552`. The job log explicitly reported **914 tests run; OK**. STEP-074's adversarial encoding-cost sensitivity implementation and regression tests are verified on the research branch. The result demonstrates sensitivity to the three declared accounting conventions only; it does not establish a universal information measure, physical storage cost, storage-independent existence, or UIET's ontological proposition.
