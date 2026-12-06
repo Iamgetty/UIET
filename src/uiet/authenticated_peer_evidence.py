@@ -115,7 +115,11 @@ def append_authenticated_observation(registry:AuthenticatedEvidenceRegistry,
     predecessor=None; transition_digest=None
     if verified:
         if not prior:
-            continuity=True
+            if signed.epoch==1:
+                continuity=True
+            else:
+                status=AuthenticatedEvidenceStatus.IDENTITY_CONFLICT
+                verified=False
         else:
             current=max(prior,key=lambda x:x.epoch)
             if current.key_id==signed.key_id and current.epoch==signed.epoch:
