@@ -15,6 +15,7 @@ class ProviderStatus(str, Enum):
     VALID = "VALID"
     UNAVAILABLE = "UNAVAILABLE"
     INVALID = "INVALID"
+    EQUIVOCATION = "EQUIVOCATION"
 
 
 class ConsensusStatus(str, Enum):
@@ -89,6 +90,7 @@ def _verify_provider(
     revoked_seen = False
     previous_count = -1
     seen_at_count: dict[int, tuple[object, ...]] = {}
+    equivocated = False
     for index, signed in enumerate(history, start=1):
         policy = trusted_keys.get(signed.key_id)
         if policy is None:
@@ -110,6 +112,7 @@ def _verify_provider(
         identity = _checkpoint_identity(signed)
         prior = seen_at_count.get(cp.event_count)
         if prior is not None and prior != identity:
+            equivocated = True
             issues.append(f"Provider equivocated at event count {cp.event_count}.")
         seen_at_count[cp.event_count] = identity
 
@@ -123,6 +126,10 @@ def _verify_provider(
             issues.append("Provider latest checkpoint is not authenticated by an active trusted key.")
             revoked_seen = revoked_seen or bool(policy and policy.revoked)
 
+    if equivocated:
+        return ProviderObservation(
+            provider_id, ProviderStatus.EQUIVOCATION, latest, tuple(history), tuple(issues)
+        )
     if issues:
         return ProviderObservation(
             provider_id, ProviderStatus.INVALID, latest, tuple(history), tuple(issues)
@@ -192,7 +199,10 @@ def compare_checkpoint_providers(
         }
         if conflicting:
             internal_conflicts[observation.provider_id] = conflicting
-    internal_equivocators = tuple(internal_conflicts)
+    internal_equivocators = tuple(
+        observation.provider_id for observation in observations
+        if observation.status == ProviderStatus.EQUIVOCATION
+    ) or tuple(internal_conflicts)
     if internal_equivocators:
         return ConsensusResult(
             ConsensusStatus.EQUIVOCATION, anchor_id, quorum, (), unavailable, invalid,
