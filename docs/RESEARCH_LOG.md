@@ -54,3 +54,29 @@
 **Documentation commit:** `0384b0aa8e6ef00f999086201dde17540b65b712`  
 **CI run:** [47641318104](https://github.com/Iamgetty/UIET/actions/runs/47641318104)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-044 — Witness key lifecycle, compromise, and decentralized revocation
+
+**Date:** 2026-12-06  
+**Type:** Key epochs and rotation, dual-key transition authentication, revocation quorum, predecessor-linked revocation history, client fork/rollback detection, and bounded historical-signature assessment  
+**Status:** Implemented on research branch; full GitHub Actions suite passed.
+
+**Research question:** After a witness key is rotated or later discovered compromised, how can clients evaluate historical signatures and converge on revocation state when peers may provide different histories, without relying on one central revocation server?
+
+**Implementation:** Added `src/uiet/witness_lifecycle.py`. Key records have explicit ACTIVE, RETIRED, REVOKED, and COMPROMISED lifecycle states. Epoch-bound transitions require signatures from the old key and confirmation by the new key, and reject incorrect epochs or non-active old keys. Revocation statements carry a history identifier, sequence, predecessor digest, revoked/compromised key IDs, and declared compromise-time claims. `observe_revocation` validates a configurable unique-signer quorum and enforces contiguous predecessor-linked history. It detects same-sequence forks, rollback, gaps, and bad predecessor links without advancing the client's prior view. `assess_historical_signature` returns an indeterminate result when compromise time is unknown; when declared times can be compared, it labels the result CLAIMED_PRE_COMPROMISE or CLAIMED_POST_COMPROMISE rather than asserting trusted chronology. Retired keys can remain relevant to historical checks, while revoked keys are rejected by the current policy.
+
+**Tests:** Added `tests/test_witness_lifecycle.py` with 16 tests covering dual-authenticated rotation, epoch mismatch, retired-key transition rejection, new-key confirmation, revocation quorum, predecessor-linked advancement, duplicate/tampered signer rejection, fork and rollback detection, missing predecessors, client convergence, unknown compromise time, declared pre/post compromise classifications, revoked-key rejection, retired-key historical verification, and bounded claims.
+
+**Actual result:** GitHub Actions run [47642282257](https://github.com/Iamgetty/UIET/actions/runs/47642282257) completed successfully. The `unit-tests` job (ID `146059157654`) explicitly reported **380 tests run; OK**. The subsequent documentation commit also passed CI in run [47642313727](https://github.com/Iamgetty/UIET/actions/runs/47642313727).
+
+**Interpretation and limitations:** HMAC is a shared-secret test authenticator, not asymmetric public-key identity. The signer trust map and quorum are caller-supplied; actual independence and authority legitimacy are not proven. Declared compromise times are not trusted timestamps. A quorum-signed fork can still arise through collusion, and this step does not provide automatic fork resolution or guarantee updates reach isolated clients. Clients need durable, rollback-resistant retention of accepted revocation state. Network gossip, peer discovery, anti-eclipse protections, asymmetric signatures, operational key custody, and trusted timestamping remain unimplemented. This work does not establish scientific truth or storage-independent information existence.
+
+**Decision and next step:** STEP-045 should investigate peer-to-peer revocation gossip and divergent-history reconciliation: how clients exchange signed fork evidence, identify common predecessors, preserve conflicting branches, and avoid selecting a branch merely because it arrived first or has a larger sequence number. No external witnesses or providers were contacted. No primary UIET-EXP-001 assignments or trials were generated or executed. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/witness_lifecycle.py`; `tests/test_witness_lifecycle.py`; `docs/foundations/UIET_WITNESS_KEY_LIFECYCLE_REVOCATION_v0.1.md`  
+**Implementation commit:** `12a6bb00db8c60f13bf172e84e83fc9b745de15e`  
+**Test commit:** `a8cab6ae38487c4c5f3cdf1235f24356f7e7464d`  
+**Documentation commit:** `b20140488d52ac51578b40998bf77f78c8bf4cd8`  
+**CI run:** [47642282257](https://github.com/Iamgetty/UIET/actions/runs/47642282257)  
+**Branch:** `research/phase-1-core-model`
