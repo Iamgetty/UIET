@@ -53,10 +53,16 @@ class AuthenticatedPeerEvidenceTests(unittest.TestCase):
   s=self.signed(obs,new,"k2",2)
   denied=append_authenticated_observation(AuthenticatedEvidenceRegistry(),s,trust_store=rotated)
   self.assertEqual(denied.status,AuthenticatedEvidenceStatus.IDENTITY_CONFLICT)
-  transition=__import__("hashlib").sha256(repr(statement).encode()).hexdigest()
-  accepted=append_authenticated_observation(AuthenticatedEvidenceRegistry(),s,trust_store=rotated,known_transitions={("k1","k2"):transition})
+  accepted=append_authenticated_observation(AuthenticatedEvidenceRegistry(),s,trust_store=rotated,rotation_statements={("k1","k2"):statement})
   self.assertTrue(accepted.identity_continuity_verified)
   self.assertEqual(accepted.registry.identities[0].predecessor_key_id,"k1")
+ def test_forged_rotation_statement_rejected(self):
+  new=generate_private_key()
+  rotated,statement=rotate_credential(self.store,old_credential=self.issued.credential,old_private_key=self.peer,new_key_id="k2",new_private_key=new,issuer_private_key=self.root)
+  s=self.signed(self.obs,new,"k2",2)
+  forged=replace(statement,issuer_signature_hex="0"*128)
+  r=append_authenticated_observation(AuthenticatedEvidenceRegistry(),s,trust_store=rotated,rotation_statements={("k1","k2"):forged})
+  self.assertEqual(r.status,AuthenticatedEvidenceStatus.IDENTITY_CONFLICT)
  def test_old_epoch_signature_rejected_after_rotation(self):
   new=generate_private_key()
   rotated,_=rotate_credential(self.store,old_credential=self.issued.credential,old_private_key=self.peer,new_key_id="k2",new_private_key=new,issuer_private_key=self.root)
