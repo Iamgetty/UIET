@@ -301,3 +301,23 @@
 **Documentation commit:** `22f1f9379014338cb89f5216401cacaff1b1ab8b`  
 **CI run:** [47648686669](https://github.com/Iamgetty/UIET/actions/runs/47648686669)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-054 — Information continuity without stable representation
+
+**Date:** 2026-12-06  
+**Type:** Representation-continuity classification; explicit dependency accounting  
+**Status:** Implemented; CI verification pending.
+
+**Research question:** Can information remain continuous when its binary representation changes or disappears, and how can this be distinguished from byte preservation, reversible encoding, semantic agreement, or unsupported assertion?
+
+**Implementation:** Added `src/uiet/representation_continuity.py`. The evaluator separates byte identity, reversible representational lineage, semantic correspondence, unsupported assertion, indeterminacy, and contradiction. Reversible lineage requires changed representation digests, a named mechanism, a claimed verified inverse, and a non-empty dependency inventory. Dependencies are surfaced explicitly. Semantic correspondence requires a named criterion and a passing validation, but does not establish exact byte recovery. Contradiction overrides positive claims.
+
+**Tests:** Added `tests/test_representation_continuity.py` with 15 tests covering digest identity, reversible lineage, semantic-only evidence, unsupported assertion, indeterminacy, missing mechanisms/dependencies, failed validation, contradiction, endpoint binding, digest validation, and dependency normalization.
+
+**Interpretation and limitations:** The evaluator classifies supplied evidence; it does not execute or independently verify an inverse. Dependency and evidence-domain declarations are not externally authenticated or proven exhaustive. Semantic continuity remains conditional on the selected criterion. Successful decoding or semantic agreement does not establish existence without representation, and total-erasure recovery remains unproven. No primary blinded trial was run.
+
+**Decision and next step:** STEP-055 should examine whether relational persistence can preserve distinguishability without being an equivalent information-bearing representation. The relation itself must be audited for encoded information, hidden records, keys, causal traces, and decoder state.
+
+**Related files:** `src/uiet/representation_continuity.py`; `tests/test_representation_continuity.py`; `docs/foundations/UIET_INFORMATION_CONTINUITY_WITHOUT_STABLE_REPRESENTATION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
