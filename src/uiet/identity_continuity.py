@@ -286,11 +286,18 @@ def verify_identity_transition(
 
 
 def append_identity_transition(
-    registry: ContinuityRegistry, t: IdentityTransition, *, verification: TransitionVerification,
+    registry: ContinuityRegistry, t: IdentityTransition, *,
+    authority_history: TrustRootHistory, predecessor: Ed25519Credential,
+    successor: Ed25519Credential,
+    successor_authority_history: TrustRootHistory | None = None,
 ) -> ContinuityRegistry:
-    """Append only verified, sequential statements; forks remain caller-visible."""
+    """Verify independently, then append; caller-supplied status flags are not trusted."""
+    verification = verify_identity_transition(
+        t, authority_history=authority_history, predecessor=predecessor,
+        successor=successor, successor_authority_history=successor_authority_history,
+    )
     if verification.status is not ContinuityStatus.VERIFIED:
-        raise ValueError("Only fully verified transition statements may be appended.")
+        raise ValueError("Transition statement did not pass cryptographic and continuity verification.")
     if t.sequence != len(registry.events) + 1 or t.previous_transition_sha256 != registry.head_sha256:
         raise ValueError("Transition sequence or predecessor digest does not match registry head.")
     if registry.events and registry.events[-1].identity_id != t.identity_id:
