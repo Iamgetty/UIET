@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace\nfrom cryptography.hazmat.primitives import serialization
 from enum import Enum
 from typing import Mapping
 
@@ -160,9 +160,9 @@ def sign_identity_transition(
     successor_authority_private_key: Ed25519PrivateKey | None = None,
 ) -> IdentityTransition:
     """Create a fully signed statement; it does not decide whether the claim is true."""
-    if predecessor_private_key.public_key().public_bytes_raw().hex() != predecessor.public_key_hex:
+    if predecessor_private_key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex() != predecessor.public_key_hex:
         raise ValueError("Predecessor private key does not match its credential.")
-    if successor_private_key.public_key().public_bytes_raw().hex() != successor.public_key_hex:
+    if successor_private_key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex() != successor.public_key_hex:
         raise ValueError("Successor private key does not match its credential.")
     if authority_private_key is None or not identity_id.strip():
         raise ValueError("An identity ID and authority signer are required.")
