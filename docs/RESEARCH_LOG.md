@@ -815,3 +815,8 @@ GitHub Actions run [47707150414](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/transformed_channel_audit.py`; `tests/test_transformed_channel_audit.py`; `docs/experiments/UIET_STEP_070_TRANSFORMED_FRAGMENTED_CHANNELS_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-070 implementation hardening addendum
+
+A code review identified two edge cases before CI verification. First, a truncated zlib stream could yield a partial output unless the decoder's end-of-stream state was checked; the decoder now rejects incomplete streams. Second, multiple representation IDs under one channel ID could create ambiguous duplicate candidate IDs; the evaluator now rejects that ambiguous input explicitly. Two regression tests were added, bringing the STEP-070 test file to **19 tests**. The experiment document was updated accordingly. These changes tighten input validation; they do not change the research interpretation or extend the supported transform set.
