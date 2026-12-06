@@ -94,6 +94,7 @@ class CheckpointView:
     log_id: str | None = None
     sequence: int = 0
     tree_size: int = 0
+    root_sha256: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,7 +192,8 @@ def verify_checkpoint(
         status = CheckpointStatus.ACCEPTED_INITIAL
     digest = checkpoint_digest(checkpoint)
     return CheckpointAssessment(
-        status, CheckpointView(digest, head.log_id, checkpoint.sequence, head.tree_size),
+        status, CheckpointView(digest, head.log_id, checkpoint.sequence,
+                               head.tree_size, head.root_sha256),
         tuple(x.witness_id for x in valid), len(admins), len(custody),
         len(infrastructure),
         (() if status is CheckpointStatus.ACCEPTED_INITIAL else
