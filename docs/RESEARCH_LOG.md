@@ -356,3 +356,9 @@
 **Test commit:** `e82201a7127447d4d1d184780ab20a3d6b34423b`  
 **Documentation commit:** `9a5853e0a84680d44a598638d8cb5543c1ef8e5a`  
 **Branch:** `research/phase-1-core-model`
+
+
+
+### STEP-055 verification correction note
+
+The first full-suite CI run exposed one test expectation mismatch: the test expected a relation with an explicitly declared external resolver to classify as link-only, while the implementation correctly retained the resolver dependency classification even when exact recovery was not claimed. The test was corrected to expect `EXTERNAL_RESOLVER_DEPENDENT` and separately assert that exact payload recovery remains false. This is a test correction; no production evaluator behavior was changed. Final CI verification remains pending.
