@@ -374,3 +374,26 @@ The first full-suite CI run exposed one test expectation mismatch: the test expe
 **Final test correction commit:** `695d2593b1454a70dcf6d195b5c2729b0b8befdb`  
 **CI run:** [47649300942](https://github.com/Iamgetty/UIET/actions/runs/47649300942)  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-056 — Adversarial distinguishability challenge
+
+**Date:** 2026-12-06  
+**Type:** Paired-world distinguishability; assignment/readout comparison; synthetic audit gating  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a proposed identity-associated relationship distinguish independently assigned information across competing worlds when the declared surviving state is held constant and ordinary recovery channels are audited?
+
+**Implementation:** Added `src/uiet/adversarial_distinguishability.py`. The evaluator compares two synthetic worlds that use the same opaque token set but differ in at least one evaluator-side assignment. It validates one readout per token, distinct assignment-controller/system-operator/independent-reviewer roles, declared dependency inventories, and leakage-audit status. It compares observable-state bytes and readout vectors, scores each world with abstentions incorrect, and reports the union of declared dependencies. Outcomes distinguish incomplete audit, differing declared state, same state/same readout, and same state/different readout. No outcome claims independent correspondence.
+
+**Tests:** Added `tests/test_adversarial_distinguishability.py` with 18 tests covering paired assignments, readout behavior, state differences, hidden/unaccounted variation, audit gating, abstention scoring, dependency union, order independence, invalid token/readout sets, role separation, and validation boundaries.
+
+**Interpretation and limitations:** If observable state differs, the worlds are distinguishable through the declared surviving state; this is not evidence of storage independence. If state and readout are identical despite changed assignments, the readout cannot distinguish both worlds. If state is byte-identical but readouts differ, this indicates unaccounted state, an unenumerated channel, or stochastic variation; it is not promoted to independent correspondence. The evaluator trusts caller-supplied audit flags and inventories, compares only the supplied observable-state bytes, and does not inspect hardware, execute a blinded trial, or verify actual channel isolation. The module uses synthetic fixtures only. No primary assignments or trials were generated or executed.
+
+**Decision and next step:** STEP-057 should develop an explicit adversarial channel inventory and intervention matrix covering process memory, filesystem, swap, environment, logs, caches, network, credentials, operator context, timing, and nondeterminism. UIET-EXP-001 remains gated on isolation validation and independent review. No merge to main or deployment occurred.
+
+**Related files:** `src/uiet/adversarial_distinguishability.py`; `tests/test_adversarial_distinguishability.py`; `docs/foundations/UIET_ADVERSARIAL_DISTINGUISHABILITY_v0.1.md`  
+**Implementation commit:** `c86ab81475c41cfd409e2f0993eed48c6a773410`  
+**Test commit:** `e1c7c17fd1cddc1910ebddbdcaf4d0268c49a9d5`  
+**Documentation commit:** `0bdfdfecda3d4f0106f0e267f3162f0a5387fec4`  
+**Branch:** `research/phase-1-core-model`
