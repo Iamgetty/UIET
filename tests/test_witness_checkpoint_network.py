@@ -42,8 +42,9 @@ class WitnessCheckpointNetworkTests(unittest.TestCase):
     def test_receipt_tampering_rejected(self):
         cp = self.make()
         bad = replace(cp, receipts=(replace(cp.receipts[0], signature_hex="0" * 128), *cp.receipts[1:]))
-        self.assertEqual(self.assess(bad).status, CheckpointStatus.ACCEPTED_INITIAL)
-        self.assertNotIn("w0", self.assess(bad).valid_witness_ids)
+        result = self.assess(bad)
+        self.assertEqual(result.status, CheckpointStatus.INVALID_QUORUM)
+        self.assertNotIn("w0", result.valid_witness_ids)
 
     def test_wrong_key_id_rejected(self):
         cp = self.make()
