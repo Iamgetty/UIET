@@ -913,3 +913,16 @@ The runner remains a same-host synthetic demonstration. No primary assignments, 
 
 **Related files:** `src/uiet/intervention_runner.py`; `tests/test_intervention_runner.py`; `docs/foundations/UIET_SYNTHETIC_DEPENDENCY_INTERVENTION_MATRIX_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-034 verification addendum
+
+GitHub Actions workflow run [47637868545](https://github.com/Iamgetty/UIET/actions/runs/47637868545) completed successfully on the research branch. The `unit-tests` job (job ID `146045149288`) completed successfully, and its test log reported **235 tests run**. The run was triggered after the STEP-034 source, test, and documentation commits were present, so it included the 11 new intervention-matrix tests and the existing repository suite.
+
+This verifies the software tests only. The seven intervention scenarios remain synthetic in-memory field removals; they do not verify physical erasure, exhaustive channel removal, independent custody, or storage-independent information existence. The primary UIET-EXP-001 trial remains unauthorized.
+
+**CI run:** [47637868545](https://github.com/Iamgetty/UIET/actions/runs/47637868545)  
+**Verified test job:** `146045149288`  
+**Source commit:** `5248830e875c8a43dc5cb616bdee7ab72493fbce`  
+**Test commit:** `ade13a07e0e435bd9815de2572a855caad68689f`  
+**Documentation commit:** `18410ea0a14abeac24a635d37507f474dbe5a20f`
