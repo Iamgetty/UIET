@@ -397,3 +397,8 @@ The first full-suite CI run exposed one test expectation mismatch: the test expe
 **Test commit:** `e1c7c17fd1cddc1910ebddbdcaf4d0268c49a9d5`  
 **Documentation commit:** `0bdfdfecda3d4f0106f0e267f3162f0a5387fec4`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-056 CI fixture correction note
+
+The first full-suite run reported 576 tests with one failure in the assignment-order test. Inspection showed that the second world's readout fixture had values attached to reversed token keys, so it represented different readouts rather than the same token-aligned readout vector. The fixture was corrected to preserve the same token-to-readout mapping across worlds. The assessor's token-keyed comparison was not changed. Final verification pending.
