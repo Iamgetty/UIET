@@ -616,3 +616,25 @@ The STEP-021 document now explicitly states that the HMAC-derived XOR stream is 
 GitHub Actions run [47633062149](https://github.com/Iamgetty/UIET/actions/runs/47633062149) executed the repository unit-test command successfully on commit `d61a9f39dff57fbce9886fbb7cf595f1f317cb12`. The job log reports **76 tests** and `OK`, including the nine new chained-regeneration tests. The run was still completing post-job cleanup when the test log was inspected; the test step itself had completed successfully.
 
 **Interpretation:** CI verifies the executable conventional chain model and tests. It does not establish storage-independent existence or physical relocation. The research branch remains unmerged.
+
+
+## UIET-STEP-023 — Continuity dependency removal
+
+**Date:** 2026-12-06  
+**Type:** Executable ablation harness, automated tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Objective:** Determine which declared state components are required for exact byte recovery in STEP-022 and separately test whether recovered bytes remain addressable through an identity label and explicit identity-to-record directory.
+
+**Implementation:** Added `src/uiet/dependency_ablation.py`. The harness creates immutable recovery records, removes one component at a time in isolated copies, attempts chain reversal, and reports RECOVERED or ABSTAIN. It separately checks identity lookup. The standard suite tests intact state and removal of current representation, key, nonce seed, generation count, and identity label. Added `tests/test_dependency_ablation.py` with ten tests.
+
+**Documentation:** Added `docs/foundations/UIET_CONTINUITY_DEPENDENCY_REMOVAL_v0.1.md`, including expected outcomes, interpretation, and a boundary/leakage inventory for future physical or distributed experiments.
+
+**Expected implementation-specific result:** Removing current representation, key, nonce seed, or generation count prevents byte recovery. Removing the identity label leaves raw byte recovery possible but prevents identity-specific addressability through the explicit directory. Removing the directory entry prevents lookup. These outcomes describe this conventional implementation, not universal limits on all possible UIET mechanisms.
+
+**Interpretation:** Identity-specific addressability and byte recovery are separate capabilities. The location label is not needed for chain reversal, so rotating a logical location label does not establish physical relocation. The current representation, key, seed, generation count, and transformation implementation remain conventional dependencies. No physical erasure, secure memory zeroization, distributed trust-domain test, or primary blinded trial was performed.
+
+**Decision and next step:** Compare STEP-021 and STEP-022 under a common intervention matrix. Then design an independently reviewed identity-specific recovery experiment with separate evaluator custody. No primary blinded experiment is authorized by this step.
+
+**Related files:** `src/uiet/dependency_ablation.py`; `tests/test_dependency_ablation.py`; `docs/foundations/UIET_CONTINUITY_DEPENDENCY_REMOVAL_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
