@@ -767,3 +767,27 @@ GitHub Actions run [47702512829](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/mechanism_dependency_ablation.py`; `tests/test_mechanism_dependency_ablation.py`; `docs/experiments/UIET_STEP_068_ADVERSARIAL_DEPENDENCY_ABLATION_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-068 verification addendum
+
+GitHub Actions run [47702979576](https://github.com/Iamgetty/UIET/actions/runs/47702979576), job `146251023265`, completed successfully on commit `6bbda49017280c06fddaaa089a96678b066befda`. The job log explicitly reported **825 tests run; OK**. STEP-068 dependency-ablation tests are therefore verified on the research branch.
+
+## UIET-STEP-069 — Incomplete dependency inventories and hidden-channel injection
+
+**Date:** 2026-12-06  
+**Type:** Bounded adversarial channel-inventory simulation  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can an evaluator appear to have removed a declared dependency while an undeclared information-bearing channel still carries the exact target payload?
+
+**Implementation:** Added `src/uiet/channel_inventory_audit.py`. The evaluator compares a target byte payload against a finite supplied candidate-artifact universe. It distinguishes declared exact matches, discovered undeclared exact matches, unobservable undeclared candidates, undeclared nonmatching artifacts, and malformed artifacts. It records the target SHA-256, counts observed matches, bounded candidate-set coverage, and whether exact recovery remains possible from observed candidates.
+
+**Tests:** Added `tests/test_channel_inventory_audit.py` with 17 deterministic tests for declared matches, injected hidden matches, unobservable channels, unrelated payloads, multiple hidden replicas, no-match cases, partial payloads, malformed/duplicate identifiers, empty payloads, observability and digest correctness.
+
+**Interpretation and limitations:** The simulation demonstrates that removing a dependency from a declared inventory is not equivalent to removing it from the system. An undeclared but observable artifact containing the exact target permits continued recovery. An unobservable artifact cannot be used by the evaluator and cannot be inferred absent. The bounded-completeness indicator means only that all artifacts in the supplied finite candidate set are declared; it does not establish real-world inventory completeness. This is not a live forensic scanner, physical erasure experiment, or evidence for an independent informational substrate. Exact byte matching does not cover transformed channels unless they are decoded into candidate payloads first.
+
+**Experimental status:** No primary blinded assignments or trials were generated or executed. No external system was contacted. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/channel_inventory_audit.py`; `tests/test_channel_inventory_audit.py`; `docs/experiments/UIET_STEP_069_INCOMPLETE_INVENTORY_HIDDEN_CHANNELS_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
