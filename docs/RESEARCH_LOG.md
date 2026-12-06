@@ -513,3 +513,18 @@ The initial full-suite run reported 602 tests with one failure in the test that 
 **Test commit:** `75ef244ccfc1d9fe8afa1784f243e6f703176afd`  
 **Documentation commit:** `ea7ee0edb17d567a9cd5b2c4ebddb2b1c0227844`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-059 CI correction note
+
+The initial full-suite run reported 653 tests with 26 errors caused by the new test helper passing `matched_set_ref` twice. After correcting that fixture, the next run exposed three stale assertions using the earlier name of the design-verification gate and one test that changed only one replicate, correctly triggering within-condition variability rather than a stable between-condition contrast. The assertions were updated to the final field name, and both replicates in the mechanism-enabled condition were changed for the condition-level contrast test. The evaluator's classification rules were not weakened.
+
+### STEP-059 final verification addendum
+
+**Final verified result:** GitHub Actions run [47693545565](https://github.com/Iamgetty/UIET/actions/runs/47693545565), job `146221250822`, completed successfully. The job log explicitly reported **653 tests run; OK**, including all 26 STEP-059 tests.
+
+**Test fixture correction commit:** `d79e3145bcfb33742d6adf3a8c54e74fedbfdae6`  
+**Evaluator terminology commit:** `3d72aee4ba3003a9a3b89ef9d95b6fd20cfe54e4`  
+**Test contrast correction commit:** `c8332557ccd804e201a7540505c1399cc61324bb`  
+**CI run:** [47693545565](https://github.com/Iamgetty/UIET/actions/runs/47693545565)  
+**Branch:** `research/phase-1-core-model`
