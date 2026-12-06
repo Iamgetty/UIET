@@ -177,14 +177,22 @@ def compare_checkpoint_providers(
     valid = tuple(o for o in observations if o.status == ProviderStatus.VALID)
 
     by_count: dict[int, set[tuple[object, ...]]] = {}
-    for observation in valid:
+    internal_conflicts: dict[str, set[int]] = {}
+    for observation in observations:
+        provider_counts: dict[int, set[tuple[object, ...]]] = {}
         for signed in observation.history:
             cp = signed.checkpoint
-            by_count.setdefault(cp.event_count, set()).add(_checkpoint_identity(signed))
-    internal_equivocators = tuple(
-        observation.provider_id for observation in observations
-        if any("equivocated at event count" in issue.lower() for issue in observation.issues)
-    )
+            identity = _checkpoint_identity(signed)
+            provider_counts.setdefault(cp.event_count, set()).add(identity)
+            if observation.status == ProviderStatus.VALID:
+                by_count.setdefault(cp.event_count, set()).add(identity)
+        conflicting = {
+            count for count, identities in provider_counts.items()
+            if len(identities) > 1
+        }
+        if conflicting:
+            internal_conflicts[observation.provider_id] = conflicting
+    internal_equivocators = tuple(internal_conflicts)
     if internal_equivocators:
         return ConsensusResult(
             ConsensusStatus.EQUIVOCATION, anchor_id, quorum, (), unavailable, invalid,
