@@ -200,12 +200,11 @@ def sign_identity_transition(
     successor_auth_sig = None
     if successor_authority_private_key is not None:
         successor_auth_sig = successor_authority_private_key.sign(payload).hex()
-    return IdentityTransition(
-        **{**unsigned.__dict__,
-           "predecessor_signature_hex": predecessor_private_key.sign(payload).hex(),
-           "successor_confirmation_hex": successor_private_key.sign(payload).hex(),
-           "authority_signature_hex": authority_private_key.sign(payload).hex(),
-           "successor_authority_signature_hex": successor_auth_sig}
+    return replace(unsigned,
+        predecessor_signature_hex=predecessor_private_key.sign(payload).hex(),
+        successor_confirmation_hex=successor_private_key.sign(payload).hex(),
+        authority_signature_hex=authority_private_key.sign(payload).hex(),
+        successor_authority_signature_hex=successor_auth_sig,
     )
 
 
