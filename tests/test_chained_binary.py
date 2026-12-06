@@ -48,15 +48,18 @@ class ChainedBinaryModelTests(unittest.TestCase):
         self.assertEqual(old.generation, 0)
         self.assertNotEqual(old.representation, self.model.snapshot().representation)
 
-    def test_chain_recovery_requires_matching_seed(self):
-        self.model.tick()
-        self.model.tick()
-        wrong = ChainedBinaryModel(
+    def test_seed_changes_the_representation_sequence(self):
+        alternative = ChainedBinaryModel(
             "identity-CHAIN-01", b"BLUE", self.key, nonce_seed=b"other-seed-000"
         )
-        # The wrong-seed model has a different current representation; this
-        # asserts the chain's declared seed is a continuity dependency.
-        self.assertNotEqual(wrong.snapshot().representation, self.model.snapshot().representation)
+        for _ in range(4):
+            self.model.tick()
+            alternative.tick()
+        self.assertNotEqual(
+            alternative.snapshot().representation, self.model.snapshot().representation
+        )
+        self.assertEqual(self.model.read(), b"BLUE")
+        self.assertEqual(alternative.read(), b"BLUE")
 
     def test_rejects_short_key(self):
         with self.assertRaises(ValueError):
