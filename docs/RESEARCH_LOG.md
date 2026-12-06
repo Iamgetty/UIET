@@ -173,3 +173,12 @@
 
 **Related files:** `src/uiet/asymmetric_identity.py`; `tests/test_asymmetric_identity.py`; `docs/foundations/UIET_ASYMMETRIC_PEER_IDENTITY_KEY_LIFECYCLE_v0.1.md`; `pyproject.toml`; `.github/workflows/tests.yml`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-049 verification addendum
+
+**Final verified result:** GitHub Actions run [47645340280](https://github.com/Iamgetty/UIET/actions/runs/47645340280), job `146068870188`, completed successfully. The job log explicitly reported **458 tests run; OK**. This includes 14 STEP-049 tests. A failing intermediate run exposed and corrected a continuity flaw: an unobserved epoch-2 key could initially be accepted without predecessor evidence, and an unverified transition absence was not consistently classified as an identity conflict. Final behavior requires epoch 1 for first observation and a cryptographically valid STEP-048 rotation statement to bridge a previously observed key to its successor.
+
+**Final implementation commit:** `0187cd34bcbedd624f602c9b533f6aa0d6d744ac`  
+**Final test commit:** `63df63f55b86ec7d37ee85dfc77e9849cacfbcf0`  
+**Final CI run:** [47645340280](https://github.com/Iamgetty/UIET/actions/runs/47645340280)
