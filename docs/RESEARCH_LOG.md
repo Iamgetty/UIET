@@ -450,3 +450,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related file:** `docs/foundations/UIET_MINIMAL_UNIFIED_STATE_SEMANTICS_v0.1.md`  
 **Document commit:** `dee6e17363e9ac597f7aedf83665d0525d78b161`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-017 — The non-reducibility challenge
+
+**Date:** 2026-12-06  
+**Type:** Analytical formal comparison  
+**Status:** Bounded negative result for the current formal fragment; no ontology empirically established
+
+**Research question:** Does relation-first C1 or unified-structure C2 express a state, transition, invariant, or observable consequence that a strong entity-first baseline cannot represent?
+
+**Method:** Defined a strong abstract entity-first baseline E* that permits identity and information entities, independently persistent relation-entities, role-labelled and n-ary relations, relations among relations, temporal state, partial transition rules, modal/counterfactual conditions, unbound entities, and domain-specific identity criteria. Compared C1 and C2 against E* rather than against a simple database schema. Tested five possible routes to non-reducibility: a new state, a new transition, a new invariant, a distinct observable prediction, and a distinct causal rule. Examined identical-content identities, unbound information, and relations claimed to persist after endpoint inaccessibility.
+
+**Actual result:** Added `docs/foundations/UIET_NON_REDUCIBILITY_CHALLENGE_v0.1.md`. No state or transition from STEPs 014–016 was found that E* cannot represent. No non-reducible invariant, causal mechanism, or distinctive empirical prediction has yet been specified.
+
+**Interpretation:** The current C1/C2 formal fragment is representationally encodable in E*. This does not prove entity-first ontology true or metaphysical equivalence. It shows that formal representability and a change of vocabulary do not establish ontological priority. A relation may be interpreted as fundamental while being represented as a first-class relation-entity; the encoding does not settle the metaphysical interpretation. Differences must be classified as representational, mathematical, causal/empirical, or ontological/semantic.
+
+**Important boundary:** Inaccessibility is not endpoint absence, and endpoint absence does not establish independent relation persistence. For an independently randomized assignment A and resolver-accessible state Z independent of A, a resolver using only Z cannot gain assignment-specific predictive information; for balanced four-valued assignments, forced guessing has chance accuracy 1/4. This is conditional on the independence premise and does not disprove every conceivable ontology.
+
+**Limitations:** Analytical document only; no code, formal proof assistant, or empirical experiment was run. The E* baseline is intentionally broad and is not a claim that ordinary software databases implement every feature. No claim is made that information exists without information-bearing state. UIET-EXP-001 primary trials remain blocked.
+
+**Decision and next step:** UIET-STEP-018 should examine identity continuity without relying on a stable identity label. Compare causal-chain, primitive-continuity, and structure-invariant accounts under label exchange, duplication, removal, and reassignment. Distinguish removal of a label from removal of all assignment-bearing information. Do not implement a new engine until a precise continuity criterion is specified.
+
+**Related file:** `docs/foundations/UIET_NON_REDUCIBILITY_CHALLENGE_v0.1.md`  
+**Document commit:** `09d79da9a1cada5ce2ab2bc55190f7a005c14ef2`  
+**Branch:** `research/phase-1-core-model`
