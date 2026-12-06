@@ -398,7 +398,7 @@ def assess_experiment_evidence(bundle: ExperimentEvidenceBundle) -> EvidenceAsse
     )
     classification = (
         EvidenceClassification.INELIGIBLE if blockers
-        else EvidenceClassification.REVIEW_REQUIRED
+        else EvidenceClassification.ELIGIBLE_WITHIN_DECLARED_BOUNDARY
     )
     return EvidenceAssessment(
         classification=classification,
