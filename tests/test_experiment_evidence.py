@@ -38,7 +38,7 @@ def valid_bundle(**changes):
         CustodyEvent("event-3", "output-1", 3, "operator", EvidenceRole.SUT_OPERATOR,
                      CustodyEventKind.SEAL, "2026-12-06T10:02:00Z", "clock-1",
                      predecessor_event_ref="event-2"),
-        CustodyEvent("event-4", "operator", 4, "operator", EvidenceRole.SUT_OPERATOR,
+        CustodyEvent("event-4", "output-1", 4, "operator", EvidenceRole.SUT_OPERATOR,
                      CustodyEventKind.EXTERNAL_ANCHOR, "2026-12-06T10:03:00Z", "clock-1",
                      predecessor_event_ref="event-3", evidence_ref="anchor-1"),
     )
@@ -47,7 +47,7 @@ def valid_bundle(**changes):
         (DependencyRecord("dep-1", "declared test environment"),),
         roles, "custodian", "2026-12-06T11:00:00Z",
         "protocol-v1", "analysis-v1", "randomization-v1", "reviewer",
-        "leakage-audit-1", ("clock-1",), True, ("anchor-1",),
+        "leakage-audit-1", ("clock-1",), True, ("anchor-1", "external-provenance-1"),
     )
     return replace(bundle, **changes)
 
