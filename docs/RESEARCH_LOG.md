@@ -362,3 +362,15 @@
 ### STEP-055 verification correction note
 
 The first full-suite CI run exposed one test expectation mismatch: the test expected a relation with an explicitly declared external resolver to classify as link-only, while the implementation correctly retained the resolver dependency classification even when exact recovery was not claimed. The test was corrected to expect `EXTERNAL_RESOLVER_DEPENDENT` and separately assert that exact payload recovery remains false. This is a test correction; no production evaluator behavior was changed. Final CI verification remains pending.
+
+
+
+### STEP-055 final verification addendum
+
+**Final verified result:** GitHub Actions run [47649300942](https://github.com/Iamgetty/UIET/actions/runs/47649300942), job `146081425433`, completed successfully. The job log explicitly reported **558 tests run; OK**, including all 17 STEP-055 tests.
+
+**Correction:** The test now expects a declared external resolver to remain classified as an external dependency even when exact recovery is not claimed; it separately verifies that exact payload recovery remains false.
+
+**Final test correction commit:** `695d2593b1454a70dcf6d195b5c2729b0b8befdb`  
+**CI run:** [47649300942](https://github.com/Iamgetty/UIET/actions/runs/47649300942)  
+**Branch:** `research/phase-1-core-model`
