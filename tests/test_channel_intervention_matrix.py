@@ -103,7 +103,8 @@ class ChannelInterventionMatrixTests(unittest.TestCase):
         cs=[self.record(f"c-{i}",f) for i,f in enumerate(ChannelFamily)]
         r=assess_channel_audit(self.audit(cs))
         self.assertEqual(r.missing_families,())
-        self.assertEqual(r.classification,AuditClassification.ELIGIBLE_WITHIN_DECLARED_BOUNDARY)
+        self.assertEqual(r.classification,AuditClassification.DECLARED_INVENTORY_INCOMPLETE)
+        self.assertIn("c-11", r.unknown_channels)
         self.assertFalse(r.exhaustive_absence_established)
     def test_observe_must_not_change_status(self):
         e=self.event("i","process-heap",InterventionKind.OBSERVE,ChannelStatus.PRESENT,ChannelStatus.REMOVED)
