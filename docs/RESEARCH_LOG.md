@@ -400,3 +400,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 **Related file:** `docs/foundations/UIET_ONTOLOGICAL_MODELS_IDENTITY_INFORMATION_RELATIONSHIP_v0.1.md`  
 **Document commit:** `228a1e7cb597d68e211fe230155572f8772260e3`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-015 — Formal consistency and counterexample review of relation-first models
+
+**Date:** 2026-12-06  
+**Type:** Conceptual consistency analysis and counterexample design  
+**Status:** Documented; no ontology empirically established
+
+**Research question:** Can relation-first (C1) and unified-structure (C2) models define identity and information without circularity, and can they account for persistence, change, unbound aspects, and reassociation?
+
+**Objective:** Challenge the STEP-014 models before implementation, identify hidden assumptions, and distinguish philosophical proposals from operational mechanisms.
+
+**Method:** Introduced minimal formal sketches for C1 (primitive relation with identity-like and information-like roles) and C2 (unified structure with identity and information projections). Examined eight counterexamples: circular individuation; two identities with identical content; identity persistence under content change; content persistence under reassociation; identity without active binding; information without active identity binding; relation without relata; and removal of all identified assignment-bearing distinctions. Added a consistency matrix and a neutral structural vocabulary.
+
+**Actual result:** Added `docs/foundations/UIET_FORMAL_CONSISTENCY_COUNTEREXAMPLE_REVIEW_v0.1.md`. The review distinguishes inaccessible endpoints, uninstantiated potential relations, and endpoint-independent existence. It concludes that C1 and C2 can be formulated as conceptual frameworks, but neither currently supplies a non-circular continuity rule or a distinctive empirical prediction.
+
+**Interpretation:** Relation-first and unified-structure models must not use “underlying structure” as a label for an unexplained hidden record. C1 needs criteria for distinguishing and individuating relational roles. C2 needs explicit projections, transition rules, and invariants. If either model is empirically equivalent to a sufficiently general entity-first model in the tested domain, experiments cannot choose between them without a new discriminating prediction.
+
+**Limitations:** This is a conceptual review only. No formal proof assistant, executable ontology, or empirical test was used. The notation is a comparison aid, not a physical theory. No claim is made that any structure exists independently of information-bearing state or storage. UIET-EXP-001 remains blocked.
+
+**Decision and next step:** UIET-STEP-016 should define a minimal state-transition semantics for C1/C2 and compare its expressive power with the existing entity-first lifecycle model. Include identical-content identities, unbound identity, unbound information, content evolution, reassociation, suspension, revocation, and failed continuity. Implement only after state semantics are clear.
+
+**Related file:** `docs/foundations/UIET_FORMAL_CONSISTENCY_COUNTEREXAMPLE_REVIEW_v0.1.md`  
+**Document commit:** `93c4d55e605a7f8ff1247bcefe1d952586c14008`  
+**Branch:** `research/phase-1-core-model`
