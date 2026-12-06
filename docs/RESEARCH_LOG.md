@@ -743,3 +743,25 @@ GitHub Actions run [47633244834](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/hypothesis_models.py`; `tests/test_hypothesis_models.py`; `docs/foundations/UIET_INDEPENDENT_CORRESPONDENCE_HYPOTHESES_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-028 — Non-circular correspondence readout framework
+
+**Date:** 2026-12-06  
+**Type:** Executable protocol-readiness validator, adversarial tests, and research specification  
+**Status:** Implemented on research branch; CI verification pending
+
+**Research question:** Can a proposed identity-information readout identify correspondence without circularly receiving the expected value, evaluator key, or assignment-correlated information through an undeclared channel?
+
+**Implementation:** Added `src/uiet/readout_audit.py`. It validates the declared query boundary, preregistered outputs and criterion, mechanism description, evaluator-key separation, independent randomization, external lookup restrictions, channel inventory, and evidence for potential assignment-bearing channels. It distinguishes NOT_TESTABLE, AUDIT_INCOMPLETE, and ELIGIBLE_FOR_INDEPENDENT_REVIEW; it never reports proof of independence. Added fourteen tests in `tests/test_readout_audit.py`.
+
+**Documentation:** Added `docs/foundations/UIET_NON_CIRCULAR_READOUT_FRAMEWORK_v0.1.md`, defining the minimum readout criterion, channel classes, audit statuses, falsification rules, and remaining review requirements.
+
+**Interpretation:** Procedural eligibility for independent review does not prove that a real-world channel inventory is complete or that physical information-bearing channels are absent. A successful result after this gate would still require independent leakage investigation and replication.
+
+**Limitations:** Validator checks supplied declarations only. No host inspection, physical erasure, independent trust-domain audit, primary assignments, blinded trial, or empirical validation was performed. UIET-EXP-001 remains blocked.
+
+**Decision and next step:** Construct and independently review a threat model of the actual SUT/evaluator architecture, including every input, output, state, network, human, timing, and environmental channel. No merge to main or deployment is authorized.
+
+**Related files:** `src/uiet/readout_audit.py`; `tests/test_readout_audit.py`; `docs/foundations/UIET_NON_CIRCULAR_READOUT_FRAMEWORK_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
