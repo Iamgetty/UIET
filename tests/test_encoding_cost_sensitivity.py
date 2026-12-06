@@ -72,9 +72,13 @@ class EncodingCostSensitivityTests(unittest.TestCase):
 
     def test_constraint_equation_cost_is_included(self):
         from uiet.continuity_mechanism_comparison import BinaryConstraint
+        value = int.from_bytes(b"A", "little")
         component = RecoveryStateComponent(
             "equations", StateKind.CONSTRAINTS, observer_id="o",
-            equations=(BinaryConstraint(1, 1), BinaryConstraint(2, 0)),
+            equations=tuple(
+                BinaryConstraint(1 << bit, (value >> bit) & 1)
+                for bit in range(8)
+            ),
         )
         result = compare_encoding_cost_sensitivity(target_payload=b"A", components=(component,))
         lower = next(x for x in result.model_results if x.model is EncodingCostModel.PRIMITIVE_LOWER_BOUND)
