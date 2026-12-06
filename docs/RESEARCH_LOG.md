@@ -743,3 +743,27 @@ A GitHub Actions run exposed a source syntax error caused by a literal escaped n
 **Test commit:** `cf619e42887c224d0c10bb199ba02ef9a3159ebc`  
 **Documentation commit:** `cc395596a80168f24effeb09c37af86605c1a67e`  
 **Branch:** `research/phase-1-core-model`
+
+
+### STEP-066 and STEP-067 verification addendum
+
+GitHub Actions run [47702512829](https://github.com/Iamgetty/UIET/actions/runs/47702512829), job `146249539214`, completed successfully on commit `31000853c509890801fc5b3931bcc9e69d817804`. The job log explicitly reported **811 tests run; OK**. This verifies the integrated checkpoint/Merkle continuity gate and the three-mechanism comparison software. It does not validate storage-independent information existence.
+
+## UIET-STEP-068 — Adversarial dependency ablation across continuity mechanisms
+
+**Date:** 2026-12-06  
+**Type:** Controlled removal of declared fragment, identity-correspondence, resolver, and GF(2) equation dependencies; necessary-versus-redundant dependency classification  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Which declared inputs are necessary for each continuity mechanism, and which are redundant in a given constructed case?
+
+**Implementation:** Added `src/uiet/mechanism_dependency_ablation.py`. The harness runs each STEP-067 evaluator before and after isolated dependency removal. Shared-representation cases remove selected fragment records and test byte coverage. Shared-correspondence cases remove selected identity links and/or resolver payload. Independent-reconstruction cases remove selected equations per observer and re-check consistency and full rank. Each result preserves baseline and ablated assessments and marks whether exact recovery was lost in that case.
+
+**Tests:** Added `tests/test_mechanism_dependency_ablation.py` with 14 deterministic tests covering necessary and redundant fragments, sole-fragment loss, invalid indices, redundant and sole identity links, resolver loss, missing intervention, full-rank loss, redundant equations, per-observer rank requirements, unknown observers, duplicate indices, and empty equation removals.
+
+**Interpretation and limitations:** Necessity is relative to the declared model and fixture. Redundant fragments, links, or equations can be removed without loss of recovery. Removing a unique dependency can prevent recovery by this evaluator. The tests do not prove that the dependency inventory is exhaustive or that hidden caches, side channels, external resolvers, observer memory, or covert encodings are absent. A failed reconstruction is not proof that information ceased to exist under every possible ontology; it means only that the evaluator cannot recover from the remaining declared inputs.
+
+**Experimental status:** This is deterministic in-process software, not a physical erasure experiment. No primary blinded assignments or trials were generated or executed. No external system was contacted. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/mechanism_dependency_ablation.py`; `tests/test_mechanism_dependency_ablation.py`; `docs/experiments/UIET_STEP_068_ADVERSARIAL_DEPENDENCY_ABLATION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
