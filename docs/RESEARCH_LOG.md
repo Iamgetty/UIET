@@ -318,3 +318,28 @@ This verifies the declared lifecycle behaviour in the Python reference implement
 
 **CI run:** [47630382047](https://github.com/Iamgetty/UIET/actions/runs/47630382047)  
 **Verified test revision:** `897aaf8586d3f6f2069cba52c2caaaa12bb342cf`
+
+
+## UIET-STEP-012 — Candidate correspondence mechanisms and discriminating predictions
+
+**Date:** 2026-12-06  
+**Type:** Foundational hypothesis taxonomy and experimental design  
+**Status:** Documented; no mechanism validated and no experiment executed
+
+**Research question:** What mechanism, if any, explains why a later query for a particular identity resolves to one specific information value rather than another?
+
+**Objective:** Convert the abstract term “correspondence” into competing explanatory classes with explicit causal accounts, intervention predictions, failure conditions, and falsification requirements. Avoid treating words such as implicit, contextual, or independent as mechanisms in themselves.
+
+**Method:** Defined five cases: M1 explicit represented correspondence; M2 implicit causal carrier; M3 context-conditioned correspondence; M4 independently persistent correspondence; and M0 no surviving correspondence (null). Compared them across assignment distinction, resolver, carrier removal, and experimental challenge. Added an intervention matrix covering explicit-state removal, candidate-carrier scrambling, context changes, process restart, new independently randomized assignments, and revocation.
+
+**Actual result:** Added `docs/foundations/UIET_CANDIDATE_CORRESPONDENCE_MECHANISMS_v0.1.md`. It defines each model, its causal account, predicted observations, limitations, and a 12-item minimum specification required before an M4 prototype can responsibly be implemented. No code was changed. No experiment was run.
+
+**Interpretation:** “Independent correspondence” remains a hypothesis rather than an implemented mechanism. A system's continued retrieval after a database is removed is insufficient because replicas, keys, process state, services, operator knowledge, learned parameters, metadata, timing, and environmental variables may carry assignment-relevant distinctions. Context-conditioned resolution is not carrier-free if context contains assignment-specific information. The null model applies when assignments are independent of all information available to the resolver.
+
+**Limitations:** The mechanism classes are an explanatory taxonomy, not an exhaustive proof of every possible ontology. The intervention matrix requires environment-specific operational definitions. A finite audit supports only a bounded claim about channels examined; it cannot establish absolute absence of information-bearing state everywhere. No empirical evidence for M4 is presented.
+
+**Decision and next step:** Build a mechanism-neutral synthetic correspondence challenge to validate the intervention matrix against conventional controls and expose hidden carriers. Do not build an M4 implementation until its origin, addressing, binding, persistence, evolution, revocation, manifestation, authorization, failure conditions, distinguishing prediction, leakage challenges, and replication procedure are specified. Keep UIET-EXP-001 primary trials blocked pending independent evaluator/SUT trust domains and review.
+
+**Related record:** `docs/foundations/UIET_CANDIDATE_CORRESPONDENCE_MECHANISMS_v0.1.md`  
+**Document commit:** `e08d56e84b0185941b01ec65ed50c1b814558f39`  
+**Branch:** `research/phase-1-core-model`
