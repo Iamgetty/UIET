@@ -203,3 +203,33 @@ Future entries should be appended below. If an earlier entry contains an error, 
 **Harness commit:** `ba70b0ee50ff88943cbb98ef4944a723e25fe654`  
 **Documentation commit:** `408a52dd1697348a1e55995805eb16ae29ed234b`  
 **Branch:** `research/phase-1-core-model`
+
+
+## UIET-STEP-009 — Separate-process query protocol prototype
+
+**Date:** 2026-12-06  
+**Type:** Experimental harness architecture, implementation, and threat modelling  
+**Status:** Implemented; automated verification pending after test-fixture correction; not approved for primary experiment
+
+**Question:** Can the blinded query interface be moved out of the evaluator's in-process API and into a narrow separate-process request/response protocol, with deterministic output evidence?
+
+**Objective:** Reduce accidental key exposure through the query interface, define fail-closed process communication, and document the remaining trust-boundary risks.
+
+**Implementation:** Added `src/uiet/process_protocol.py`, which starts a child process using an argument vector and `shell=False`, sends JSON Lines requests containing only `identity_token`, validates one-field response objects, and maps timeouts, launch failures, non-zero exits, malformed output, and output-count mismatches to abstentions. Added a canonical output-artifact builder that excludes tokens and assignment fields and calculates SHA-256 over the exact serialized bytes. Added ten tests in `tests/test_process_protocol.py`.
+
+**Threat model:** Added `docs/experiments/UIET-EXP-001_SEPARATE_PROCESS_THREAT_MODEL_v0.1.md`, covering assets, threat actors, leakage channels, trusted computing base, residual risks, mitigations, and no-go criteria.
+
+**System boundary:** The prototype uses a child process on the same host. It does not create a separate administrative trust domain, isolate host administrators, or prevent privileged process inspection. The evaluator and SUT must not be considered securely blinded by this implementation.
+
+**Actual result:** Initial CI run [47629899406](https://github.com/Iamgetty/UIET/actions/runs/47629899406) failed while importing the new test module due to a malformed Python test-fixture string. The existing 26 tests passed before test discovery encountered that syntax error. The fixture was corrected in a subsequent commit. A successful CI run for the corrected revision has not yet been verified; no passing result is claimed here.
+
+**Interpretation:** The protocol design narrows the data passed to the child process and provides deterministic output evidence, but a local subprocess is only a protocol demonstration. SHA-256 supports integrity comparison against a separately retained digest; it does not establish authorship, trusted time, or absence of hidden channels.
+
+**Limitations:** No primary assignments have been generated; no primary trial has been executed; no independent evaluator host, separate administrative domain, secure key custody, full boundary audit, or independent review exists. No cloud infrastructure or paid services were provisioned.
+
+**Decision and next step:** Verify the corrected test suite in GitHub Actions. Then independently validate the analysis script and controls. Keep UIET-EXP-001 primary execution blocked until evaluator and SUT are separated across independently controlled trust domains and all pre-registration readiness criteria are met.
+
+**Related files:** `src/uiet/process_protocol.py`, `tests/test_process_protocol.py`, `docs/experiments/UIET-EXP-001_SEPARATE_PROCESS_THREAT_MODEL_v0.1.md`, `docs/experiments/UIET-EXP-001_PREREGISTRATION_v0.1.md`  
+**Implementation commit:** `4d8c1edd3f5622719c857f6d4eb88499fc6e70a7`  
+**Test-fix commits:** `0ee204987c5f3deed6cf2d537756f5b8599b6b32`, `eb46d0599cae894bb8fc8f7f32a3229aff6e1d15`  
+**Branch:** `research/phase-1-core-model`
