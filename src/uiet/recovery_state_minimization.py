@@ -85,24 +85,37 @@ def _validate_components(components: Sequence[RecoveryStateComponent]) -> None:
     if len(set(ids)) != len(ids):
         raise ValueError("Component identifiers must be unique.")
     for item in components:
-        if not isinstance(item.kind, StateKind):
-            raise ValueError("Every component must have a supported StateKind.")
+        if not isinstance(item, RecoveryStateComponent) or not isinstance(item.kind, StateKind):
+            raise ValueError("Every component must be a RecoveryStateComponent with a supported StateKind.")
+        if (not isinstance(item.observer_id, str)
+                or not isinstance(item.representation_id, str)):
+            raise ValueError("Observer and representation identifiers must be strings.")
         if item.kind is StateKind.DIRECT:
             if not isinstance(item.data, bytes) or not item.data:
                 raise ValueError("Direct components require non-empty bytes.")
+            if item.observer_id or item.representation_id or item.offset or item.total_length or item.equations:
+                raise ValueError("Direct components cannot contain fragment or constraint metadata.")
         elif item.kind is StateKind.FRAGMENT:
             if (not item.observer_id.strip() or not item.representation_id.strip()
                     or not isinstance(item.data, bytes) or not item.data
                     or not isinstance(item.offset, int) or isinstance(item.offset, bool)
                     or not isinstance(item.total_length, int) or isinstance(item.total_length, bool)
                     or item.offset < 0 or item.total_length < 1
-                    or item.offset + len(item.data) > item.total_length):
+                    or item.offset + len(item.data) > item.total_length
+                    or item.equations):
                 raise ValueError("Fragment metadata or byte range is invalid.")
         elif item.kind is StateKind.CONSTRAINTS:
             if not item.observer_id.strip() or not item.equations:
                 raise ValueError("Constraint components require an observer and equations.")
             if item.data or item.representation_id or item.offset or item.total_length:
                 raise ValueError("Constraint components cannot contain fragment fields.")
+            for equation in item.equations:
+                if (not isinstance(equation, BinaryConstraint)
+                        or not isinstance(equation.coefficients, int)
+                        or isinstance(equation.coefficients, bool)
+                        or equation.coefficients < 0
+                        or equation.value not in (0, 1)):
+                    raise ValueError("Constraint equations must contain valid GF(2) coefficients and values.")
 
 
 def _fragment_recovers(target: bytes, items: Sequence[RecoveryStateComponent]) -> bool:
