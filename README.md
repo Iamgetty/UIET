@@ -1,27 +1,20 @@
 # Unified Information Existence Theory (UIET)
 
-UIET is a research project exploring a question:
+UIET is a research project exploring whether information could maintain existence, identity association, and continuity independently of conventional storage arrangements.
 
-> Can information maintain identity, continuity, and accessibility without its continued existence depending on conventional storage?
+## Start here
 
-This repository begins with a deliberately modest computational research prototype. It separates identity, information association, authorization, and manifestation so that these concepts can be examined independently.
+- **Foundational Research Paper — Version 1.0:** docs/papers/UIET_Research_Paper_v1.0.md
+- **Research Log:** docs/RESEARCH_LOG.md — chronological record of every meaningful step
+- **Research Protocol:** docs/RESEARCH_PROTOCOL.md — mandatory workflow for experiments and claims
+- **Phase 1 Computational Model:** docs/PHASE_1_MODEL.md
+- **Research Boundaries:** docs/RESEARCH_BOUNDARIES.md
 
 ## Current status
 
 **Phase 1 — Core computational model (experimental).**
 
-The current engine is an in-memory reference implementation. It demonstrates identity registration, information association, controlled access, information evolution, and manifestation. It does **not** demonstrate storage-independent existence: its state is held in ordinary process memory and disappears when the process ends.
-
-That limitation is intentional and documented. We must not mistake a simulation of UIET concepts for evidence that the central hypothesis is true.
-
-## Core concepts
-
-- **Identity:** an addressable identity within the experiment.
-- **Association:** a relationship between an identity and an information value.
-- **Continuity:** the association retains its identifier as its information evolves.
-- **Recognition:** establishing that an identity is known to the engine.
-- **Authorization:** checking whether that identity may perform an operation on an association.
-- **Manifestation:** returning an information value after recognition and authorization.
+The current Python engine models identity registration, information association, controlled access, information evolution, and manifestation. Its state is held in ordinary process memory. It does not demonstrate storage-independent existence.
 
 ## Run the tests
 
@@ -29,10 +22,14 @@ Python 3.11 or later is recommended. No third-party runtime dependencies are req
 
     PYTHONPATH=src python -m unittest discover -s tests -v
 
-## Research boundaries
+Test cases have been authored. Consult the research log for their execution status; do not assume they have passed until an actual run is recorded.
 
-Read [Research Boundaries](docs/RESEARCH_BOUNDARIES.md) before interpreting experimental results. In particular, passing these tests validates software behavior only; it does not validate a non-conventional informational domain.
+## Repository principles
 
-## Development approach
+1. Every meaningful step must be documented in the research log.
+2. Every experiment must specify a hypothesis, method, controls, null model, result, and limitations.
+3. Conceptual proposals, code behavior, experimental observations, and replicated results must remain distinct.
+4. Negative and inconclusive results must be preserved.
+5. No change is merged into main without review and approval.
 
-We will define hypotheses, implement the smallest experiment that can test each one, document the assumptions, and record results—including negative results. The research engine must never label conventional memory, files, databases, caches, or backups as storage-independent existence.
+UIET is currently a conceptual hypothesis and research programme, not an established scientific theory.
