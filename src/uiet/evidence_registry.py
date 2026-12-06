@@ -8,11 +8,13 @@ without an independently retained head anchor.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Iterable
+from types import MappingProxyType
+from typing import Any, Iterable, Mapping
 
 from .evidence_ingestion import (
     EvidenceArtifact,
@@ -36,7 +38,7 @@ class RegistryEvent:
     sequence: int
     event_id: str
     event_type: EventType
-    payload: dict[str, Any]
+    payload: Mapping[str, Any]
     previous_sha256: str
     event_sha256: str
 
@@ -142,7 +144,7 @@ class EvidenceRegistry:
         event_id = f"event-{sequence:08d}"
         previous = self.head_sha256
         digest = _event_digest(sequence, event_id, event_type, payload, previous)
-        event = RegistryEvent(sequence, event_id, event_type, payload, previous, digest)
+        event = RegistryEvent(sequence, event_id, event_type, MappingProxyType(dict(payload)), previous, digest)
         return EvidenceRegistry(self.events + (event,))
 
     def verify(self, *, expected_head_sha256: str | None = None) -> RegistryVerification:
@@ -153,14 +155,14 @@ def _canonical_event_body(
     sequence: int,
     event_id: str,
     event_type: EventType,
-    payload: dict[str, Any],
+    payload: Mapping[str, Any],
     previous_sha256: str,
 ) -> bytes:
     body = {
         "sequence": sequence,
         "event_id": event_id,
         "event_type": event_type.value,
-        "payload": payload,
+        "payload": dict(payload),
         "previous_sha256": previous_sha256,
     }
     return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
@@ -197,7 +199,7 @@ def verify_registry(
             expected_digest = _event_digest(
                 event.sequence, event.event_id, event.event_type, event.payload, event.previous_sha256
             )
-            if not hashlib.compare_digest(event.event_sha256, expected_digest):
+            if not hmac.compare_digest(event.event_sha256, expected_digest):
                 issues.append(f"Event {event.event_id} content does not match its digest.")
 
         if event.event_type is EventType.ARTIFACT_REGISTERED:
@@ -234,7 +236,7 @@ def verify_registry(
     if expected_head_sha256 is not None:
         if not _DIGEST_RE.fullmatch(expected_head_sha256 or ""):
             issues.append("Externally anchored head digest is malformed.")
-        elif not hashlib.compare_digest(head, expected_head_sha256):
+        elif not hmac.compare_digest(head, expected_head_sha256):
             issues.append("Registry head does not match the externally anchored digest.")
 
     return RegistryVerification(
