@@ -112,7 +112,7 @@ def run_synthetic_suite(*, seed: int = 32033, trial_count: int = 40) -> Syntheti
     digest=hashlib.sha256(public_json.encode("utf-8")).hexdigest()
     warnings=(
       "Synthetic deterministic fixtures only; this is not the preregistered primary experiment.",
-      "Evaluator assignments remain in the parent process, but this local same-host harness is not a security boundary.",
+      "Evaluator reference values remain in the parent process, but this local same-host harness is not a security boundary.",
       "Positive-control resolver state is deliberately supplied as conventional mapping state; this tests the known-path control only.",
       "The leakage control detects only its explicit environment canary; it does not prove absence of unknown channels.",
       "Public output contains responses and trial IDs only; evaluator reference data is not serialized.",
