@@ -898,3 +898,23 @@ GitHub Actions run [47707959100](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-073 verification addendum
 
 GitHub Actions run [47710522789](https://github.com/Iamgetty/UIET/actions/runs/47710522789), job `146274882403`, completed successfully on commit `39b4c0c6480b8bb14fdd9ca50dc9836c8b9b4fec`. The job log explicitly reported **901 tests run; OK**. STEP-073's bounded minimum recovery-state search is verified on the research branch. This verifies the finite-fixture evaluator and its regression tests only; it does not establish a universal minimum information quantity, storage-independent existence, or UIET's ontological proposition.
+
+
+## UIET-STEP-074 — Adversarial encoding-cost sensitivity
+
+**Date:** 2026-12-06  
+**Type:** Sensitivity analysis of STEP-073 minimum-recovery-state rankings  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Does the minimum recovery-state subset remain the same when the accounting convention changes, or can arbitrary labels, metadata conventions and representation overhead change the apparent winner?
+
+**Implementation:** Added `src/uiet/encoding_cost_sensitivity.py`. It exhaustively enumerates the same finite non-empty subsets as STEP-073, retains subsets that recover the exact target under STEP-073's evaluators, and ranks them under three explicit accounting models: (1) `PRIMITIVE_LOWER_BOUND`, counting payload bytes and equation coefficient/value bits while omitting labels and structural references; (2) `FIXED_REFERENCE`, adding declared fixed-width 32-bit observer/representation references and fragment offset/length integer fields; and (3) `RAW_LABEL_UTF8`, adding UTF-8 bit lengths of caller-selected component, observer and representation labels. The result reports each model's minimum cost, all tied minimum component sets, exhaustive subset count, and whether the winning sets agree across models.
+
+**Tests:** Added `tests/test_encoding_cost_sensitivity.py` with 13 deterministic tests covering stable and changing rankings, identifier-renaming invariance under fixed references, label-length sensitivity under raw-label accounting, fragment structural overhead, equation costs, no-recovery cases, ties, exhaustive enumeration, component and solver bounds, and invalid targets.
+
+**Interpretation and limitations:** The experiment demonstrates that an apparent minimum can depend on accounting assumptions. Literal UTF-8 label charging can change a ranking even when the operational recovery route is unchanged. Fixed-width references remove spelling-length sensitivity but still depend on chosen reference widths and metadata conventions. The primitive lower-bound model omits interpretation metadata and is not a self-describing executable encoding. None of these measures is Shannon entropy, a universal lower bound, a physical storage measurement, or evidence of storage-independent existence. The candidate universe and recovery evaluator remain finite and caller-supplied.
+
+**Experimental status:** Deterministic software over synthetic fixtures only. No physical erasure, external system test or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/encoding_cost_sensitivity.py`; `tests/test_encoding_cost_sensitivity.py`; `docs/experiments/UIET_STEP_074_ENCODING_COST_SENSITIVITY_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
