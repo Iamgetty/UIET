@@ -16,6 +16,8 @@ class SyntheticRunnerTests(unittest.TestCase):
         negative=report.controls[1]
         self.assertTrue(negative.passed)
         self.assertEqual(negative.abstentions,10)
+        self.assertEqual(negative.correct,10)
+        self.assertEqual(negative.accuracy,1.0)
     def test_leakage_control_detects_explicit_canary(self):
         report=run_synthetic_suite(seed=13,trial_count=10)
         leakage=report.controls[2]
@@ -45,6 +47,7 @@ class SyntheticRunnerTests(unittest.TestCase):
         import hashlib
         report=run_synthetic_suite(seed=5,trial_count=8)
         self.assertEqual(report.public_output_sha256,hashlib.sha256(report.public_output_json.encode()).hexdigest())
+        self.assertTrue(report.public_output_json.endswith("\\n"))
     def test_primary_trial_is_never_authorized(self):
         report=run_synthetic_suite(seed=6,trial_count=8)
         self.assertFalse(report.primary_trial_authorized)
