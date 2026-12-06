@@ -65,6 +65,7 @@ def observe_consistent_checkpoint(
         return IntegratedCheckpointResult(rejected, None, None, False, False)
     if (prior_tree_head.log_id != prior_view.log_id
         or prior_tree_head.tree_size != prior_view.tree_size
+        or prior_tree_head.root_sha256 != prior_view.root_sha256
         or prior_tree_head.schema != "uiet.transparency.tree-head.v1"):
         rejected = _reject(candidate, CheckpointStatus.INVALID_CHECKPOINT,
                            "Retained checkpoint view does not match retained tree head.")
