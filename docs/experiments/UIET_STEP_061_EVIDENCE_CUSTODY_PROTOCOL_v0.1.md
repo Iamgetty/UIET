@@ -18,7 +18,7 @@ The module defines:
 - `TrialEvidenceRecord`: opaque identity-token and query references, an opaque assignment-commitment reference, response, raw-output artifact reference/digest, recording time, provenance references, and explicit deviations. It has no field for the plaintext assignment value.
 - `CustodyEvent`: per-artifact event sequence, actor and role, event kind, timestamp, clock-source reference, predecessor event, evidence reference, and optional digest.
 - `DependencyRecord`: declared dependency graph and evidence references.
-- `ExperimentEvidenceBundle`: trial/artifact/event collections, privileged role assignments, key custodian, reveal time, frozen protocol/analysis/randomization references, reviewer and leakage-audit references, clock sources, channel-inventory declaration, and external-anchor references.
+- `ExperimentEvidenceBundle`: trial/artifact/event collections, privileged role assignments, key custodian, reveal time, frozen protocol/analysis/randomization references, reviewer and leakage-audit references, clock sources, channel-inventory declaration, and external-anchor references, and separately declared external provenance references.
 - `EvidenceAssessment`: blockers, warnings, per-trial audit, duplicate identity/query findings, unresolved dependencies, cycles, pre-reveal sealing status, and bounded classification.
 
 ## Validation rules
