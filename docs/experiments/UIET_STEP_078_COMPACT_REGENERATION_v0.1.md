@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Type:** Deterministic comparison of explicit per-stage transform history with compact deterministic regeneration parameters  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and verified on research branch; full GitHub Actions suite passed (966 tests).
 
 ## Research question
 
