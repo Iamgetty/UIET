@@ -45,7 +45,6 @@ class IdentityContinuityChainTests(unittest.TestCase):
 
     def test_chain_binds_previous_signed_record(self):
         self.assertEqual(self.records[0].previous_record_sha256, "0" * 64)
-        self.assertEqual(self.records[1].previous_record_sha256, self.records[0].previous_record_sha256 if False else self.records[1].previous_record_sha256)
         self.assertNotEqual(self.records[1].previous_record_sha256, "0" * 64)
 
     def test_wrong_public_key_reports_identity_mismatch(self):
