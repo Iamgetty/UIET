@@ -1060,3 +1060,22 @@ GitHub Actions run [47836077392](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-080 verification addendum
 
 GitHub Actions run [47836539825](https://github.com/Iamgetty/UIET/actions/runs/47836539825), job `146688875810`, completed successfully. The unit-test log reported **1,005 tests run** and the job conclusion was success. STEP-080's signed identity/version-chain audit and its 20 deterministic tests are verified on the research branch. This validates the operational cryptographic model only; it does not establish identity continuity after all identity-bearing or correspondence-bearing information is erased, nor carrier-free or storage-independent existence.
+
+## UIET-STEP-081 — Dependency-aware identity mechanism diversity
+
+**Date:** 2026-12-07  
+**Type:** Multi-mechanism evidence agreement and dependency-ablation audit  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** When multiple mechanisms claim continuity for the same identity and payload, do they provide distinct evidence or depend on shared information-bearing state?
+
+**Implementation:** Added `src/uiet/mechanism_diversity_audit.py`. The audit compares cryptographic, distributed-relational and independent-observation evidence classes. Each record binds caller-supplied identity and payload digests and a canonical unkeyed metadata digest. The audit checks identity/payload agreement, mechanism diversity, pairwise overlap of declared dependency IDs, and reports missing mechanism classes. A leave-one-evidence-item-out ablation reports whether multi-mechanism independence classification survives removal.
+
+**Tests:** Added `tests/test_mechanism_diversity_audit.py` with 20 deterministic tests covering multi-mechanism agreement, dependency overlap, duplicate mechanism labels, identity/payload conflict, malformed inventories, duplicate identifiers/dependencies, metadata tampering, pairwise intersections, ablation with and without redundant evidence, factory validation, digest binding, and limitation disclosure.
+
+**Interpretation and limitations:** Different mechanism labels do not automatically mean independent evidence. Shared declared dependencies classify the evidence as dependent; disjoint declared dependencies permit only a bounded multi-mechanism-independent classification within this supplied model. Dependency IDs are caller-declared; they do not prove independent operators, ownership, infrastructure, causal origins, or absence of hidden common dependencies. The metadata digest is unkeyed and is not authentication. This is a dependency-inventory and ablation instrument, not proof of real-world independence, total-erasure continuity, carrier-free persistence, storage-independent existence, or the UIET ontological proposition.
+
+**Experimental status:** Deterministic software over synthetic evidence records only. No external experiment or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/mechanism_diversity_audit.py`; `tests/test_mechanism_diversity_audit.py`; `docs/experiments/UIET_STEP_081_MECHANISM_DIVERSITY_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
