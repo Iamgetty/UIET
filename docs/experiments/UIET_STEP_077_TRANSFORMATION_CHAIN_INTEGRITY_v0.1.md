@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-06  
 **Type:** Deterministic audit of continuous reversible binary transformations, intermediate-state commitments, and dependency loss  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and verified on research branch; full GitHub Actions suite passed (950 tests).
 
 ## Research question
 
