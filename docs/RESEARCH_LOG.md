@@ -1014,3 +1014,22 @@ GitHub Actions run [47712462752](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-078 verification addendum
 
 GitHub Actions run [47835611757](https://github.com/Iamgetty/UIET/actions/runs/47835611757), job `146685606966`, completed successfully. The unit-test log reported **966 tests run** and the job conclusion was success. STEP-078's compact regeneration audit and its 16 deterministic tests are verified on the research branch. This validates the bounded synthetic software model only; it does not establish absence of all information-bearing dependencies, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
+
+## UIET-STEP-079 — Continuity across generations of evolving regeneration rules
+
+**Date:** 2026-12-07  
+**Type:** Deterministic audit of recursively evolving rules and compact generation state  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a system evolve its own regeneration rule across generations while preserving exact recovery, and can per-generation rules be omitted from retained history without eliminating prior dependencies?
+
+**Implementation:** Added `src/uiet/evolving_rule_continuity.py`. Each generation derives a new seed recursively from the preceding seed using domain-separated HMAC-SHA256 and a generation index; a separate domain derives the generation XOR mask. The forward engine does not retain a per-generation seed list. The reverse engine regenerates seeds from the root and inverts masks in reverse order. The audit verifies ordered per-generation output commitments, terminal bytes, and exact recovery.
+
+**Tests:** Added `tests/test_evolving_rule_continuity.py` with 19 deterministic tests covering exact recovery, omitted per-generation seed inputs, zero/one/odd/even/many generations, wrong or missing root seed, wrong generation count, unsupported evolution ID, missing/reordered/tampered commitments, terminal tampering, invalid generation bounds, dependency digest changes, and empty payloads.
+
+**Interpretation and limitations:** Per-generation rule state can be recomputed rather than retained as a list. However, the root seed, evolution algorithm, generation index/order, and terminal representation remain information-bearing dependencies. The generation commitments are extra verification records; they are not needed to derive masks but are needed by this audit to verify every intermediate output. This bounded synthetic HMAC/XOR model is not a reviewed cryptographic protocol and does not show continuity without prior state, total information erasure, carrier-free persistence, storage-independent existence, or the UIET ontological proposition.
+
+**Experimental status:** Deterministic software over synthetic byte strings only. No physical erasure, external system experiment, or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/evolving_rule_continuity.py`; `tests/test_evolving_rule_continuity.py`; `docs/experiments/UIET_STEP_079_EVOLVING_RULE_CONTINUITY_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
