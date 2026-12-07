@@ -987,3 +987,7 @@ GitHub Actions run [47711917044](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/transformation_chain_audit.py`; `tests/test_transformation_chain_audit.py`; `docs/experiments/UIET_STEP_077_TRANSFORMATION_CHAIN_INTEGRITY_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-077 verification addendum
+
+GitHub Actions run [47712462752](https://github.com/Iamgetty/UIET/actions/runs/47712462752), job `146281087721`, completed successfully. The job log explicitly reported **950 tests run**; the unit-test step and job both concluded successfully. STEP-077's bounded transformation-chain audit and its 14 deterministic regression tests are verified on the research branch. This validates the supplied software model only; it does not establish exhaustive channel absence, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
