@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Type:** Signed identity/version-chain audit  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and verified on research branch; full GitHub Actions suite passed (1,005 tests).
 
 ## Research question
 
