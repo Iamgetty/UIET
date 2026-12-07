@@ -1056,3 +1056,7 @@ GitHub Actions run [47836077392](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/identity_continuity_chain.py`; `tests/test_identity_continuity_chain.py`; `docs/experiments/UIET_STEP_080_IDENTITY_CONTINUITY_CHAIN_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-080 verification addendum
+
+GitHub Actions run [47836539825](https://github.com/Iamgetty/UIET/actions/runs/47836539825), job `146688875810`, completed successfully. The unit-test log reported **1,005 tests run** and the job conclusion was success. STEP-080's signed identity/version-chain audit and its 20 deterministic tests are verified on the research branch. This validates the operational cryptographic model only; it does not establish identity continuity after all identity-bearing or correspondence-bearing information is erased, nor carrier-free or storage-independent existence.
