@@ -1010,3 +1010,7 @@ GitHub Actions run [47712462752](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/compact_regeneration_audit.py`; `tests/test_compact_regeneration_audit.py`; `docs/experiments/UIET_STEP_078_COMPACT_REGENERATION_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-078 verification addendum
+
+GitHub Actions run [47835611757](https://github.com/Iamgetty/UIET/actions/runs/47835611757), job `146685606966`, completed successfully. The unit-test log reported **966 tests run** and the job conclusion was success. STEP-078's compact regeneration audit and its 16 deterministic tests are verified on the research branch. This validates the bounded synthetic software model only; it does not establish absence of all information-bearing dependencies, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
