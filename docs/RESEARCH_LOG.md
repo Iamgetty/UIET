@@ -1037,3 +1037,22 @@ GitHub Actions run [47835611757](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-079 verification addendum
 
 GitHub Actions run [47836077392](https://github.com/Iamgetty/UIET/actions/runs/47836077392), job `146687232561`, completed successfully. The unit-test log reported **985 tests run** and the job conclusion was success. STEP-079's evolving-rule continuity audit and its 19 deterministic tests are verified on the research branch. This validates the bounded synthetic software model only; the root seed, evolution algorithm, generation order and terminal representation remain dependencies. No carrier-free or storage-independent existence is demonstrated.
+
+## UIET-STEP-080 — Identity continuity across changing representations
+
+**Date:** 2026-12-07  
+**Type:** Signed identity/version-chain audit  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can identity-associated correspondence remain verifiable while the associated payload changes, without treating the payload's byte representation as identity itself?
+
+**Implementation:** Added `src/uiet/identity_continuity_chain.py`. A domain-separated fingerprint is derived from an Ed25519 public key. Each signed version record binds the fingerprint, sequence number, payload SHA-256 digest, and preceding signed-record digest. The auditor verifies identity binding, ordered sequence, predecessor linkage, payload digest and signature. It reports whether payload representations changed and lists dependencies and limitations.
+
+**Tests:** Added `tests/test_identity_continuity_chain.py` with 20 deterministic tests covering changing/unchanged payloads, stable identity fingerprint, payload binding, predecessor linkage, wrong public key, payload/signature/predecessor tampering, record reordering, missing records/payloads, single-version chains, invalid inputs and dependency disclosure.
+
+**Interpretation and limitations:** This tests a cryptographic correspondence mechanism in which one public-key identity anchor is associated with changing payload versions. The public key, private signing capability, signed records, and payload bytes or trusted digests remain information-bearing dependencies. A verifier cannot detect a conflicting history it never receives; independent checkpoints or gossip would be required for split-view detection. The public key identifies a cryptographic signing authority, not a human, legal or metaphysical identity. No carrier-free persistence, storage-independent existence, or validation of the UIET ontological proposition is demonstrated.
+
+**Experimental status:** Deterministic software over synthetic payload versions only. No external identity provider, hardware key, physical erasure, or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/identity_continuity_chain.py`; `tests/test_identity_continuity_chain.py`; `docs/experiments/UIET_STEP_080_IDENTITY_CONTINUITY_CHAIN_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
