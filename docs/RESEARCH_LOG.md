@@ -1033,3 +1033,7 @@ GitHub Actions run [47835611757](https://github.com/Iamgetty/UIET/actions/runs/4
 
 **Related files:** `src/uiet/evolving_rule_continuity.py`; `tests/test_evolving_rule_continuity.py`; `docs/experiments/UIET_STEP_079_EVOLVING_RULE_CONTINUITY_v0.1.md`  
 **Branch:** `research/phase-1-core-model`
+
+### STEP-079 verification addendum
+
+GitHub Actions run [47836077392](https://github.com/Iamgetty/UIET/actions/runs/47836077392), job `146687232561`, completed successfully. The unit-test log reported **985 tests run** and the job conclusion was success. STEP-079's evolving-rule continuity audit and its 19 deterministic tests are verified on the research branch. This validates the bounded synthetic software model only; the root seed, evolution algorithm, generation order and terminal representation remain dependencies. No carrier-free or storage-independent existence is demonstrated.
