@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Type:** Deterministic audit of recursively evolving rules and compact generation state  
-**Status:** Implemented on research branch; CI verification pending.
+**Status:** Implemented and verified on research branch; full GitHub Actions suite passed (985 tests).
 
 ## Research question
 
