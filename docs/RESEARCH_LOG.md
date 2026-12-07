@@ -991,3 +991,22 @@ GitHub Actions run [47711917044](https://github.com/Iamgetty/UIET/actions/runs/4
 ### STEP-077 verification addendum
 
 GitHub Actions run [47712462752](https://github.com/Iamgetty/UIET/actions/runs/47712462752), job `146281087721`, completed successfully. The job log explicitly reported **950 tests run**; the unit-test step and job both concluded successfully. STEP-077's bounded transformation-chain audit and its 14 deterministic regression tests are verified on the research branch. This validates the supplied software model only; it does not establish exhaustive channel absence, carrier-free persistence, storage-independent existence, or UIET's ontological proposition.
+
+## UIET-STEP-078 — Compact regeneration versus explicit transformation history
+
+**Date:** 2026-12-07  
+**Type:** Deterministic comparison of explicit per-stage transform history with compact deterministic regeneration parameters  
+**Status:** Implemented on research branch; CI verification pending.
+
+**Research question:** Can a long sequence of changing binary representations be regenerated from a compact parameter set without retaining every per-stage transformation mask, and which information-bearing dependencies remain necessary?
+
+**Implementation:** Added `src/uiet/compact_regeneration_audit.py`. A versioned compact schedule uses a seed, schedule identifier, and round count to derive per-round XOR masks using domain-separated HMAC-SHA256. The forward process applies masks without retaining them; the reverse process regenerates them in reverse round order. The audit checks exact target recovery and verifies that regenerating the target yields the supplied terminal representation. Outcomes distinguish exact recovery, mismatch, insufficient dependency, and unsupported schedule.
+
+**Tests:** Added `tests/test_compact_regeneration_audit.py` with 16 deterministic tests covering zero/odd/even/many rounds, exact recovery, wrong seed, wrong round count, unsupported schedule, missing/short seed, invalid/bounded round counts, terminal tampering, length preservation, schedule digest binding, dependency disclosure, and empty payloads.
+
+**Interpretation and limitations:** Explicit per-round masks need not be retained if they can be regenerated from a compact deterministic schedule. The seed, schedule identifier/algorithm definition, and round count remain information-bearing dependencies. This is compression of transformation history into a regenerable rule, not persistence without information-bearing state. The HMAC-based construction is a deterministic synthetic mechanism, not a reviewed encryption scheme or key-management protocol; no secrecy claim is made. This finite software model does not demonstrate arbitrary continuous transformation, unknown-schedule discovery, physical erasure, carrier-free persistence, or storage-independent existence.
+
+**Experimental status:** Deterministic software over synthetic byte strings only. No physical erasure, external system experiment, or primary blinded trial. No primary assignments or trials were generated or executed. No merge to `main` or deployment occurred.
+
+**Related files:** `src/uiet/compact_regeneration_audit.py`; `tests/test_compact_regeneration_audit.py`; `docs/experiments/UIET_STEP_078_COMPACT_REGENERATION_v0.1.md`  
+**Branch:** `research/phase-1-core-model`
